@@ -1,0 +1,2210 @@
+
+<div class="log-lab" data-reflections="false">
+
+<style>
+.log-lab {
+  --bg:#111827;
+  --fg:#f8fafc;
+  --panel:#202d43;
+  --grid:#344156;
+  --axis:#cbd5e1;
+  --curve:#60a5fa;
+  --parent:#94a3b8;
+  --asym:#fbbf24;
+  --good:#86efac;
+  --bad:#fda4af;
+
+  background:var(--bg);
+  color:var(--fg);
+  font:16px/1.45 Arial,sans-serif;
+  max-width:760px;
+  margin:auto;
+  padding:14px;
+  border-radius:12px;
+  color-scheme:dark;
+}
+
+.log-lab.light {
+  --bg:#fff;
+  --fg:#172033;
+  --panel:#edf2fa;
+  --grid:#d5dce7;
+  --axis:#475569;
+  --curve:#1746b0;
+  --parent:#64748b;
+  --asym:#925500;
+  --good:#08683c;
+  --bad:#a11b30;
+  color-scheme:light;
+}
+
+.log-lab * {
+  box-sizing:border-box;
+}
+
+.log-lab [hidden] {
+  display:none!important;
+}
+
+.log-lab button {
+  min-height:44px;
+  min-width:44px;
+  border:1px solid transparent;
+  border-radius:7px;
+  background:#35547e;
+  color:white;
+  font:600 14px Arial;
+  padding:8px;
+  cursor:pointer;
+}
+
+.log-lab button[aria-pressed=true],
+.log-lab .submit {
+  background:#5940b5;
+}
+
+.log-lab :focus-visible {
+  outline:3px solid var(--asym);
+  outline-offset:3px;
+}
+
+.log-lab .row {
+  display:flex;
+  gap:7px;
+  flex-wrap:wrap;
+  align-items:center;
+  margin:8px 0;
+}
+
+.log-lab .top {
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+  align-items:flex-start;
+}
+
+.log-lab p {
+  margin:7px 0;
+}
+
+.log-lab .equation {
+  background:var(--panel);
+  padding:12px;
+  border-radius:8px;
+  font-size:1.3rem;
+  overflow-wrap:anywhere;
+}
+
+.log-lab fieldset {
+  border:1px solid var(--axis);
+  border-radius:8px;
+  margin:10px 0;
+  padding:8px;
+}
+
+.log-lab .choices {
+  display:grid;
+  grid-template-columns:
+    repeat(auto-fit,minmax(min(220px,100%),1fr));
+  gap:2px;
+}
+
+.log-lab label {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  min-height:44px;
+  cursor:pointer;
+}
+
+.log-lab input {
+  width:20px;
+  height:20px;
+  flex-shrink:0;
+}
+
+/* Compact coordinate plane */
+
+.log-lab svg[data-r="graph"] {
+  display:block;
+  width:100%;
+  max-width:480px;
+  height:auto;
+  margin:8px auto;
+  background:var(--bg);
+  border:1px solid var(--axis);
+  border-radius:8px;
+  touch-action:none;
+  user-select:none;
+}
+
+.log-lab .small {
+  font-size:.85rem;
+}
+
+.log-lab .feedback {
+  font-weight:bold;
+}
+
+.log-lab .good {
+  color:var(--good);
+}
+
+.log-lab .bad {
+  color:var(--bad);
+}
+
+.log-lab .actions button {
+  flex:1 1 110px;
+}
+
+.log-lab .solution {
+  background:var(--panel);
+  padding:10px;
+  border-radius:8px;
+}
+
+.log-lab .theme {
+  font-size:22px;
+}
+
+.log-lab .legend {
+  display:flex;
+  flex-wrap:wrap;
+  gap:12px;
+  font-size:.85rem;
+}
+
+.log-lab .legend span:before {
+  content:'';
+  display:inline-block;
+  width:20px;
+  border-top:3px solid var(--swatch);
+  margin-right:5px;
+  vertical-align:middle;
+}
+
+.log-lab .legend .dash:before {
+  border-top-style:dashed;
+}
+
+.log-lab .equation mjx-container,
+.log-lab [data-r="parent"] mjx-container {
+  margin:0!important;
+}
+
+/* Enlarged answer fields */
+
+.log-lab .answer-field {
+  width:min(100%,240px);
+  height:44px;
+  padding:8px 12px;
+  font:inherit;
+  border:1px solid var(--axis);
+  border-radius:7px;
+  background:var(--bg);
+  color:var(--fg);
+}
+
+.log-lab input.answer-field {
+  font-size:24px;
+  line-height:1.35;
+  min-height:56px;
+  padding:10px 12px;
+}
+
+.log-lab input.answer-field::placeholder {
+  font-size:18px;
+}
+
+.log-lab .answer-field[aria-invalid="true"] {
+  border:2px solid var(--bad);
+}
+
+.log-lab .answer-field[data-correct="true"] {
+  border:2px solid var(--good);
+}
+
+.log-lab .part-result {
+  font-weight:bold;
+  font-size:.9rem;
+  margin:4px 0;
+}
+
+/* MathJax infinity button */
+
+.log-lab .infinity {
+  font-size:30px;
+  min-height:56px;
+  min-width:60px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+}
+
+.log-lab .infinity mjx-container {
+  margin:0!important;
+  pointer-events:none;
+}
+
+.log-lab [data-r="asymptote"] {
+  font-size:24px;
+}
+</style>
+
+<!-- Instructions and theme -->
+
+<div class="top">
+
+  <p>
+    Identify all transformations applied to the
+    parent logarithmic function. Then transform
+    the graph to match the given function.
+  </p>
+
+  <button
+    type="button"
+    class="theme"
+    data-r="theme"
+    aria-label="Switch to light mode">
+    ☾
+  </button>
+
+</div>
+
+<!-- Mathematical expressions -->
+
+<p data-r="parent"></p>
+
+<div
+  class="equation"
+  data-r="equation">
+</div>
+
+<!-- Part A: Transformations -->
+
+<fieldset>
+
+  <legend>
+    Part A. Select all transformations that apply.
+  </legend>
+
+  <div
+    class="choices"
+    data-r="choices">
+  </div>
+
+</fieldset>
+
+<!-- Part B: Graph -->
+
+<p>
+  <strong>
+    Part B. Transform the parent graph.
+  </strong>
+</p>
+
+<div class="row" data-r="reflect" hidden>
+
+  <button
+    type="button"
+    data-r="rx"
+    aria-pressed="false">
+    Reflect across x-axis
+  </button>
+
+  <button
+    type="button"
+    data-r="ry"
+    aria-pressed="false">
+    Reflect across y-axis
+  </button>
+
+</div>
+
+<svg
+  data-r="graph"
+  viewBox="0 0 640 480"
+  role="img"
+  aria-label="Coordinate plane with parent and movable logarithmic curves">
+</svg>
+
+<!-- Graph legend -->
+
+<div class="legend">
+
+  <span style="--swatch:var(--parent)">
+    Parent function
+  </span>
+
+  <span style="--swatch:var(--curve)">
+    Your graph
+  </span>
+
+  <span
+    class="dash"
+    style="--swatch:var(--asym)">
+    Your asymptote
+  </span>
+
+</div>
+
+<p class="small">
+  Drag the blue point to move the graph in
+  whole units, or use the arrow buttons.
+</p>
+
+<!-- Directional controls -->
+
+<div class="row">
+
+  <button
+    type="button"
+    data-move="-1,0"
+    aria-label="Shift left one unit">
+    ←
+  </button>
+
+  <button
+    type="button"
+    data-move="1,0"
+    aria-label="Shift right one unit">
+    →
+  </button>
+
+  <button
+    type="button"
+    data-move="0,1"
+    aria-label="Shift up one unit">
+    ↑
+  </button>
+
+  <button
+    type="button"
+    data-move="0,-1"
+    aria-label="Shift down one unit">
+    ↓
+  </button>
+
+  <span
+    data-r="position"
+    aria-live="polite">
+  </span>
+
+</div>
+
+<!-- Part C: Domain -->
+
+<fieldset>
+
+  <legend>
+    Part C. State the domain using interval notation.
+  </legend>
+
+  <div class="row">
+
+    <input
+      class="answer-field"
+      type="text"
+      data-r="domain"
+      aria-label="Domain in interval notation"
+      autocomplete="off"
+      spellcheck="false"
+      placeholder="Enter interval notation">
+
+    <button
+      type="button"
+      class="infinity"
+      data-r="infinity"
+      aria-label="Insert infinity symbol">
+
+      <span
+        data-r="infinity-math"
+        aria-hidden="true">
+        ∞
+      </span>
+
+    </button>
+
+  </div>
+
+</fieldset>
+
+<!-- Part D: Vertical asymptote -->
+
+<fieldset>
+
+  <legend>
+    Part D. State the equation of the vertical asymptote.
+  </legend>
+
+  <div class="row">
+
+    <span
+      data-r="asym-label"
+      style="font-size:24px"
+      aria-hidden="true">
+      x =
+    </span>
+
+    <input
+      class="answer-field"
+      type="text"
+      inputmode="text"
+      data-r="asymptote"
+      aria-label="Vertical asymptote: x equals"
+      autocomplete="off"
+      placeholder="Enter value">
+
+  </div>
+
+</fieldset>
+
+<!-- Activity controls -->
+
+<div class="row actions">
+
+  <button
+    type="button"
+    class="submit"
+    data-r="submit">
+    Submit
+  </button>
+
+  <button
+    type="button"
+    data-r="reset">
+    Reset Graph
+  </button>
+
+  <button
+    type="button"
+    data-r="next">
+    Try Similar
+  </button>
+
+  <button
+    type="button"
+    data-r="show"
+    aria-expanded="false">
+    Show Solution
+  </button>
+
+</div>
+
+<!-- Feedback and solution -->
+
+<p
+  class="feedback"
+  data-r="feedback"
+  role="status"
+  aria-live="polite">
+</p>
+
+<div
+  class="solution"
+  data-r="solution"
+  hidden>
+</div>
+
+<script>
+(function(){
+
+"use strict";
+
+const root=document.currentScript.parentElement;
+
+const get=n=>
+  root.querySelector('[data-r="'+n+'"]');
+
+const advanced=
+  root.dataset.reflections==="true";
+
+const svg=get("graph");
+
+const NS="http://www.w3.org/2000/svg";
+
+/* Coordinate plane settings */
+
+const W=640;
+const H=480;
+const S=30;
+
+const X=x=>320+x*S;
+const Y=y=>240-y*S;
+
+const clamp=n=>
+  Math.max(-6,Math.min(6,n));
+
+let bank=[];
+let target;
+let state;
+let drag=null;
+let previous="";
+
+/* Transformation choices */
+
+const choices=[
+
+  ["right","Horizontal shift right"],
+
+  ["left","Horizontal shift left"],
+
+  ["up","Vertical shift up"],
+
+  ["down","Vertical shift down"],
+
+  ...(advanced?[
+
+    ["rx","Reflection across the x-axis"],
+
+    ["ry","Reflection across the y-axis"]
+
+  ]:[])
+
+];
+
+for(const [key,label] of choices){
+
+  const l=document.createElement("label");
+
+  const c=document.createElement("input");
+
+  c.type="checkbox";
+
+  c.value=key;
+
+  l.append(
+    c,
+    document.createTextNode(label)
+  );
+
+  get("choices").append(l);
+
+  c.addEventListener(
+    "change",
+    clearFeedback
+  );
+}
+
+get("reflect").hidden=!advanced;
+
+/* Randomization */
+
+function shuffle(a){
+
+  for(let i=a.length-1;i>0;i--){
+
+    const j=Math.floor(
+      Math.random()*(i+1)
+    );
+
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+
+  return a;
+}
+
+/* Generate 60 randomized problems */
+
+function buildBank(){
+
+  const groups=[[],[],[]];
+
+  const bases=[
+    2,3,4,5,6,7,8,9,10,"e"
+  ];
+
+  for(const base of bases){
+
+    for(let h=-5;h<=5;h++){
+
+      for(let k=-5;k<=5;k++){
+
+        for(const rx of
+          advanced?[false,true]:[false]){
+
+          for(const ry of
+            advanced?[false,true]:[false]){
+
+            if(!h&&!k&&!rx&&!ry){
+
+              continue;
+            }
+
+            const group=advanced
+
+              ?(rx&&ry?2:rx||ry?1:0)
+
+              :(h&&k?2:h?0:1);
+
+            groups[group].push({
+
+              base,
+              h,
+              k,
+              rx,
+              ry
+
+            });
+          }
+        }
+      }
+    }
+  }
+
+  return shuffle(
+
+    groups.flatMap(
+
+      g=>shuffle(g).slice(0,20)
+
+    )
+  );
+}
+
+/* Native HTML mathematical fallback */
+
+function logName(base){
+
+  return base==="e"?"ln":"log";
+}
+
+function logHTML(base){
+
+  return logName(base)+(
+
+    base==="e"||base===10
+
+      ?""
+
+      :"<sub>"+base+"</sub>"
+
+  );
+}
+
+function equation(t){
+
+  const inside=t.ry
+
+    ?(t.h?t.h+" − x":"−x")
+
+    :("x"+(
+
+      t.h>0
+
+        ?" − "+t.h
+
+        :t.h<0
+
+          ?" + "+(-t.h)
+
+          :""
+
+    ));
+
+  return "f(x) = "+
+
+    (t.rx?"−":"")+
+
+    logHTML(t.base)+
+
+    "("+inside+")"+
+
+    (
+
+      t.k>0
+
+        ?" + "+t.k
+
+        :t.k<0
+
+          ?" − "+(-t.k)
+
+          :""
+
+    );
+}
+
+/* MathJax rendering */
+
+const slash=String.fromCharCode(92);
+
+let mathQueue=Promise.resolve();
+
+let mathReady=false;
+
+function logTex(base){
+
+  return base==="e"
+
+    ?slash+"ln"
+
+    :base===10
+
+      ?slash+"log"
+
+      :slash+"log_{"+base+"}";
+}
+
+function equationTex(t){
+
+  return "f(x)="+
+
+    (t.rx?"-":"")+
+
+    logTex(t.base)+
+
+    slash+"left("+
+
+    (
+
+      t.ry
+
+        ?(t.h?t.h+"-x":"-x")
+
+        :"x"+(
+
+          t.h>0
+
+            ?"-"+t.h
+
+            :t.h<0
+
+              ?"+"+(-t.h)
+
+              :""
+
+        )
+
+    )+
+
+    slash+"right)"+
+
+    (
+
+      t.k>0
+
+        ?"+"+t.k
+
+        :t.k<0
+
+          ?"-"+(-t.k)
+
+          :""
+
+    );
+}
+
+function math(node,tex,fallback){
+
+  const version=String(
+
+    Number(node.dataset.mathVersion||0)+1
+
+  );
+
+  node.dataset.mathVersion=version;
+
+  mathQueue=mathQueue
+
+    .catch(()=>{})
+
+    .then(async()=>{
+
+      if(
+
+        node.dataset.mathVersion!==version||
+
+        !node.isConnected
+
+      ){
+
+        return;
+      }
+
+      const mj=window.MathJax;
+
+      if(
+
+        mathReady&&
+
+        mj&&
+
+        mj.typesetClear
+
+      ){
+
+        mj.typesetClear([node]);
+      }
+
+      node.innerHTML=fallback;
+
+      if(
+
+        !mathReady||
+
+        !mj||
+
+        !mj.typesetPromise
+
+      ){
+
+        return;
+      }
+
+      node.textContent=
+
+        slash+"("+tex+slash+")";
+
+      try{
+
+        await mj.typesetPromise([node]);
+
+      }catch(e){
+
+        node.innerHTML=fallback;
+      }
+    });
+}
+
+/* Display mathematical expressions */
+
+function renderEquations(){
+
+  math(
+
+    get("infinity-math"),
+
+    slash+"infty",
+
+    "∞"
+
+  );
+
+  math(
+
+    get("asym-label"),
+
+    "x=",
+
+    "x ="
+
+  );
+
+  math(
+
+    get("parent"),
+
+    slash+"text{Parent function: }g(x)="+
+
+    logTex(target.base)+
+
+    slash+"left(x"+slash+"right)",
+
+    "Parent function: g(x) = "+
+
+    logHTML(target.base)+"(x)"
+
+  );
+
+  math(
+
+    get("equation"),
+
+    equationTex(target),
+
+    equation(target)
+
+  );
+}
+
+/* Embedded MathJax loader */
+
+function loadMathJax(){
+
+  const ready=()=>{
+
+    const mj=window.MathJax;
+
+    if(
+
+      !mj||
+
+      !mj.startup||
+
+      !mj.startup.promise
+
+    ){
+
+      return;
+    }
+
+    mj.startup.promise
+
+      .then(()=>{
+
+        mathReady=
+
+          typeof mj.typesetPromise==="function";
+
+        renderEquations();
+
+        if(!get("solution").hidden){
+
+          renderSolutionMath();
+        }
+      })
+
+      .catch(()=>{});
+  };
+
+  if(
+
+    window.MathJax&&
+
+    window.MathJax.startup&&
+
+    window.MathJax.startup.promise
+
+  ){
+
+    ready();
+
+    return;
+  }
+
+  const existing=document.querySelector(
+
+    'script[src*="mathjax"][src*="tex-"]'
+
+  );
+
+  if(existing){
+
+    existing.addEventListener(
+
+      "load",
+
+      ready,
+
+      {once:true}
+
+    );
+
+    return;
+  }
+
+  window.MathJax=window.MathJax||{
+
+    loader:{
+
+      load:["a11y/assistive-mml"]
+
+    },
+
+    tex:{
+
+      inlineMath:[
+
+        [slash+"(",slash+")"]
+
+      ]
+
+    },
+
+    options:{
+
+      enableAssistiveMml:true
+
+    },
+
+    startup:{
+
+      typeset:false
+
+    }
+
+  };
+
+  const script=document.createElement("script");
+
+  script.src=
+
+    "https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js";
+
+  script.async=true;
+
+  script.addEventListener(
+
+    "load",
+
+    ready,
+
+    {once:true}
+
+  );
+
+  document.head.append(script);
+}
+
+/* Render mathematical solutions */
+
+function renderSolutionMath(){
+
+  const sol=get("solution");
+
+  let p=sol.querySelector(
+
+    "[data-final-equation]"
+
+  );
+
+  if(!p){
+
+    p=document.createElement("p");
+
+    p.dataset.finalEquation="true";
+
+    sol.append(p);
+  }
+
+  math(
+
+    p,
+
+    equationTex(target),
+
+    equation(target)
+
+  );
+
+  const paragraphs=sol.querySelectorAll("p");
+
+  for(const item of paragraphs){
+
+    if(
+
+      item.textContent.startsWith(
+
+        "Vertical asymptote:"
+
+      )
+
+    ){
+
+      math(
+
+        item,
+
+        slash+"text{Vertical asymptote: }x="+
+
+        target.h,
+
+        "Vertical asymptote: x = "+target.h
+
+      );
+    }
+
+    if(item.textContent.startsWith("Domain:")){
+
+      math(
+
+        item,
+
+        slash+"text{Domain: }("+
+
+        target.h+","+
+
+        slash+"infty)",
+
+        "Domain: ("+target.h+", ∞)"
+
+      );
+    }
+  }
+}
+
+/* Determine correct transformations */
+
+function expected(t){
+
+  const a=[];
+
+  if(t.h>0) a.push("right");
+
+  if(t.h<0) a.push("left");
+
+  if(t.k>0) a.push("up");
+
+  if(t.k<0) a.push("down");
+
+  if(t.rx) a.push("rx");
+
+  if(t.ry) a.push("ry");
+
+  return a.length?a:["none"];
+}
+
+/* SVG graphing utilities */
+
+function el(name,attrs,text){
+
+  const n=document.createElementNS(NS,name);
+
+  for(const [k,v] of Object.entries(attrs)){
+
+    n.setAttribute(k,v);
+  }
+
+  if(text!==undefined){
+
+    n.textContent=text;
+  }
+
+  svg.append(n);
+
+  return n;
+}
+
+function line(
+
+  x1,y1,x2,y2,stroke,extra={}
+
+){
+
+  return el("line",{
+
+    x1,
+    y1,
+    x2,
+    y2,
+    stroke,
+
+    ...extra
+
+  });
+}
+
+/* Draw logarithmic curve */
+
+function curve(t,color,width){
+
+  let d="";
+
+  let started=false;
+
+  for(let i=0;i<=W*2;i++){
+
+    const px=i/2;
+
+    const x=(px-320)/S;
+
+    const u=
+
+      (t.ry?-1:1)*(x-t.h);
+
+    if(u<=0){
+
+      started=false;
+
+      continue;
+    }
+
+    const y=
+
+      (t.rx?-1:1)*
+
+      Math.log(u)/
+
+      Math.log(
+
+        target.base==="e"
+
+          ?Math.E
+
+          :target.base
+
+      )+
+
+      t.k;
+
+    const py=Y(y);
+
+    d+=(started?"L":"M")+
+
+      px.toFixed(2)+" "+
+
+      py.toFixed(2)+" ";
+
+    started=true;
+  }
+
+  el("path",{
+
+    d,
+
+    fill:"none",
+
+    stroke:color,
+
+    "stroke-width":width,
+
+    "stroke-linecap":"round"
+
+  });
+}
+
+/* Draw coordinate plane */
+
+function draw(){
+
+  svg.replaceChildren();
+
+  /* Vertical grid lines */
+
+  for(let i=-10;i<=10;i++){
+
+    line(
+
+      X(i),0,
+
+      X(i),H,
+
+      i===0
+
+        ?"var(--axis)"
+
+        :"var(--grid)",
+
+      {
+
+        "stroke-width":i===0?1.8:1
+
+      }
+    );
+
+    if(i){
+
+      el("text",{
+
+        x:X(i),
+
+        y:Y(0)+15,
+
+        fill:"var(--fg)",
+
+        "font-size":12,
+
+        "text-anchor":"middle"
+
+      },i);
+    }
+  }
+
+  /* Horizontal grid lines */
+
+  for(let i=-7;i<=7;i++){
+
+    line(
+
+      0,Y(i),
+
+      W,Y(i),
+
+      i===0
+
+        ?"var(--axis)"
+
+        :"var(--grid)",
+
+      {
+
+        "stroke-width":i===0?1.8:1
+
+      }
+    );
+
+    if(i){
+
+      el("text",{
+
+        x:X(0)-8,
+
+        y:Y(i)+4,
+
+        fill:"var(--fg)",
+
+        "font-size":12,
+
+        "text-anchor":"end"
+
+      },i);
+    }
+  }
+
+  /* Axis labels */
+
+  el("text",{
+
+    x:W-15,
+
+    y:Y(0)-9,
+
+    fill:"var(--fg)"
+
+  },"x");
+
+  el("text",{
+
+    x:X(0)+10,
+
+    y:17,
+
+    fill:"var(--fg)"
+
+  },"y");
+
+  /* Parent logarithmic function */
+
+  curve({
+
+    h:0,
+
+    k:0,
+
+    rx:false,
+
+    ry:false
+
+  },"var(--parent)",2);
+
+  /* Dynamic vertical asymptote */
+
+  line(
+
+    X(state.h),0,
+
+    X(state.h),H,
+
+    "var(--asym)",
+
+    {
+
+      "stroke-width":2,
+
+      "stroke-dasharray":"7 5"
+
+    }
+  );
+
+  /* Student's transformed graph */
+
+  curve(
+
+    state,
+
+    "var(--curve)",
+
+    3.5
+
+  );
+
+  /* Enlarged invisible dragging target */
+
+  el("circle",{
+
+    cx:X(
+
+      state.h+(state.ry?-1:1)
+
+    ),
+
+    cy:Y(state.k),
+
+    r:30,
+
+    fill:"transparent",
+
+    "data-handle":"true",
+
+    style:"cursor:grab"
+
+  });
+
+  /* Visible blue dragging point */
+
+  el("circle",{
+
+    cx:X(
+
+      state.h+(state.ry?-1:1)
+
+    ),
+
+    cy:Y(state.k),
+
+    r:7,
+
+    fill:"var(--curve)",
+
+    stroke:"var(--fg)",
+
+    "stroke-width":2,
+
+    "pointer-events":"none"
+
+  });
+
+  get("rx").setAttribute(
+
+    "aria-pressed",
+
+    String(state.rx)
+
+  );
+
+  get("ry").setAttribute(
+
+    "aria-pressed",
+
+    String(state.ry)
+
+  );
+
+  get("position").textContent=
+
+    "Horizontal: "+state.h+
+
+    " | Vertical: "+state.k;
+
+  /* Accessible graph description */
+
+  svg.setAttribute(
+
+    "aria-label",
+
+    "Your graph: horizontal shift "+
+
+    state.h+
+
+    ", vertical shift "+
+
+    state.k+
+
+    ", x-axis reflection "+
+
+    (state.rx?"yes":"no")+
+
+    ", y-axis reflection "+
+
+    (state.ry?"yes":"no")+
+
+    ". Vertical asymptote x = "+
+
+    state.h+"."
+
+  );
+}
+
+/* Clear feedback */
+
+function clearFeedback(){
+
+  for(const key of [
+
+    "domain",
+
+    "asymptote"
+
+  ]){
+
+    get(key).removeAttribute("aria-invalid");
+
+    get(key).removeAttribute("data-correct");
+  }
+
+  get("feedback").textContent="";
+
+  get("feedback").className="feedback";
+
+  get("solution").hidden=true;
+
+  get("show").textContent="Show Solution";
+
+  get("show").setAttribute(
+
+    "aria-expanded",
+
+    "false"
+
+  );
+}
+
+/* Reset graph */
+
+function reset(){
+
+  state={
+
+    h:0,
+
+    k:0,
+
+    rx:false,
+
+    ry:false
+
+  };
+
+  clearFeedback();
+
+  draw();
+}
+
+/* Generate another problem */
+
+function next(){
+
+  if(!bank.length){
+
+    bank=buildBank();
+  }
+
+  if(
+
+    bank.length>1&&
+
+    JSON.stringify(bank[0])===previous
+
+  ){
+
+    [bank[0],bank[1]]=
+
+      [bank[1],bank[0]];
+  }
+
+  target=bank.shift();
+
+  get("domain").value="";
+
+  get("asymptote").value="";
+
+  previous=JSON.stringify(target);
+
+  renderEquations();
+
+  root.querySelectorAll(
+
+    "input[type=checkbox]"
+
+  ).forEach(c=>c.checked=false);
+
+  reset();
+}
+
+/* Convert mouse or touch coordinates */
+
+function point(e){
+
+  const p=svg.createSVGPoint();
+
+  p.x=e.clientX;
+
+  p.y=e.clientY;
+
+  return p.matrixTransform(
+
+    svg.getScreenCTM().inverse()
+
+  );
+}
+
+/* Begin dragging */
+
+svg.addEventListener(
+
+  "pointerdown",
+
+  e=>{
+
+    if(
+
+      !e.target.hasAttribute("data-handle")
+
+    ){
+
+      return;
+    }
+
+    const p=point(e);
+
+    drag={
+
+      id:e.pointerId,
+
+      x:p.x,
+
+      y:p.y,
+
+      h:state.h,
+
+      k:state.k
+
+    };
+
+    svg.setPointerCapture(e.pointerId);
+
+    e.preventDefault();
+  }
+);
+
+/* Drag graph in whole units */
+
+svg.addEventListener(
+
+  "pointermove",
+
+  e=>{
+
+    if(
+
+      !drag||
+
+      drag.id!==e.pointerId
+
+    ){
+
+      return;
+    }
+
+    const p=point(e);
+
+    state.h=clamp(
+
+      drag.h+
+
+      Math.round((p.x-drag.x)/S)
+
+    );
+
+    state.k=clamp(
+
+      drag.k-
+
+      Math.round((p.y-drag.y)/S)
+
+    );
+
+    clearFeedback();
+
+    draw();
+  }
+);
+
+/* End dragging */
+
+for(const event of [
+
+  "pointerup",
+
+  "pointercancel",
+
+  "lostpointercapture"
+
+]){
+
+  svg.addEventListener(
+
+    event,
+
+    ()=>drag=null
+
+  );
+}
+
+/* Directional movement controls */
+
+root.querySelectorAll("[data-move]")
+
+  .forEach(b=>{
+
+    b.addEventListener("click",()=>{
+
+      const [dx,dy]=
+
+        b.dataset.move
+
+          .split(",")
+
+          .map(Number);
+
+      state.h=clamp(state.h+dx);
+
+      state.k=clamp(state.k+dy);
+
+      clearFeedback();
+
+      draw();
+    });
+  });
+
+/* Reflection controls disabled in Code 1 */
+
+for(const key of ["rx","ry"]){
+
+  get(key).addEventListener("click",()=>{
+
+    if(!advanced) return;
+
+    state[key]=!state[key];
+
+    clearFeedback();
+
+    draw();
+  });
+}
+
+/* Reset and Try Similar */
+
+get("reset").addEventListener(
+
+  "click",
+
+  reset
+
+);
+
+get("next").addEventListener(
+
+  "click",
+
+  next
+
+);
+
+/* Normalize mathematical answers */
+
+function normalize(v){
+
+  return v.trim()
+
+    .replace(/\s+/g,"")
+
+    .replace(/−/g,"-");
+}
+
+/* Validate domain */
+
+function domainCorrect(v,h){
+
+  return normalize(v)
+
+    .replace(/(?:infinity|inf)/gi,"∞")
+
+    ==="("+h+",∞)";
+}
+
+/* Validate vertical asymptote */
+
+function asymCorrect(v,h){
+
+  const n=normalize(v)
+
+    .replace(/^x=/i,"");
+
+  return /^[+-]?\d+(?:\.0+)?$/.test(n)
+
+    &&Number(n)===h;
+}
+
+/* Clear feedback when editing */
+
+for(const key of [
+
+  "domain",
+
+  "asymptote"
+
+]){
+
+  get(key).addEventListener(
+
+    "input",
+
+    clearFeedback
+
+  );
+}
+
+/* Infinity button */
+
+get("infinity").addEventListener(
+
+  "pointerdown",
+
+  e=>e.preventDefault()
+
+);
+
+get("infinity").addEventListener(
+
+  "click",
+
+  ()=>{
+
+    const field=get("domain");
+
+    const start=
+
+      field.selectionStart??
+
+      field.value.length;
+
+    const end=
+
+      field.selectionEnd??start;
+
+    field.setRangeText(
+
+      "∞",
+
+      start,
+
+      end,
+
+      "end"
+
+    );
+
+    field.focus();
+
+    clearFeedback();
+  }
+);
+
+/* Independent answer validation */
+
+get("submit").addEventListener(
+
+  "click",
+
+  ()=>{
+
+    const a=Array.from(
+
+      root.querySelectorAll(
+
+        "input[type=checkbox]:checked"
+
+      ),
+
+      c=>c.value
+
+    );
+
+    const b=expected(target);
+
+    /* Part A: Transformations */
+
+    const selection=
+
+      a.length===b.length&&
+
+      b.every(v=>a.includes(v));
+
+    /* Part B: Graph */
+
+    const graph=
+
+      ["h","k","rx","ry"]
+
+        .every(k=>state[k]===target[k]);
+
+    /* Part C: Domain */
+
+    const domain=domainCorrect(
+
+      get("domain").value,
+
+      target.h
+
+    );
+
+    /* Part D: Vertical asymptote */
+
+    const asym=asymCorrect(
+
+      get("asymptote").value,
+
+      target.h
+
+    );
+
+    const feedback=get("feedback");
+
+    feedback.replaceChildren();
+
+    feedback.className="feedback";
+
+    const results=[
+
+      ["A. Transformations",selection],
+
+      ["B. Graph",graph],
+
+      ["C. Domain",domain],
+
+      ["D. Vertical asymptote",asym]
+
+    ];
+
+    for(const [label,ok] of results){
+
+      const item=document.createElement("span");
+
+      item.style.display="block";
+
+      item.className=
+
+        ok?"good":"bad";
+
+      item.textContent=
+
+        label+": "+
+
+        (ok?"Correct":"Try again");
+
+      feedback.append(item);
+    }
+
+    /* Highlight answer fields */
+
+    for(const [key,ok] of [
+
+      ["domain",domain],
+
+      ["asymptote",asym]
+
+    ]){
+
+      get(key).setAttribute(
+
+        "aria-invalid",
+
+        String(!ok)
+
+      );
+
+      get(key).dataset.correct=String(ok);
+    }
+  }
+);
+
+/* Show Solution */
+
+get("show").addEventListener(
+
+  "click",
+
+  ()=>{
+
+    if(!get("solution").hidden){
+
+      clearFeedback();
+
+      return;
+    }
+
+    /* Correct graph position */
+
+    state={
+
+      h:target.h,
+
+      k:target.k,
+
+      rx:target.rx,
+
+      ry:target.ry
+
+    };
+
+    /* Correct transformation choices */
+
+    const a=expected(target);
+
+    root.querySelectorAll(
+
+      "input[type=checkbox]"
+
+    ).forEach(c=>{
+
+      c.checked=a.includes(c.value);
+    });
+
+    /* Correct domain and asymptote */
+
+    get("domain").value=
+
+      "("+target.h+", ∞)";
+
+    get("asymptote").value=
+
+      String(target.h);
+
+    clearFeedback();
+
+    draw();
+
+    const steps=[];
+
+    if(target.rx){
+
+      steps.push(
+
+        "Reflect across the x-axis."
+
+      );
+    }
+
+    if(target.ry){
+
+      steps.push(
+
+        "Reflect across the y-axis."
+
+      );
+    }
+
+    if(target.h){
+
+      steps.push(
+
+        "Shift "+
+
+        Math.abs(target.h)+
+
+        " units "+
+
+        (target.h>0?"right":"left")+
+
+        "."
+
+      );
+    }
+
+    if(target.k){
+
+      steps.push(
+
+        "Shift "+
+
+        Math.abs(target.k)+
+
+        " units "+
+
+        (target.k>0?"up":"down")+
+
+        "."
+
+      );
+    }
+
+    steps.push(
+
+      "Vertical asymptote: x = "+
+
+      target.h+"."
+
+    );
+
+    steps.push(
+
+      "Domain: ("+
+
+      target.h+
+
+      ", ∞)"
+
+    );
+
+    get("solution").replaceChildren();
+
+    steps.forEach((s,i)=>{
+
+      const p=document.createElement("p");
+
+      p.textContent=
+
+        (
+
+          i<steps.length-2
+
+            ?"Step "+(i+1)+": "
+
+            :""
+
+        )+s;
+
+      get("solution").append(p);
+    });
+
+    get("feedback").textContent="";
+
+    get("solution").hidden=false;
+
+    renderSolutionMath();
+
+    get("show").textContent="Hide Solution";
+
+    get("show").setAttribute(
+
+      "aria-expanded",
+
+      "true"
+
+    );
+  }
+);
+
+/* Light and dark mode */
+
+get("theme").addEventListener(
+
+  "click",
+
+  ()=>{
+
+    const light=
+
+      root.classList.toggle("light");
+
+    get("theme").textContent=
+
+      light?"☀":"☾";
+
+    get("theme").setAttribute(
+
+      "aria-label",
+
+      light
+
+        ?"Switch to dark mode"
+
+        :"Switch to light mode"
+
+    );
+  }
+);
+
+/* Initialize activity */
+
+next();
+
+loadMathJax();
+
+})();
+</script>
+
+</div>
