@@ -1,0 +1,1845 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Factoring Trinomials</title>
+
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['\\(', '\\)']]
+  },
+  loader: {
+    load: ['a11y/assistive-mml']
+  },
+  startup: {
+    typeset: false
+  }
+};
+</script>
+
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathlive@0.101.0/dist/mathlive.min.js"></script>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 8px;
+  font: 16px/1.45 Arial, sans-serif;
+}
+
+/* Dark mode */
+
+#lab {
+  --bg: #111827;
+  --fg: #f8fafc;
+  --panel: #202d43;
+  --border: #94a3b8;
+  --good: #86efac;
+  --bad: #fda4af;
+  --focus: #93c5fd;
+
+  --table-bg: #202d43;
+  --table-header: #111827;
+  --table-text: #f8fafc;
+  --match-bg: #14532d;
+  --match-text: #bbf7d0;
+
+  max-width: 720px;
+  margin: auto;
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--bg);
+  color: var(--fg);
+  color-scheme: dark;
+}
+
+/* Light mode */
+
+#lab.light {
+  --bg: #ffffff;
+  --fg: #172033;
+  --panel: #edf2fa;
+  --border: #64748b;
+  --good: #08683c;
+  --bad: #a11b30;
+  --focus: #1d4ed8;
+
+  --table-bg: #ffffff;
+  --table-header: #dce5f2;
+  --table-text: #172033;
+  --match-bg: #dcfce7;
+  --match-text: #14532d;
+
+  color-scheme: light;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.top p {
+  margin: 4px 0;
+}
+
+button {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: #35547e;
+  color: #ffffff;
+  font: 600 15px Arial, sans-serif;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #1746a2;
+  color: #ffffff;
+}
+
+button:focus-visible,
+input:focus-visible,
+math-field:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.panel {
+  background: var(--panel);
+  color: var(--fg);
+  padding: 12px;
+  border-radius: 8px;
+  margin: 10px 0;
+}
+
+/* Problem display */
+
+#problem {
+  font-size: 26px;
+  min-height: 58px;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  line-height: 1.5;
+  overflow: visible;
+}
+
+.answer-label {
+  display: block;
+  font-weight: bold;
+  margin: 8px 0 6px;
+}
+
+/* Answer fields */
+
+math-field,
+input[type="text"],
+#nf-answer {
+  display: block;
+  width: 100%;
+  min-height: 60px;
+  min-width: 0;
+  padding: 10px;
+  border: 2px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--fg);
+  font-size: 28px;
+
+  --caret-color: #60a5fa;
+  --selection-background-color: #2563eb;
+  --selection-color: #ffffff;
+  --contains-highlight-background-color: #2563eb;
+}
+
+#lab.light math-field {
+  --caret-color: #1d4ed8;
+}
+
+#nf-answer {
+  font-size: 22px;
+  font-weight: bold;
+}
+
+::selection {
+  background: #2563eb;
+  color: #ffffff;
+}
+
+math-field::part(virtual-keyboard-toggle),
+math-field::part(menu-toggle) {
+  display: none;
+}
+
+/* Plain-text entry */
+
+.mode-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.mode-label input {
+  width: 20px;
+  height: 20px;
+  accent-color: #2563eb;
+}
+
+#hint {
+  font-size: 14px;
+  margin: 4px 0;
+}
+
+/* Mathematical keyboard */
+
+.keyboard {
+  max-width: 480px;
+  margin: 8px auto;
+  padding: 8px;
+}
+
+.keys {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.keys button {
+  min-width: 0;
+  min-height: 44px;
+  background: var(--bg);
+  color: var(--fg);
+  font-size: 20px;
+  padding: 4px;
+}
+
+.keys button:hover {
+  background: #1746a2;
+  color: #ffffff;
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+  margin-top: 5px;
+}
+
+.special-controls {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 5px;
+  margin-top: 5px;
+}
+
+#not-factorable {
+  background: var(--bg);
+  color: var(--fg);
+}
+
+#not-factorable:hover {
+  background: #1746a2;
+  color: #ffffff;
+}
+
+#not-factorable[aria-pressed="true"] {
+  background: #2563eb;
+  color: #ffffff;
+  border-color: #2563eb;
+}
+
+/* Activity buttons */
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 10px;
+}
+
+.actions button {
+  flex: 1 1 110px;
+}
+
+.submit {
+  background: #5940b5;
+}
+
+/* Feedback */
+
+#feedback {
+  font-weight: bold;
+  margin: 8px 0;
+}
+
+#feedback:empty {
+  margin: 0;
+}
+
+.good {
+  color: var(--good);
+}
+
+.bad {
+  color: var(--bad);
+}
+
+.correct {
+  border-color: var(--good) !important;
+}
+
+.incorrect {
+  border-color: var(--bad) !important;
+}
+
+/* Solution panel */
+
+#solution {
+  background: var(--panel);
+  color: var(--fg);
+}
+
+#solution p,
+#solution h3 {
+  color: var(--fg);
+}
+
+.solution p {
+  margin: 8px 0;
+}
+
+.solution h3 {
+  font-size: 17px;
+  margin: 12px 0 6px;
+}
+
+/* Accessible factor pair table */
+
+#lab .factor-table {
+  border-collapse: collapse;
+  width: 100%;
+  max-width: 420px;
+  margin: 10px 0;
+  background: var(--table-bg);
+  color: var(--table-text) !important;
+}
+
+#lab .factor-table caption {
+  color: var(--table-text) !important;
+  background: var(--panel);
+  font-weight: 600;
+  padding: 6px;
+  caption-side: top;
+  text-align: center;
+}
+
+#lab .factor-table th,
+#lab .factor-table td {
+  border: 1px solid var(--border);
+  padding: 7px;
+  text-align: center;
+  color: var(--table-text) !important;
+  background: var(--table-bg) !important;
+}
+
+#lab .factor-table th {
+  background: var(--table-header) !important;
+  color: var(--table-text) !important;
+  font-weight: bold;
+}
+
+#lab .factor-table tr.match td {
+  background: var(--match-bg) !important;
+  color: var(--match-text) !important;
+  font-weight: bold;
+}
+
+/* MathJax display */
+
+mjx-container {
+  max-width: 100%;
+  overflow: visible !important;
+}
+
+#problem mjx-container {
+  margin: 0 !important;
+  overflow: visible !important;
+  color: var(--fg) !important;
+}
+
+#solution mjx-container {
+  color: var(--fg) !important;
+  overflow: visible !important;
+}
+
+.keys mjx-container,
+.controls mjx-container {
+  margin: 0 !important;
+  overflow: visible !important;
+}
+
+/* Mobile layout */
+
+@media (max-width: 420px) {
+  #lab {
+    padding: 10px;
+  }
+
+  #problem {
+    font-size: 22px;
+    min-height: 54px;
+  }
+
+  math-field,
+  input[type="text"] {
+    font-size: 24px;
+  }
+
+  .keys button {
+    font-size: 18px;
+  }
+
+  .actions button {
+    flex: 1 1 90px;
+    font-size: 14px;
+  }
+
+  #lab .factor-table th,
+  #lab .factor-table td {
+    padding: 5px;
+    font-size: 14px;
+  }
+
+  #solution {
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 320px) {
+  #problem {
+    font-size: 19px;
+  }
+
+  .special-controls button {
+    font-size: 13px;
+  }
+
+  #lab .factor-table th,
+  #lab .factor-table td {
+    padding: 4px;
+    font-size: 13px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<main id="lab">
+
+  <div class="top">
+    <p>
+      Factor the following trinomial completely over
+      the integers. If the trinomial cannot be
+      factored, select Not Factorable.
+    </p>
+
+    <button id="theme"
+      aria-label="Switch to light mode">☾</button>
+  </div>
+
+  <div id="problem" class="panel"></div>
+
+  <span class="answer-label" id="answer-label">
+    Factored expression
+  </span>
+
+  <math-field
+    id="answer"
+    aria-labelledby="answer-label"
+    aria-describedby="feedback"
+    math-virtual-keyboard-policy="manual">
+  </math-field>
+
+  <input
+    id="plain"
+    type="text"
+    aria-labelledby="answer-label"
+    aria-describedby="feedback"
+    autocomplete="off"
+    hidden>
+
+  <div id="nf-answer" role="status" hidden>
+    Not Factorable
+  </div>
+
+  <label class="mode-label">
+    <input type="checkbox" id="mode">
+    Use plain-text entry
+  </label>
+
+  <p id="hint" hidden>
+    Enter factors using parentheses.
+    Use ^2 for repeated factors.
+  </p>
+
+  <div class="panel keyboard"
+    role="group"
+    aria-label="Mathematical keyboard">
+
+    <div class="keys" id="keys"></div>
+
+    <div class="controls">
+
+      <button id="square"
+        aria-label="Square expression">
+        \(a^2\)
+      </button>
+
+      <button data-cmd="moveToPreviousChar"
+        aria-label="Move cursor left">
+        ←
+      </button>
+
+      <button data-cmd="moveToNextChar"
+        aria-label="Move cursor right">
+        →
+      </button>
+
+      <button data-cmd="deleteBackward"
+        aria-label="Backspace">
+        ⌫
+      </button>
+
+    </div>
+
+    <div class="special-controls">
+
+      <button id="clear">Clear</button>
+
+      <button id="not-factorable"
+        aria-pressed="false">
+        Not Factorable
+      </button>
+
+    </div>
+
+  </div>
+
+  <div class="actions">
+
+    <button class="submit" id="submit">
+      Submit
+    </button>
+
+    <button id="next">
+      Try Similar
+    </button>
+
+    <button id="show"
+      aria-expanded="false"
+      aria-controls="solution">
+      Show Solution
+    </button>
+
+  </div>
+
+  <p id="feedback"
+    role="status"
+    aria-live="polite">
+  </p>
+
+  <div id="solution"
+    class="panel solution"
+    hidden>
+  </div>
+
+</main>
+
+<script>
+
+document.addEventListener('DOMContentLoaded', () => {
+
+  const $ = id => document.getElementById(id);
+
+  const field = $('answer');
+  const plain = $('plain');
+
+  let textMode = false;
+  let notFactorable = false;
+  let bank = [];
+  let p;
+  let queue = Promise.resolve();
+
+  /* ==================================
+     Randomization
+  ================================== */
+
+  const rand = (a, b) =>
+    a + Math.floor(Math.random() * (b - a + 1));
+
+  function shuffle(array) {
+    for (let i = array.length - 1; i > 0; i--) {
+      let j = rand(0, i);
+      [array[i], array[j]] =
+        [array[j], array[i]];
+    }
+
+    return array;
+  }
+
+  /* ==================================
+     Greatest common factor
+  ================================== */
+
+  function gcd(a, b) {
+
+    a = Math.abs(a);
+    b = Math.abs(b);
+
+    while (b !== 0) {
+      [a, b] = [b, a % b];
+    }
+
+    return a;
+  }
+
+  function gcd3(a, b, c) {
+    return gcd(gcd(a, b), c);
+  }
+
+  /* ==================================
+     Mathematical formatting
+  ================================== */
+
+  const tex = s => '\\(' + s + '\\)';
+
+  const sign = n =>
+    n > 0 ? '+' + n :
+    n < 0 ? String(n) : '';
+
+  function xTerm(n) {
+
+    if (n === 1) return 'x';
+    if (n === -1) return '-x';
+    if (n === 0) return '0';
+
+    return n + 'x';
+  }
+
+  function signedX(n) {
+
+    if (n === 0) return '';
+
+    return n > 0
+      ? '+' + xTerm(n)
+      : xTerm(n);
+  }
+
+  function trinomial(a, b, c) {
+
+    return (
+      (a === 1 ? '' : a) +
+      'x^2' +
+      signedX(b) +
+      sign(c)
+    );
+  }
+
+  function factor(a, b) {
+
+    return '(' +
+      xTerm(a) +
+      sign(b) +
+      ')';
+  }
+
+  /* ==================================
+     MathJax rendering
+  ================================== */
+
+  function typeset(nodes) {
+
+    queue = queue
+      .catch(() => {})
+      .then(async () => {
+
+        if (window.MathJax?.startup?.promise) {
+
+          await MathJax.startup.promise;
+
+          await MathJax.typesetPromise(nodes);
+        }
+
+      }).catch(() => {});
+  }
+
+  /* ==================================
+     Generate factorable trinomials
+
+     (ux + v)(wx + z)
+
+     a = uw
+     b = uz + vw
+     c = vz
+  ================================== */
+
+  function makeFactorable(u, v, w, z) {
+
+    let a = u * w;
+    let b = u * z + v * w;
+    let c = v * z;
+
+    return {
+      a, b, c,
+      u, v, w, z,
+      m: u * z,
+      n: v * w,
+      prime: false,
+      expression: trinomial(a, b, c),
+      answer: factor(u, v) + factor(w, z)
+    };
+  }
+
+  /* ==================================
+     Generate not-factorable trinomials
+
+     Positive a greater than 1
+     Nonzero b and c
+     GCF = 1
+     Discriminant is not a perfect square
+  ================================== */
+
+  function makePrime() {
+
+    let a, b, c, d;
+
+    do {
+
+      a = rand(2, 12);
+      b = rand(-24, 24);
+      c = rand(-24, 24);
+
+      d = b * b - 4 * a * c;
+
+    } while (
+
+      b === 0 ||
+      c === 0 ||
+      gcd3(a, b, c) !== 1 ||
+      (
+        d >= 0 &&
+        Number.isInteger(Math.sqrt(d))
+      )
+    );
+
+    return {
+      a, b, c,
+      prime: true,
+      expression: trinomial(a, b, c),
+      answer: 'Not Factorable'
+    };
+  }
+
+  /* ==================================
+     Build 60 unique problems
+
+     48 standard factorable trinomials
+      8 perfect square trinomials
+      4 not-factorable trinomials
+
+     Every problem:
+       a > 1
+       b and c are nonzero
+       GCF = 1
+  ================================== */
+
+  function build() {
+
+    let problems = [];
+    let seen = new Set();
+
+    function add(q) {
+
+      let key = [q.a, q.b, q.c].join('|');
+
+      if (
+        q.a <= 1 ||
+        q.b === 0 ||
+        q.c === 0 ||
+        gcd3(q.a, q.b, q.c) !== 1 ||
+        seen.has(key)
+      ) {
+        return false;
+      }
+
+      seen.add(key);
+      problems.push(q);
+
+      return true;
+    }
+
+    /* Four sign combinations */
+
+    const categories = [
+      [1, 1],
+      [-1, 1],
+      [1, -1],
+      [-1, -1]
+    ];
+
+    for (let [bSign, cSign] of categories) {
+
+      let pool = [];
+
+      for (let u = 1; u <= 6; u++) {
+
+        for (let w = 1; w <= 6; w++) {
+
+          if (u * w < 2 || u * w > 18) {
+            continue;
+          }
+
+          for (let v = -9; v <= 9; v++) {
+
+            if (v === 0 || gcd(u, v) !== 1) {
+              continue;
+            }
+
+            for (let z = -9; z <= 9; z++) {
+
+              if (z === 0 || gcd(w, z) !== 1) {
+                continue;
+              }
+
+              let q = makeFactorable(u, v, w, z);
+
+              if (
+                Math.sign(q.b) !== bSign ||
+                Math.sign(q.c) !== cSign ||
+                Math.abs(q.b) > 60 ||
+                Math.abs(q.c) > 60 ||
+                (u === w && v === z)
+              ) {
+                continue;
+              }
+
+              pool.push(q);
+            }
+          }
+        }
+      }
+
+      shuffle(pool);
+
+      let count = 0;
+
+      for (let q of pool) {
+
+        if (add(q)) count++;
+
+        if (count === 12) break;
+      }
+
+      if (count !== 12) {
+        throw new Error(
+          'Unable to generate enough unique problems.'
+        );
+      }
+    }
+
+    /* Eight perfect square trinomials */
+
+    for (let s of [1, -1]) {
+
+      let pool = [];
+
+      for (let u = 2; u <= 4; u++) {
+
+        for (let v = 1; v <= 7; v++) {
+
+          if (gcd(u, v) !== 1) {
+            continue;
+          }
+
+          pool.push(
+            makeFactorable(u, s * v, u, s * v)
+          );
+        }
+      }
+
+      shuffle(pool);
+
+      let count = 0;
+
+      for (let q of pool) {
+
+        if (add(q)) count++;
+
+        if (count === 4) break;
+      }
+
+      if (count !== 4) {
+        throw new Error(
+          'Unable to generate perfect squares.'
+        );
+      }
+    }
+
+    /* Four not-factorable trinomials */
+
+    let count = 0;
+
+    while (count < 4) {
+
+      if (add(makePrime())) count++;
+    }
+
+    return shuffle(problems);
+  }
+
+  /* ==================================
+     Feedback and answer display
+  ================================== */
+
+  function clearFeedback() {
+
+    $('feedback').textContent = '';
+    $('feedback').className = '';
+
+    for (let el of [
+      field,
+      plain,
+      $('nf-answer')
+    ]) {
+
+      el.classList.remove(
+        'correct',
+        'incorrect'
+      );
+
+      el.removeAttribute('aria-invalid');
+    }
+  }
+
+  function currentField() {
+    return textMode ? plain : field;
+  }
+
+  function updateDisplay() {
+
+    field.hidden = textMode || notFactorable;
+
+    plain.hidden = !textMode || notFactorable;
+
+    $('nf-answer').hidden = !notFactorable;
+
+    $('not-factorable').setAttribute(
+      'aria-pressed',
+      String(notFactorable)
+    );
+  }
+
+  function clear() {
+
+    notFactorable = false;
+
+    if (field.setValue) {
+      field.setValue('');
+    }
+
+    plain.value = '';
+
+    updateDisplay();
+    clearFeedback();
+  }
+
+  function selectNotFactorable() {
+
+    if (notFactorable) {
+
+      clear();
+      currentField().focus();
+      return;
+    }
+
+    clear();
+
+    notFactorable = true;
+
+    updateDisplay();
+  }
+
+  /* ==================================
+     Hide solution
+  ================================== */
+
+  function hide() {
+
+    $('solution').hidden = true;
+
+    $('show').textContent = 'Show Solution';
+
+    $('show').setAttribute(
+      'aria-expanded',
+      'false'
+    );
+  }
+
+  /* ==================================
+     New problem
+  ================================== */
+
+  function next() {
+
+    if (!bank.length) {
+      bank = build();
+    }
+
+    p = bank.pop();
+
+    let el = $('problem');
+
+    window.MathJax?.typesetClear?.([el]);
+
+    el.textContent = tex(p.expression);
+
+    clear();
+    hide();
+
+    typeset([el]);
+  }
+
+  /* ==================================
+     Normalize MathLive expressions
+  ================================== */
+
+  function normalize(s) {
+
+    return String(s)
+      .replace(/\\left/g, '')
+      .replace(/\\right/g, '')
+      .replace(/\\cdot/g, '')
+      .replace(/\\times/g, '')
+      .replace(/\\,/g, '')
+      .replace(/\\!/g, '')
+      .replace(/\s/g, '')
+      .replace(/−/g, '-')
+      .replace(/²/g, '^2')
+      .replace(/\^\{2\}/g, '^2')
+      .replace(/\*/g, '')
+      .replace(/×/g, '')
+      .toLowerCase();
+  }
+
+  /* ==================================
+     Read the coefficient of x
+  ================================== */
+
+  function coefficient(s) {
+
+    if (s === '' || s === '+') {
+      return 1;
+    }
+
+    if (s === '-') {
+      return -1;
+    }
+
+    return Number(s);
+  }
+
+  /* ==================================
+     Exact factored-form validation
+
+     Accepts either factor order.
+     Accepts perfect square notation.
+     Rejects expanded trinomials.
+  ================================== */
+
+  function checkFactored(s) {
+
+    let answer = normalize(s);
+
+    let match = answer.match(
+      /^\(([+-]?\d*)x([+-]\d+)\)\(([+-]?\d*)x([+-]\d+)\)$/
+    );
+
+    if (match) {
+
+      let u = coefficient(match[1]);
+      let v = Number(match[2]);
+      let w = coefficient(match[3]);
+      let z = Number(match[4]);
+
+      return (
+        u !== 0 &&
+        w !== 0 &&
+        gcd(u, v) === 1 &&
+        gcd(w, z) === 1 &&
+        u * w === p.a &&
+        u * z + v * w === p.b &&
+        v * z === p.c
+      );
+    }
+
+    /* Perfect square notation */
+
+    let square = answer.match(
+      /^\(([+-]?\d*)x([+-]\d+)\)\^2$/
+    );
+
+    if (square) {
+
+      let u = coefficient(square[1]);
+      let v = Number(square[2]);
+
+      return (
+        u !== 0 &&
+        gcd(u, v) === 1 &&
+        u * u === p.a &&
+        2 * u * v === p.b &&
+        v * v === p.c
+      );
+    }
+
+    return false;
+  }
+
+  function getAnswer() {
+
+    if (notFactorable) {
+      return 'Not Factorable';
+    }
+
+    return textMode
+      ? plain.value.trim()
+      : field.getValue('latex');
+  }
+
+  /* ==================================
+     Submit answer
+  ================================== */
+
+  function submit() {
+
+    clearFeedback();
+
+    let answer = getAnswer();
+    let normalized = normalize(answer);
+
+    if (!normalized) {
+
+      $('feedback').textContent =
+        'Enter a factored expression or select Not Factorable.';
+
+      $('feedback').className = 'bad';
+
+      return;
+    }
+
+    let ok;
+
+    if (p.prime) {
+
+      ok = notFactorable ||
+        normalized === 'notfactorable';
+
+    } else {
+
+      ok = !notFactorable &&
+        checkFactored(answer);
+    }
+
+    let el = notFactorable
+      ? $('nf-answer')
+      : currentField();
+
+    el.classList.add(
+      ok ? 'correct' : 'incorrect'
+    );
+
+    if (!notFactorable) {
+
+      el.setAttribute(
+        'aria-invalid',
+        String(!ok)
+      );
+    }
+
+    $('feedback').className =
+      ok ? 'good' : 'bad';
+
+    $('feedback').textContent = ok
+
+      ? 'Correct!'
+
+      : 'Not quite. Find two integers whose product is ac and whose sum is b, then factor by grouping.';
+  }
+
+  /* ==================================
+     Integer factor pairs of ac
+  ================================== */
+
+  function factorPairs(value) {
+
+    let pairs = [];
+
+    let absolute = Math.abs(value);
+
+    for (
+      let i = 1;
+      i <= Math.sqrt(absolute);
+      i++
+    ) {
+
+      if (absolute % i !== 0) {
+        continue;
+      }
+
+      let j = absolute / i;
+
+      if (value > 0) {
+
+        pairs.push([i, j]);
+        pairs.push([-i, -j]);
+
+      } else {
+
+        pairs.push([i, -j]);
+
+        if (i !== j) {
+          pairs.push([-i, j]);
+        }
+      }
+    }
+
+    return pairs;
+  }
+
+  /* ==================================
+     Accessible factor pair table
+  ================================== */
+
+  function createTable() {
+
+    let table = document.createElement('table');
+
+    table.className = 'factor-table';
+
+    let caption = document.createElement('caption');
+
+    caption.textContent =
+      'Integer factor pairs of ' + p.a * p.c;
+
+    table.appendChild(caption);
+
+    let head = document.createElement('thead');
+    let header = document.createElement('tr');
+
+    for (let label of [
+      'First factor',
+      'Second factor',
+      'Sum'
+    ]) {
+
+      let th = document.createElement('th');
+
+      th.scope = 'col';
+      th.textContent = label;
+
+      header.appendChild(th);
+    }
+
+    head.appendChild(header);
+    table.appendChild(head);
+
+    let body = document.createElement('tbody');
+
+    for (let [m, n] of factorPairs(p.a * p.c)) {
+
+      let row = document.createElement('tr');
+      let sum = m + n;
+
+      for (let value of [m, n, sum]) {
+
+        let td = document.createElement('td');
+
+        td.textContent = String(value);
+
+        row.appendChild(td);
+      }
+
+      if (sum === p.b) {
+
+        row.className = 'match';
+
+        row.lastChild.textContent =
+          sum + ' (Match)';
+      }
+
+      body.appendChild(row);
+    }
+
+    table.appendChild(body);
+
+    return table;
+  }
+
+  /* ==================================
+     Show Solution: AC Method
+  ================================== */
+
+  function show() {
+
+    if (!$('solution').hidden) {
+
+      hide();
+      return;
+    }
+
+    let el = $('solution');
+
+    window.MathJax?.typesetClear?.([el]);
+
+    el.replaceChildren();
+
+    function add(s, tag = 'p') {
+
+      let node = document.createElement(tag);
+
+      node.textContent = s;
+
+      el.appendChild(node);
+    }
+
+    /* Step 1 */
+
+    add(
+      'Step 1: Identify the coefficients.',
+      'h3'
+    );
+
+    add(tex('ax^2+bx+c'));
+
+    add(tex(
+      'a=' + p.a +
+      ',\\quad b=' + p.b +
+      ',\\quad c=' + p.c
+    ));
+
+    /* Step 2 */
+
+    let ac = p.a * p.c;
+
+    add(
+      'Step 2: Multiply a and c.',
+      'h3'
+    );
+
+    add(tex(
+      'ac=(' + p.a + ')(' +
+      p.c + ')=' + ac
+    ));
+
+    /* Step 3 */
+
+    add(
+      'Step 3: Find two integers whose product is ' +
+      ac + ' and whose sum is ' + p.b + '.',
+      'h3'
+    );
+
+    add(tex('mn=' + ac));
+    add(tex('m+n=' + p.b));
+
+    el.appendChild(createTable());
+
+    /* Not Factorable */
+
+    if (p.prime) {
+
+      add(
+        'None of the integer factor pairs has a sum of ' +
+        p.b + '.'
+      );
+
+      add(
+        'Therefore, the trinomial is not factorable over the integers.'
+      );
+
+      add(tex(
+        '\\boxed{\\text{Not Factorable}}'
+      ));
+
+    } else {
+
+      let {a, b, c, u, v, w, z, m, n} = p;
+
+      add(
+        'The two integers are ' +
+        m + ' and ' + n + '.'
+      );
+
+      add(tex(
+        '(' + m + ')(' + n + ')=' + ac
+      ));
+
+      add(tex(
+        '(' + m + ')+(' + n + ')=' + b
+      ));
+
+      /* Step 4: Split the middle term */
+
+      add(
+        'Step 4: Rewrite the middle term.',
+        'h3'
+      );
+
+      let expanded =
+        a + 'x^2' +
+        signedX(m) +
+        signedX(n) +
+        sign(c);
+
+      add(tex(expanded));
+
+      /* Step 5: Factor by grouping */
+
+      add(
+        'Step 5: Factor by grouping.',
+        'h3'
+      );
+
+      let firstGroup =
+        '(' + a + 'x^2' +
+        signedX(m) + ')';
+
+      let secondGroup =
+        '(' + xTerm(n) +
+        sign(c) + ')';
+
+      add(tex(
+        firstGroup + '+' + secondGroup
+      ));
+
+      /*
+        Generated factors:
+
+        (ux + v)(wx + z)
+
+        ax² + mx = ux(wx + z)
+        nx + c   = v(wx + z)
+      */
+
+      let commonFactor = factor(w, z);
+
+      let firstGCF =
+        xTerm(u) + commonFactor;
+
+      let secondGCF;
+
+      if (v === 1) {
+
+        secondGCF = '+' + commonFactor;
+
+      } else if (v === -1) {
+
+        secondGCF = '-' + commonFactor;
+
+      } else {
+
+        secondGCF =
+          sign(v) + commonFactor;
+      }
+
+      add(tex(
+        firstGCF + secondGCF
+      ));
+
+      add(
+        'Both groups contain the common binomial factor.'
+      );
+
+      add(tex(commonFactor));
+
+      /* Step 6: Final factored expression */
+
+      add(
+        'Step 6: Write the factored expression.',
+        'h3'
+      );
+
+      add(tex(
+        p.expression + '=' + p.answer
+      ));
+
+      if (u === w && v === z) {
+
+        add(
+          'Since the factors are identical, squared notation may also be used.'
+        );
+
+        add(tex(
+          '\\boxed{' +
+          factor(u, v) +
+          '^2}'
+        ));
+
+      } else {
+
+        add(tex(
+          '\\boxed{' +
+          p.answer +
+          '}'
+        ));
+      }
+    }
+
+    el.hidden = false;
+
+    $('show').textContent = 'Hide Solution';
+
+    $('show').setAttribute(
+      'aria-expanded',
+      'true'
+    );
+
+    typeset([el]);
+  }
+
+  /* ==================================
+     Mathematical keyboard
+
+     Same layout as the a = 1 activity.
+     No multiplication button.
+  ================================== */
+
+  const keys = [
+
+    ['x', 'x', 'Variable x'],
+
+    ['(', '(', 'Open parenthesis'],
+
+    [')', ')', 'Close parenthesis'],
+
+    ['+', '+', 'Plus'],
+
+    ['-', '-', 'Minus'],
+
+    ...[
+      '1', '2', '3', '4', '5',
+      '6', '7', '8', '9', '0'
+    ].map(v => [v, v, v])
+
+  ];
+
+  /* ==================================
+     Insert mathematical characters
+  ================================== */
+
+  function insert(value) {
+
+    if (notFactorable) {
+      clear();
+    }
+
+    if (textMode) {
+
+      let a = plain.selectionStart;
+      let z = plain.selectionEnd;
+
+      plain.setRangeText(
+        value, a, z, 'end'
+      );
+
+      plain.focus();
+
+    } else {
+
+      field.focus();
+      field.insert(value);
+    }
+
+    clearFeedback();
+  }
+
+  /* ==================================
+     MathJax keyboard buttons
+  ================================== */
+
+  for (let [display, value, name] of keys) {
+
+    let button = document.createElement('button');
+
+    button.type = 'button';
+
+    button.textContent = tex(display);
+
+    button.setAttribute(
+      'aria-label',
+      name
+    );
+
+    button.onpointerdown = e => {
+      e.preventDefault();
+    };
+
+    button.onclick = () => {
+      insert(value);
+    };
+
+    $('keys').appendChild(button);
+  }
+
+  /* ==================================
+     Square button
+  ================================== */
+
+  $('square').onpointerdown = e => {
+    e.preventDefault();
+  };
+
+  $('square').onclick = () => {
+
+    insert(textMode ? '^2' : '^{2}');
+  };
+
+  /* ==================================
+     Cursor controls
+  ================================== */
+
+  document.querySelectorAll('[data-cmd]')
+    .forEach(button => {
+
+      button.onpointerdown = e => {
+        e.preventDefault();
+      };
+
+      button.onclick = () => {
+
+        if (notFactorable) {
+          clear();
+        }
+
+        let command = button.dataset.cmd;
+
+        if (!textMode) {
+
+          field.focus();
+          field.executeCommand(command);
+
+        } else {
+
+          let a = plain.selectionStart;
+          let z = plain.selectionEnd;
+
+          if (command === 'deleteBackward') {
+
+            plain.setRangeText(
+              '',
+              a === z
+                ? Math.max(0, a - 1)
+                : a,
+              z,
+              'end'
+            );
+
+          } else {
+
+            let position;
+
+            if (
+              command === 'moveToPreviousChar'
+            ) {
+
+              position = a !== z
+                ? a
+                : Math.max(0, a - 1);
+
+            } else {
+
+              position = a !== z
+                ? z
+                : Math.min(
+                    plain.value.length,
+                    z + 1
+                  );
+            }
+
+            plain.setSelectionRange(
+              position,
+              position
+            );
+          }
+
+          plain.focus();
+        }
+
+        clearFeedback();
+      };
+    });
+
+  /* ==================================
+     Plain-text entry option
+  ================================== */
+
+  function mode(v) {
+
+    if (v === textMode) {
+      return;
+    }
+
+    if (!notFactorable) {
+
+      if (v) {
+
+        plain.value = normalize(
+          field.getValue
+            ? field.getValue('latex')
+            : ''
+        );
+
+      } else if (field.setValue) {
+
+        field.setValue(plain.value);
+      }
+    }
+
+    textMode = v;
+
+    $('mode').checked = v;
+
+    $('hint').hidden = !v;
+
+    updateDisplay();
+    clearFeedback();
+  }
+
+  $('mode').onchange = e => {
+    mode(e.target.checked);
+  };
+
+  /* ==================================
+     Activity buttons
+  ================================== */
+
+  $('clear').onclick = () => {
+
+    clear();
+    currentField().focus();
+  };
+
+  $('not-factorable').onclick =
+    selectNotFactorable;
+
+  $('submit').onclick = submit;
+
+  $('next').onclick = next;
+
+  $('show').onclick = show;
+
+  /* ==================================
+     Answer field events
+  ================================== */
+
+  for (let el of [field, plain]) {
+
+    el.addEventListener(
+      'input',
+      clearFeedback
+    );
+
+    el.addEventListener('keydown', e => {
+
+      if (e.key === 'Enter') {
+
+        e.preventDefault();
+        submit();
+      }
+    });
+  }
+
+  /* ==================================
+     Light and dark mode
+  ================================== */
+
+  $('theme').onclick = () => {
+
+    let light =
+      $('lab').classList.toggle('light');
+
+    $('theme').textContent =
+      light ? '☀' : '☾';
+
+    $('theme').setAttribute(
+      'aria-label',
+      light
+        ? 'Switch to dark mode'
+        : 'Switch to light mode'
+    );
+  };
+
+  /* ==================================
+     Initialize MathLive
+  ================================== */
+
+  if (!customElements.get('math-field')) {
+
+    mode(true);
+
+    $('mode').disabled = true;
+
+  } else {
+
+    field.mathVirtualKeyboardPolicy = 'manual';
+
+    field.smartFence = true;
+  }
+
+  /* ==================================
+     Initialize activity
+  ================================== */
+
+  try {
+
+    next();
+
+    typeset([
+      $('keys'),
+      $('square')
+    ]);
+
+  } catch (error) {
+
+    $('feedback').className = 'bad';
+
+    $('feedback').textContent =
+      'The activity could not initialize. Please reload the page.';
+
+    console.error(error);
+  }
+
+});
+
+</script>
+
+</body>
+</html>
