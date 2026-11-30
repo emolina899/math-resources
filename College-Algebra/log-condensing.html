@@ -1,0 +1,3350 @@
+
+<div id="log-condense-v1">
+
+<style>
+#log-condense-v1 {
+  --bg:#111827;
+  --panel:#202d43;
+  --field:#162237;
+  --text:#f8fafc;
+  --muted:#d1d9e7;
+  --border:#91a3bd;
+  --good:#86efac;
+  --bad:#fda4af;
+  --focus:#fbbf24;
+  max-width:780px;
+  margin:10px auto;
+  padding:14px;
+  background:var(--bg);
+  color:var(--text);
+  border-radius:12px;
+  font:16px/1.5 Arial,sans-serif;
+  color-scheme:dark;
+}
+
+#log-condense-v1.light {
+  --bg:#ffffff;
+  --panel:#edf2fa;
+  --field:#ffffff;
+  --text:#172033;
+  --muted:#475569;
+  --border:#64748b;
+  --good:#08683c;
+  --bad:#a11b30;
+  --focus:#1746a2;
+  color-scheme:light;
+}
+
+#log-condense-v1 * {
+  box-sizing:border-box;
+}
+
+#log-condense-v1 [hidden] {
+  display:none !important;
+}
+
+#log-condense-v1 button {
+  min-height:44px;
+  min-width:44px;
+  padding:7px 10px;
+  background:#35547e;
+  color:#ffffff;
+  border:1px solid transparent;
+  border-radius:7px;
+  font:600 15px Arial,sans-serif;
+  cursor:pointer;
+  touch-action:manipulation;
+}
+
+#log-condense-v1 button:hover {
+  filter:brightness(1.12);
+}
+
+#log-condense-v1 button:disabled {
+  opacity:.65;
+  cursor:default;
+}
+
+#log-condense-v1 button:focus-visible,
+#log-condense-v1 input:focus-visible,
+#log-condense-v1 summary:focus-visible,
+#log-condense-v1 math-field:focus-within {
+  outline:3px solid var(--focus);
+  outline-offset:3px;
+}
+
+#log-condense-v1 .top {
+  display:flex;
+  align-items:flex-start;
+  gap:10px;
+}
+
+#log-condense-v1 .instructions {
+  flex:1;
+  margin:0;
+}
+
+#log-condense-v1 .theme {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-shrink:0;
+  width:44px;
+  height:44px;
+}
+
+#log-condense-v1 .theme svg {
+  width:23px;
+  height:23px;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.8;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+
+#log-condense-v1 .problem {
+  padding:12px;
+  margin:12px 0;
+  min-height:65px;
+  background:var(--panel);
+  border-radius:8px;
+  font-size:1.25rem;
+  overflow-x:auto;
+}
+
+#log-condense-v1 mjx-container[display="true"] {
+  text-align:left !important;
+  margin:.5em 0 !important;
+}
+
+#log-condense-v1 .label {
+  display:block;
+  font-weight:700;
+  margin:8px 0 6px;
+}
+
+#log-condense-v1 math-field {
+  display:block;
+  width:100%;
+  min-width:0;
+  min-height:70px;
+  padding:9px;
+  border:1px solid var(--border);
+  border-radius:8px;
+  background:var(--field);
+  color:var(--text);
+  font-size:1.35rem;
+
+  --caret-color:var(--focus);
+  --selection-background-color:#1d4ed8;
+  --selection-color:#ffffff;
+  --contains-highlight-background-color:#1d4ed8;
+  --smart-fence-color:#ffffff;
+  --placeholder-color:#ffffff;
+}
+
+#log-condense-v1.light math-field {
+  --selection-background-color:#bfdbfe;
+  --selection-color:#172033;
+  --contains-highlight-background-color:#bfdbfe;
+  --smart-fence-color:#172033;
+  --placeholder-color:#334155;
+}
+
+#log-condense-v1 math-field::part(menu-toggle),
+#log-condense-v1 math-field::part(virtual-keyboard-toggle) {
+  display:none;
+}
+
+#log-condense-v1 input {
+  width:100%;
+  min-height:48px;
+  padding:10px;
+  background:var(--field);
+  color:var(--text);
+  border:1px solid var(--border);
+  border-radius:8px;
+  font:inherit;
+}
+
+#log-condense-v1 input::placeholder {
+  color:var(--muted);
+  opacity:1;
+}
+
+#log-condense-v1 .keyboard {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(44px,1fr));
+  gap:5px;
+  margin:9px 0;
+}
+
+#log-condense-v1 .keyboard button {
+  width:100%;
+  min-width:0;
+  padding:4px;
+}
+
+#log-condense-v1 .math-key,
+#log-condense-v1 .submit {
+  background:#5940b5;
+}
+
+#log-condense-v1 .fraction-symbol {
+  display:inline-grid;
+  vertical-align:middle;
+  line-height:1;
+  min-width:18px;
+  text-align:center;
+}
+
+#log-condense-v1 .fraction-symbol span:first-child {
+  border-bottom:1.5px solid currentColor;
+  padding-bottom:2px;
+}
+
+#log-condense-v1 .fraction-symbol span:last-child {
+  padding-top:2px;
+}
+
+#log-condense-v1 .hint {
+  font-size:.85rem;
+  color:var(--muted);
+  margin:7px 0;
+}
+
+#log-condense-v1 .actions {
+  display:flex;
+  flex-wrap:wrap;
+  gap:7px;
+  margin-top:10px;
+}
+
+#log-condense-v1 .actions button {
+  flex:1 1 100px;
+}
+
+#log-condense-v1 .feedback {
+  font-weight:700;
+  margin:8px 0;
+}
+
+#log-condense-v1 .feedback:empty {
+  margin:0;
+}
+
+#log-condense-v1 .good {
+  color:var(--good);
+}
+
+#log-condense-v1 .bad {
+  color:var(--bad);
+}
+
+#log-condense-v1 .correct-field {
+  border:2px solid var(--good) !important;
+}
+
+#log-condense-v1 .incorrect-field {
+  border:2px solid var(--bad) !important;
+}
+
+#log-condense-v1 .solution {
+  margin-top:12px;
+  padding:12px;
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:8px;
+  overflow-x:auto;
+}
+
+#log-condense-v1 .solution p {
+  margin:8px 0;
+}
+
+#log-condense-v1 details {
+  margin-top:8px;
+}
+
+#log-condense-v1 summary {
+  min-height:44px;
+  padding:10px 0;
+  cursor:pointer;
+  font-size:.85rem;
+  color:var(--muted);
+}
+
+#log-condense-v1 .sr-only {
+  position:absolute;
+  width:1px;
+  height:1px;
+  padding:0;
+  margin:-1px;
+  overflow:hidden;
+  clip-path:inset(50%);
+  white-space:nowrap;
+}
+
+@media(max-width:480px) {
+
+  #log-condense-v1 {
+    padding:10px;
+  }
+
+  #log-condense-v1 .instructions {
+    font-size:.92rem;
+  }
+
+  #log-condense-v1 .problem {
+    font-size:1.1rem;
+  }
+
+  #log-condense-v1 math-field {
+    font-size:1.2rem;
+  }
+
+  #log-condense-v1 .keyboard button {
+    font-size:.9rem;
+  }
+}
+
+@media(forced-colors:active) {
+
+  #log-condense-v1 button,
+  #log-condense-v1 input,
+  #log-condense-v1 math-field {
+    border:2px solid ButtonText;
+  }
+}
+
+@media(prefers-reduced-motion:reduce) {
+
+  #log-condense-v1 * {
+    animation:none !important;
+    transition:none !important;
+  }
+}
+</style>
+
+<div class="top">
+
+  <p class="instructions">
+    Condense the logarithmic expression into a
+    single logarithm with a coefficient of 1.
+    Simplify the argument when possible.
+    Assume all variables are positive.
+  </p>
+
+  <button type="button"
+    class="theme"
+    data-role="theme"
+    aria-label="Switch to light mode">
+
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M20.9 13.35A9 9 0 0 1
+        10.65 3.1 9 9 0 1 0
+        20.9 13.35Z"/>
+    </svg>
+
+  </button>
+
+</div>
+
+<div class="problem"
+  data-role="problem"
+  role="group"
+  aria-label="Logarithmic expression to condense">
+  Loading practice problem...
+</div>
+
+<div data-role="math-wrap" hidden>
+
+  <div class="label" id="lcv1-math-label">
+    Condensed Expression
+  </div>
+
+  <math-field
+    data-role="math-answer"
+    aria-labelledby="lcv1-math-label"
+    aria-describedby="lcv1-math-help"
+    math-virtual-keyboard-policy="manual">
+  </math-field>
+
+  <p class="hint" id="lcv1-math-help">
+    Select any part of your expression to edit it.
+  </p>
+
+</div>
+
+<div data-role="plain-wrap">
+
+  <label class="label" for="lcv1-plain">
+    Condensed Expression
+  </label>
+
+  <input
+    id="lcv1-plain"
+    data-role="plain-answer"
+    type="text"
+    autocomplete="off"
+    spellcheck="false"
+    aria-describedby="lcv1-plain-help"
+    placeholder="Enter condensed expression">
+
+  <p class="hint" id="lcv1-plain-help">
+    Use log(x), ln(x), or log_3(x).
+    Use ^ for exponents, sqrt(x) for square roots,
+    and root(3,x) for cube roots.
+    Use parentheses to group fractions and
+    fractional exponents.
+  </p>
+
+</div>
+
+<!-- Mathematical keyboard -->
+
+<div class="keyboard"
+  data-role="keyboard"
+  id="lcv1-keyboard"
+  role="group"
+  aria-label="Mathematical keyboard"
+  hidden>
+
+  <button type="button"
+    class="math-key"
+    data-template="\log\left(#?\right)"
+    aria-label="Insert common logarithm">
+    log
+  </button>
+
+  <button type="button"
+    class="math-key"
+    data-template="\ln\left(#?\right)"
+    aria-label="Insert natural logarithm">
+    ln
+  </button>
+
+  <button type="button"
+    class="math-key"
+    data-template="\log_{#?}\left(#?\right)"
+    aria-label="Insert logarithm with editable base">
+    log<sub>□</sub>
+  </button>
+
+  <button type="button"
+    class="math-key"
+    data-template="\frac{#?}{#?}"
+    aria-label="Insert fraction">
+
+    <span class="fraction-symbol" aria-hidden="true">
+      <span>a</span>
+      <span>b</span>
+    </span>
+
+  </button>
+
+  <button type="button"
+    class="math-key"
+    data-template="^{#?}"
+    aria-label="Insert exponent">
+    x<sup>□</sup>
+  </button>
+
+  <button type="button"
+    class="math-key"
+    data-template="\sqrt{#?}"
+    aria-label="Insert square root">
+    √□
+  </button>
+
+  <button type="button"
+    class="math-key"
+    data-template="\sqrt[#?]{#?}"
+    aria-label="Insert radical with editable index">
+    <sup>□</sup>√□
+  </button>
+
+  <button type="button"
+    data-key="("
+    aria-label="Open parenthesis">(</button>
+
+  <button type="button"
+    data-key=")"
+    aria-label="Close parenthesis">)</button>
+
+  <button type="button"
+    data-key="+"
+    aria-label="Plus">+</button>
+
+  <button type="button"
+    data-key="-"
+    aria-label="Minus">−</button>
+
+  <button type="button"
+    data-key="\cdot"
+    aria-label="Multiply">×</button>
+
+  <button type="button"
+    data-template="\frac{#?}{#?}"
+    aria-label="Divide">÷</button>
+
+  <button type="button" data-key="x">x</button>
+  <button type="button" data-key="y">y</button>
+  <button type="button" data-key="z">z</button>
+  <button type="button" data-key="a">a</button>
+  <button type="button" data-key="b">b</button>
+
+  <button type="button"
+    data-key="e"
+    aria-label="Euler's number e">e</button>
+
+  <button type="button" data-key="0">0</button>
+  <button type="button" data-key="1">1</button>
+  <button type="button" data-key="2">2</button>
+  <button type="button" data-key="3">3</button>
+  <button type="button" data-key="4">4</button>
+  <button type="button" data-key="5">5</button>
+  <button type="button" data-key="6">6</button>
+  <button type="button" data-key="7">7</button>
+  <button type="button" data-key="8">8</button>
+  <button type="button" data-key="9">9</button>
+
+  <button type="button"
+    data-command="moveToPreviousChar"
+    aria-label="Move cursor left">←</button>
+
+  <button type="button"
+    data-command="moveToNextChar"
+    aria-label="Move cursor right">→</button>
+
+  <button type="button"
+    data-command="moveUp"
+    aria-label="Move cursor up">↑</button>
+
+  <button type="button"
+    data-command="moveDown"
+    aria-label="Move cursor down">↓</button>
+
+  <button type="button"
+    data-command="deleteBackward"
+    aria-label="Delete previous character">⌫</button>
+
+  <button type="button"
+    data-role="clear">Clear</button>
+
+</div>
+
+<div class="feedback"
+  data-role="feedback"
+  role="status"
+  aria-live="polite"
+  aria-atomic="true">
+</div>
+
+<div class="actions">
+
+  <button type="button"
+    class="submit"
+    data-role="submit">
+    Submit
+  </button>
+
+  <button type="button"
+    data-role="next">
+    Try Similar
+  </button>
+
+  <button type="button"
+    data-role="show"
+    aria-expanded="false"
+    aria-controls="lcv1-solution">
+    Show Solution
+  </button>
+
+</div>
+
+<section class="solution"
+  id="lcv1-solution"
+  data-role="solution"
+  aria-label="Step-by-step solution"
+  hidden>
+</section>
+
+<details>
+
+  <summary>Accessibility and keyboard options</summary>
+
+  <p class="hint">
+    Use Tab to navigate between controls.
+    Press Enter or Space to activate buttons.
+    Use the arrow keys to navigate mathematical
+    expressions. There is no time limit.
+  </p>
+
+  <button type="button"
+    data-role="entry-mode"
+    disabled>
+    Use Mathematical Entry
+  </button>
+
+  <button type="button"
+    data-role="keyboard-toggle"
+    aria-expanded="true"
+    aria-controls="lcv1-keyboard"
+    hidden>
+    Hide Keyboard
+  </button>
+
+</details>
+
+<p class="hint"
+  data-role="library-status"
+  role="status"
+  hidden>
+</p>
+
+<div class="sr-only"
+  data-role="announcement"
+  role="status"
+  aria-live="polite"
+  aria-atomic="true">
+</div>
+
+<script>
+(function(){
+
+"use strict";
+
+var root=document.getElementById("log-condense-v1");
+
+if(!root || root.dataset.initialized) return;
+
+root.dataset.initialized="true";
+
+function get(name) {
+  return root.querySelector('[data-role="'+name+'"]');
+}
+
+var field=get("math-answer");
+var plain=get("plain-answer");
+
+var current=null;
+var bank=[];
+var previous="";
+var mathReady=false;
+var plainMode=true;
+var keyboardOpen=true;
+var showing=false;
+var renderQueue=Promise.resolve();
+
+/* General utilities */
+
+function rand(a,b) {
+  return Math.floor(Math.random()*(b-a+1))+a;
+}
+
+function pick(array) {
+  return array[rand(0,array.length-1)];
+}
+
+function shuffle(array) {
+
+  for(var i=array.length-1;i>0;i--) {
+
+    var j=rand(0,i);
+
+    [array[i],array[j]]=[array[j],array[i]];
+  }
+
+  return array;
+}
+
+function announce(message) {
+  get("announcement").textContent=message;
+}
+
+function libraryStatus(message) {
+
+  get("library-status").hidden=!message;
+
+  get("library-status").textContent=message;
+}
+
+/* Exact fraction arithmetic */
+
+function gcd(a,b) {
+
+  a=Math.abs(a);
+  b=Math.abs(b);
+
+  while(b) {
+
+    var t=b;
+    b=a%b;
+    a=t;
+  }
+
+  return a||1;
+}
+
+function frac(n,d=1) {
+
+  if(!Number.isSafeInteger(n) ||
+     !Number.isSafeInteger(d) ||
+     d===0) {
+
+    throw new Error("Enter a valid exact expression.");
+  }
+
+  if(d<0) {
+    n=-n;
+    d=-d;
+  }
+
+  var g=gcd(n,d);
+
+  return {
+    n:n/g,
+    d:d/g
+  };
+}
+
+function addFrac(a,b) {
+
+  return frac(
+    a.n*b.d+b.n*a.d,
+    a.d*b.d
+  );
+}
+
+function mulFrac(a,b) {
+
+  return frac(
+    a.n*b.n,
+    a.d*b.d
+  );
+}
+
+function divFrac(a,b) {
+
+  return frac(
+    a.n*b.d,
+    a.d*b.n
+  );
+}
+
+function fracTex(n,d=1) {
+
+  var f=frac(n,d);
+
+  return f.d===1
+    ? String(f.n)
+    : "\\frac{"+f.n+"}{"+f.d+"}";
+}
+
+function fracText(n,d=1) {
+
+  var f=frac(n,d);
+
+  return f.d===1
+    ? String(f.n)
+    : "("+f.n+"/"+f.d+")";
+}
+
+/* Logarithmic notation */
+
+function logTex(base,arg) {
+
+  if(base==="e") {
+
+    return "\\ln\\left("+arg+"\\right)";
+  }
+
+  if(base===10) {
+
+    return "\\log\\left("+arg+"\\right)";
+  }
+
+  return "\\log_{"+base+"}\\left("+arg+"\\right)";
+}
+
+function logText(base,arg) {
+
+  var name=base==="e"
+    ? "ln"
+    : base===10
+      ? "log"
+      : "log_"+base;
+
+  return name+"("+arg+")";
+}
+
+function term(arg,n,d=1) {
+
+  var f=frac(n,d);
+
+  return {
+    arg:String(arg),
+    n:f.n,
+    d:f.d
+  };
+}
+
+function constant(n) {
+
+  return {
+    arg:null,
+    n:n,
+    d:1
+  };
+}
+
+function powerDisplay(arg,n,d,latex) {
+
+  var f=frac(n,d);
+
+  if(f.n===1 && f.d===1) {
+
+    return arg;
+  }
+
+  if(latex) {
+
+    return arg+"^{"+fracTex(f.n,f.d)+"}";
+  }
+
+  return arg+"^("+f.n+"/"+f.d+")";
+}
+
+/* Render the original expanded expression */
+
+function renderExpanded(base,terms,latex,stage) {
+
+  var parts=[];
+
+  terms.forEach(function(t){
+
+    var sign=t.n<0
+      ? "-"
+      : parts.length?"+":"";
+
+    var n=Math.abs(t.n);
+    var d=t.d;
+
+    if(t.arg===null) {
+
+      if(stage) {
+
+        var baseText=String(base);
+
+        parts.push(
+          sign+
+          (latex
+            ? logTex(base,powerDisplay(baseText,n,d,true))
+            : logText(base,powerDisplay(baseText,n,d,false)))
+        );
+
+      } else {
+
+        parts.push(
+          sign+
+          (latex?fracTex(n,d):fracText(n,d))
+        );
+      }
+
+      return;
+    }
+
+    if(stage) {
+
+      var argument=powerDisplay(
+        t.arg,n,d,latex
+      );
+
+      parts.push(
+        sign+
+        (latex
+          ? logTex(base,argument)
+          : logText(base,argument))
+      );
+
+    } else {
+
+      var coefficient=n===1 && d===1
+        ? ""
+        : latex
+          ? fracTex(n,d)
+          : fracText(n,d);
+
+      parts.push(
+        sign+coefficient+
+        (latex
+          ? logTex(base,t.arg)
+          : logText(base,t.arg))
+      );
+    }
+  });
+
+  return parts.join(latex?"":" ");
+}
+
+/* Exact monomial representation
+
+   Every positive factor is represented by
+   a rational exponent.
+
+   Numerical constants are factored into
+   primes so that equivalent numerical
+   expressions can be compared exactly.
+*/
+
+function emptyMono() {
+  return new Map();
+}
+
+function addFactor(map,key,exponent) {
+
+  var result=addFrac(
+    map.get(key)||frac(0),
+    exponent
+  );
+
+  if(result.n===0) {
+
+    map.delete(key);
+
+  } else {
+
+    map.set(key,result);
+  }
+
+  return map;
+}
+
+function numericMono(value) {
+
+  if(!Number.isSafeInteger(value) ||
+     value<1 ||
+     value>1000000000000) {
+
+    throw new Error(
+      "Use positive integer factors."
+    );
+  }
+
+  var result=emptyMono();
+
+  var count=0;
+
+  while(value%2===0) {
+    value/=2;
+    count++;
+  }
+
+  if(count) {
+
+    result.set("p:2",frac(count));
+  }
+
+  for(var p=3;p*p<=value;p+=2) {
+
+    count=0;
+
+    while(value%p===0) {
+      value/=p;
+      count++;
+    }
+
+    if(count) {
+
+      result.set("p:"+p,frac(count));
+    }
+  }
+
+  if(value>1) {
+
+    result.set("p:"+value,frac(1));
+  }
+
+  return result;
+}
+
+function atomMono(value) {
+
+  if(/^\d+$/.test(value)) {
+
+    return numericMono(Number(value));
+  }
+
+  if(/^[xyzabe]$/.test(value)) {
+
+    var result=emptyMono();
+
+    result.set("v:"+value,frac(1));
+
+    return result;
+  }
+
+  throw new Error("Unrecognized factor.");
+}
+
+function multiplyMono(a,b,sign=1) {
+
+  var result=new Map(a);
+
+  b.forEach(function(value,key){
+
+    addFactor(
+      result,
+      key,
+      frac(sign*value.n,value.d)
+    );
+  });
+
+  return result;
+}
+
+function powerMono(map,exponent) {
+
+  var result=emptyMono();
+
+  map.forEach(function(value,key){
+
+    var f=mulFrac(value,exponent);
+
+    if(f.n!==0) {
+
+      result.set(key,f);
+    }
+  });
+
+  return result;
+}
+
+function expectedMono(base,terms) {
+
+  var result=emptyMono();
+
+  terms.forEach(function(t){
+
+    var argument=t.arg===null
+      ? String(base)
+      : t.arg;
+
+    result=multiplyMono(
+      result,
+      powerMono(
+        atomMono(argument),
+        frac(t.n,t.d)
+      )
+    );
+  });
+
+  return result;
+}
+
+function compareMono(a,b) {
+
+  if(a.size!==b.size) return false;
+
+  for(var entry of a) {
+
+    var key=entry[0];
+    var value=entry[1];
+    var other=b.get(key);
+
+    if(!other ||
+       other.n!==value.n ||
+       other.d!==value.d) {
+
+      return false;
+    }
+  }
+
+  return true;
+}
+
+/* Simplified solution formatting */
+
+function powerFactor(arg,n,latex) {
+
+  if(n===1) return arg;
+
+  return latex
+    ? arg+"^{"+n+"}"
+    : arg+"^"+n;
+}
+
+function productText(factors,latex) {
+
+  if(!factors.length) return "1";
+
+  return factors.join(latex?"":"*");
+}
+
+function quotientText(a,b,latex) {
+
+  if(b==="1") return a;
+
+  return latex
+    ? "\\frac{"+a+"}{"+b+"}"
+    : "("+a+")/("+b+")";
+}
+
+function radicalText(index,arg,latex) {
+
+  if(latex) {
+
+    return index===2
+      ? "\\sqrt{"+arg+"}"
+      : "\\sqrt["+index+"]{"+arg+"}";
+  }
+
+  return index===2
+    ? "sqrt("+arg+")"
+    : "root("+index+","+arg+")";
+}
+
+function solutionFactors(base,terms,latex,useRadicals) {
+
+  var numerator=[];
+  var denominator=[];
+
+  var numRadicals=new Map();
+  var denRadicals=new Map();
+
+  var numConstant=1;
+  var denConstant=1;
+
+  function addRadical(map,index,factor) {
+
+    if(!map.has(index)) {
+
+      map.set(index,[]);
+    }
+
+    map.get(index).push(factor);
+  }
+
+  terms.forEach(function(t){
+
+    var positive=t.n>0;
+
+    var n=Math.abs(t.n);
+    var d=t.d;
+
+    var target=positive
+      ? numerator
+      : denominator;
+
+    var radicals=positive
+      ? numRadicals
+      : denRadicals;
+
+    var arg=t.arg===null
+      ? String(base)
+      : t.arg;
+
+    if(d===1) {
+
+      if(/^\d+$/.test(arg)) {
+
+        var value=Math.pow(Number(arg),n);
+
+        if(positive) {
+
+          numConstant*=value;
+
+        } else {
+
+          denConstant*=value;
+        }
+
+      } else {
+
+        target.push(
+          powerFactor(arg,n,latex)
+        );
+      }
+
+      return;
+    }
+
+    if(!useRadicals) {
+
+      target.push(
+        powerDisplay(arg,n,d,latex)
+      );
+
+      return;
+    }
+
+    /* Separate integer powers from proper
+       fractional powers when necessary. */
+
+    var whole=Math.floor(n/d);
+    var remainder=n%d;
+
+    if(whole) {
+
+      if(/^\d+$/.test(arg)) {
+
+        var integerValue=
+          Math.pow(Number(arg),whole);
+
+        if(positive) {
+
+          numConstant*=integerValue;
+
+        } else {
+
+          denConstant*=integerValue;
+        }
+
+      } else {
+
+        target.push(
+          powerFactor(arg,whole,latex)
+        );
+      }
+    }
+
+    if(remainder) {
+
+      var f=frac(remainder,d);
+
+      addRadical(
+        radicals,
+        f.d,
+        powerFactor(arg,f.n,latex)
+      );
+    }
+  });
+
+  /* Simplify numerical coefficients */
+
+  var common=gcd(numConstant,denConstant);
+
+  numConstant/=common;
+  denConstant/=common;
+
+  if(numConstant!==1) {
+
+    numerator.unshift(String(numConstant));
+  }
+
+  if(denConstant!==1) {
+
+    denominator.unshift(String(denConstant));
+  }
+
+  /* If matching radical indices occur on
+     opposite sides of a quotient, combine
+     them into a single radical. */
+
+  var combined=[];
+
+  Array.from(numRadicals.keys())
+    .forEach(function(index){
+
+      if(denRadicals.has(index)) {
+
+        var a=productText(
+          numRadicals.get(index),latex
+        );
+
+        var b=productText(
+          denRadicals.get(index),latex
+        );
+
+        combined.push(
+          radicalText(
+            index,
+            quotientText(a,b,latex),
+            latex
+          )
+        );
+
+        numRadicals.delete(index);
+        denRadicals.delete(index);
+      }
+    });
+
+  /* Combine factors with matching indices
+     within the numerator. */
+
+  numRadicals.forEach(function(factors,index){
+
+    numerator.push(
+      radicalText(
+        index,
+        productText(factors,latex),
+        latex
+      )
+    );
+  });
+
+  /* Combine factors with matching indices
+     within the denominator. */
+
+  denRadicals.forEach(function(factors,index){
+
+    denominator.push(
+      radicalText(
+        index,
+        productText(factors,latex),
+        latex
+      )
+    );
+  });
+
+  var fraction=quotientText(
+    productText(numerator,latex),
+    productText(denominator,latex),
+    latex
+  );
+
+  if(combined.length) {
+
+    if(fraction==="1") {
+
+      return productText(combined,latex);
+    }
+
+    return productText(
+      [fraction].concat(combined),
+      latex
+    );
+  }
+
+  return fraction;
+}
+
+/* Problem generation */
+
+function properNumerator(index) {
+
+  var choices=[];
+
+  for(var i=1;i<index;i++) {
+
+    if(gcd(i,index)===1) {
+
+      choices.push(i);
+    }
+  }
+
+  return pick(choices);
+}
+
+function fractionalTerm(arg,index,sign=1) {
+
+  return term(
+    arg,
+    sign*properNumerator(index),
+    index
+  );
+}
+
+function makeProblem(type,base) {
+
+  var variables=pick([
+    ["x","y","z","a","b"],
+    ["a","b","x","y","z"],
+    ["x","z","a","b","y"],
+    ["y","a","b","x","z"]
+  ]);
+
+  var x=variables[0];
+  var y=variables[1];
+  var z=variables[2];
+  var a=variables[3];
+  var b=variables[4];
+
+  var p=rand(2,7);
+  var q=rand(2,7);
+  var r=rand(2,6);
+
+  var index=rand(2,9);
+
+  var otherIndex=pick(
+    [2,3,4,5,6,7,8,9].filter(
+      function(n){
+        return n!==index;
+      }
+    )
+  );
+
+  var c=String(pick([2,3,5,7,11,13]));
+
+  var k=rand(1,3);
+
+  var terms=[];
+
+  switch(type) {
+
+    /* Product property */
+
+    case 0:
+
+      terms=[
+        term(x,1),
+        term(y,1)
+      ];
+
+      break;
+
+    case 1:
+
+      terms=[
+        term(c,1),
+        term(x,1),
+        term(y,1)
+      ];
+
+      break;
+
+    /* Quotient property */
+
+    case 2:
+
+      terms=[
+        term(x,1),
+        term(y,-1)
+      ];
+
+      break;
+
+    case 3:
+
+      terms=[
+        term(x,1),
+        term(y,-1),
+        term(z,-1)
+      ];
+
+      break;
+
+    /* Power property */
+
+    case 4:
+
+      terms=[
+        term(x,p)
+      ];
+
+      break;
+
+    case 5:
+
+      terms=[
+        term(x,p),
+        term(y,q)
+      ];
+
+      break;
+
+    /* Combined properties */
+
+    case 6:
+
+      terms=[
+        term(x,p),
+        term(y,-q)
+      ];
+
+      break;
+
+    case 7:
+
+      terms=[
+        term(x,p),
+        term(y,q),
+        term(z,-r)
+      ];
+
+      break;
+
+    case 8:
+
+      terms=[
+        term(x,p),
+        term(y,-q),
+        term(z,-r)
+      ];
+
+      break;
+
+    /* Multiple numerator and denominator factors */
+
+    case 9:
+
+      terms=[
+        term(x,p),
+        term(y,q),
+        term(z,-r),
+        term(a,-1)
+      ];
+
+      break;
+
+    case 10:
+
+      terms=[
+        term(c,1),
+        term(x,p),
+        term(y,q),
+        term(z,-r),
+        term(a,-1)
+      ];
+
+      break;
+
+    case 11:
+
+      terms=[
+        term(x,p),
+        term(y,-q),
+        term(z,-r),
+        term(a,-1)
+      ];
+
+      break;
+
+    /* Fractional coefficients */
+
+    case 12:
+
+      terms=[
+        fractionalTerm(x,index),
+        term(y,p),
+        term(z,-q)
+      ];
+
+      break;
+
+    case 13:
+
+      terms=[
+        term(x,p),
+        fractionalTerm(y,index,-1),
+        fractionalTerm(z,index,-1)
+      ];
+
+      break;
+
+    case 14:
+
+      terms=[
+        fractionalTerm(x,index),
+        fractionalTerm(y,index),
+        term(z,-p)
+      ];
+
+      break;
+
+    /* Matching radical indices across quotient */
+
+    case 15:
+
+      terms=[
+        fractionalTerm(x,index),
+        fractionalTerm(y,index),
+        fractionalTerm(z,index,-1),
+        fractionalTerm(a,index,-1)
+      ];
+
+      break;
+
+    /* Different indices across quotient only */
+
+    case 16:
+
+      terms=[
+        fractionalTerm(x,index),
+        fractionalTerm(y,index),
+        fractionalTerm(z,otherIndex,-1),
+        fractionalTerm(a,otherIndex,-1)
+      ];
+
+      break;
+
+    /* Numerical constants */
+
+    case 17:
+
+      terms=[
+        constant(k),
+        term(x,p),
+        term(y,-q),
+        term(z,-1)
+      ];
+
+      break;
+
+    case 18:
+
+      terms=[
+        term(x,p),
+        constant(-k),
+        term(y,-q),
+        term(z,-1)
+      ];
+
+      break;
+
+    /* Combined constants and radicals */
+
+    case 19:
+
+      if(rand(0,1)===0) {
+
+        terms=[
+          constant(k),
+          fractionalTerm(x,index),
+          fractionalTerm(y,index),
+          term(z,-p),
+          term(a,-q)
+        ];
+
+      } else {
+
+        terms=[
+          term(x,p),
+          constant(-k),
+          term(y,q),
+          fractionalTerm(z,index,-1),
+          fractionalTerm(a,index,-1)
+        ];
+      }
+
+      break;
+  }
+
+  /* Vary the order of terms without
+     requiring a negative first term. */
+
+  if(terms.length>2 && rand(0,1)===1) {
+
+    shuffle(terms);
+
+    var firstPositive=terms.findIndex(
+      function(t){
+        return t.n>0;
+      }
+    );
+
+    if(firstPositive>0) {
+
+      [terms[0],terms[firstPositive]]=
+        [terms[firstPositive],terms[0]];
+    }
+  }
+
+  return {
+    base:base,
+    terms:terms,
+    latex:renderExpanded(base,terms,true,false),
+    text:renderExpanded(base,terms,false,false),
+    answer:expectedMono(base,terms)
+  };
+}
+
+/* Build 60 randomized problems */
+
+function buildBank() {
+
+  var result=[];
+  var seen=new Set();
+
+  for(var type=0;type<20;type++) {
+
+    var bases=[10,"e",rand(2,9)];
+
+    bases.forEach(function(base){
+
+      var problem;
+
+      do {
+
+        problem=makeProblem(type,base);
+
+      } while(seen.has(problem.latex));
+
+      seen.add(problem.latex);
+
+      result.push(problem);
+    });
+  }
+
+  return shuffle(result);
+}
+
+/* MathJax rendering */
+
+function renderMath(element,latex,fallback) {
+
+  element.textContent=fallback;
+
+  var version=Number(element.dataset.version||0)+1;
+
+  element.dataset.version=String(version);
+
+  renderQueue=renderQueue.then(function(){
+
+    var mj=window.MathJax;
+
+    if(!mj ||
+       !mj.startup ||
+       !mj.startup.promise) {
+
+      return;
+    }
+
+    return mj.startup.promise.then(function(){
+
+      if(element.dataset.version!==String(version)) {
+
+        return;
+      }
+
+      if(typeof mj.typesetPromise!=="function") {
+
+        return;
+      }
+
+      if(typeof mj.typesetClear==="function") {
+
+        mj.typesetClear([element]);
+      }
+
+      element.textContent="\\["+latex+"\\]";
+
+      return mj.typesetPromise([element])
+        .catch(function(){
+
+          if(element.dataset.version===String(version)) {
+
+            element.textContent=fallback;
+          }
+        });
+    });
+
+  }).catch(function(){
+
+    if(element.dataset.version===String(version)) {
+
+      element.textContent=fallback;
+    }
+  });
+}
+
+function refreshMath() {
+
+  if(!current) return;
+
+  renderMath(
+    get("problem"),
+    current.latex,
+    current.text
+  );
+
+  if(showing) buildSolution();
+}
+
+/* Clear feedback */
+
+function clearFeedback() {
+
+  var feedback=get("feedback");
+
+  feedback.textContent="";
+  feedback.className="feedback";
+
+  [field,plain].forEach(function(input){
+
+    input.classList.remove(
+      "correct-field",
+      "incorrect-field"
+    );
+
+    input.removeAttribute("aria-invalid");
+  });
+}
+
+/* Normalize MathLive notation */
+
+function cleanNotation(raw) {
+
+  var s=String(raw)
+
+    .replace(/\\mleft|\\mright/g,"")
+    .replace(/\\left|\\right/g,"")
+    .replace(/\\displaystyle|\\textstyle/g,"")
+    .replace(/\\(?:,|;|!|:|quad|qquad)/g,"")
+    .replace(/\\ /g,"")
+    .replace(/\\cdot|\\times/g,"*")
+    .replace(/\\div/g,"/")
+    .replace(/\\operatorname\s*\{log\}/g,"log")
+    .replace(/\\operatorname\s*\{ln\}/g,"ln")
+    .replace(/\\mathrm\s*\{log\}/g,"log")
+    .replace(/\\mathrm\s*\{ln\}/g,"ln")
+    .replace(/\\mathrm\s*\{e\}/g,"e")
+    .replace(/\\log/g,"log")
+    .replace(/\\ln/g,"ln")
+    .replace(/[−–]/g,"-")
+    .replace(/[×·]/g,"*")
+    .replace(/÷/g,"/")
+    .replace(/\s/g,"");
+
+  s=s.replace(
+    /log_\{(\d+|e)\}/g,
+    "log_$1"
+  );
+
+  s=s.replace(/log_e(?=\()/g,"ln");
+
+  return s;
+}
+
+/* Convert LaTeX fractions, radicals and
+   exponents to a consistent text notation.
+
+   Handles both braced and unbraced
+   MathLive output.
+*/
+
+function latexToText(raw) {
+
+  var s=cleanNotation(raw);
+  var i=0;
+
+  function readGroup(open,close) {
+
+    if(s[i]!==open) {
+
+      throw new Error(
+        "Complete all mathematical placeholders."
+      );
+    }
+
+    i++;
+
+    var result=readSequence(close);
+
+    if(s[i]!==close) {
+
+      throw new Error(
+        "Check your grouping symbols."
+      );
+    }
+
+    i++;
+
+    return result;
+  }
+
+  function readArgument() {
+
+    if(s[i]==="{") {
+
+      return readGroup("{","}");
+    }
+
+    if(s[i]==="\\") {
+
+      return readUnit();
+    }
+
+    if(i>=s.length ||
+       !/[a-zA-Z0-9]/.test(s[i])) {
+
+      throw new Error(
+        "Complete the mathematical expression."
+      );
+    }
+
+    return s[i++];
+  }
+
+  function readUnit() {
+
+    var fractionCommand=
+      /^\\(?:dfrac|tfrac|frac)/.exec(s.slice(i));
+
+    if(fractionCommand) {
+
+      i+=fractionCommand[0].length;
+
+      var numerator=readArgument();
+      var denominator=readArgument();
+
+      return "(("+numerator+")/("+denominator+"))";
+    }
+
+    if(s.startsWith("\\sqrt",i)) {
+
+      i+=5;
+
+      var index="2";
+
+      if(s[i]==="[") {
+
+        index=readGroup("[","]");
+      }
+
+      var argument=readArgument();
+
+      return "root("+index+","+argument+")";
+    }
+
+    if(s[i]==="^") {
+
+      i++;
+
+      if(s[i]==="{") {
+
+        return "^("+readGroup("{","}")+")";
+      }
+
+      if(s[i]==="(") {
+
+        return "^("+readGroup("(",")")+")";
+      }
+
+      return "^("+readArgument()+")";
+    }
+
+    if(s[i]==="{") {
+
+      return "("+readGroup("{","}")+")";
+    }
+
+    if(s[i]==="\\") {
+
+      throw new Error(
+        "Use the supported mathematical symbols."
+      );
+    }
+
+    return s[i++];
+  }
+
+  function readSequence(stop) {
+
+    var result="";
+
+    while(i<s.length && s[i]!==stop) {
+
+      result+=readUnit();
+    }
+
+    return result;
+  }
+
+  return readSequence(null);
+}
+
+/* Exact expression parser
+
+   Supports:
+   - Integer factors
+   - Variables and Euler's number
+   - Products and quotients
+   - Implicit multiplication
+   - Parentheses
+   - Integer and rational exponents
+   - Square roots and indexed radicals
+
+   Does not use eval().
+*/
+
+function parseArgument(source) {
+
+  var s=source;
+  var i=0;
+  var operations=0;
+
+  function guard() {
+
+    operations++;
+
+    if(operations>2000) {
+
+      throw new Error(
+        "The expression is too complicated."
+      );
+    }
+  }
+
+  function expect(character) {
+
+    if(s[i]!==character) {
+
+      throw new Error(
+        "Check your parentheses and fractions."
+      );
+    }
+
+    i++;
+  }
+
+  function readInteger() {
+
+    var match=/^\d+/.exec(s.slice(i));
+
+    if(!match) {
+
+      throw new Error(
+        "Enter an integer or rational exponent."
+      );
+    }
+
+    i+=match[0].length;
+
+    var value=Number(match[0]);
+
+    if(!Number.isSafeInteger(value)) {
+
+      throw new Error(
+        "The numerical value is too large."
+      );
+    }
+
+    return value;
+  }
+
+  /* Parse a numerical rational exponent */
+
+  function scalarAtom() {
+
+    guard();
+
+    var sign=1;
+
+    if(s[i]==="+" || s[i]==="-") {
+
+      if(s[i]==="-") sign=-1;
+
+      i++;
+    }
+
+    var value;
+
+    if(s[i]==="(") {
+
+      i++;
+
+      value=scalarExpression();
+
+      expect(")");
+
+    } else {
+
+      value=frac(readInteger());
+    }
+
+    return frac(sign*value.n,value.d);
+  }
+
+  function scalarExpression() {
+
+    var value=scalarAtom();
+
+    while(s[i]==="/" || s[i]==="*") {
+
+      var op=s[i++];
+
+      var next=scalarAtom();
+
+      value=op==="/"
+        ? divFrac(value,next)
+        : mulFrac(value,next);
+    }
+
+    return value;
+  }
+
+  function exponent() {
+
+    var value=scalarAtom();
+
+    if(Math.abs(value.n)>1000 ||
+       value.d>1000) {
+
+      throw new Error(
+        "The exponent is too large."
+      );
+    }
+
+    return value;
+  }
+
+  function primary() {
+
+    guard();
+
+    if(s.startsWith("sqrt(",i)) {
+
+      i+=5;
+
+      var squareArgument=expression();
+
+      expect(")");
+
+      return powerMono(
+        squareArgument,
+        frac(1,2)
+      );
+    }
+
+    if(s.startsWith("root(",i)) {
+
+      i+=5;
+
+      var index=scalarExpression();
+
+      if(index.d!==1 ||
+         index.n<2 ||
+         index.n>1000) {
+
+        throw new Error(
+          "Enter a valid positive radical index."
+        );
+      }
+
+      expect(",");
+
+      var radicalArgument=expression();
+
+      expect(")");
+
+      return powerMono(
+        radicalArgument,
+        frac(1,index.n)
+      );
+    }
+
+    if(s[i]==="(") {
+
+      i++;
+
+      var grouped=expression();
+
+      expect(")");
+
+      return grouped;
+    }
+
+    if(/\d/.test(s[i]||"")) {
+
+      return numericMono(readInteger());
+    }
+
+    if(/[xyzabe]/.test(s[i]||"")) {
+
+      return atomMono(s[i++]);
+    }
+
+    throw new Error(
+      "Use positive factors, powers, fractions, and radicals."
+    );
+  }
+
+  function factor() {
+
+    var value=primary();
+
+    if(s[i]==="^") {
+
+      i++;
+
+      value=powerMono(
+        value,
+        exponent()
+      );
+    }
+
+    return value;
+  }
+
+  function startsFactor() {
+
+    return /[0-9xyzabe(]/.test(s[i]||"") ||
+      s.startsWith("sqrt(",i) ||
+      s.startsWith("root(",i);
+  }
+
+  function expression() {
+
+    var result=factor();
+
+    while(i<s.length) {
+
+      guard();
+
+      if(s[i]==="*") {
+
+        i++;
+
+        result=multiplyMono(
+          result,
+          factor()
+        );
+
+      } else if(s[i]==="/") {
+
+        i++;
+
+        result=multiplyMono(
+          result,
+          factor(),
+          -1
+        );
+
+      } else if(startsFactor()) {
+
+        result=multiplyMono(
+          result,
+          factor()
+        );
+
+      } else {
+
+        break;
+      }
+    }
+
+    return result;
+  }
+
+  var result=expression();
+
+  if(i!==s.length) {
+
+    throw new Error(
+      "Check the argument of your logarithm."
+    );
+  }
+
+  return result;
+}
+
+/* Require exactly one logarithm */
+
+function parseAnswer(raw,expectedBase) {
+
+  if(!String(raw).trim()) {
+
+    throw new Error(
+      "Enter a condensed expression."
+    );
+  }
+
+  if(String(raw).length>1500) {
+
+    throw new Error(
+      "The expression is too long."
+    );
+  }
+
+  var s=latexToText(raw);
+
+  var match=/^(ln|log(?:_\d+)?)\(/.exec(s);
+
+  if(!match) {
+
+    throw new Error(
+      "Enter one logarithm with a coefficient of 1."
+    );
+  }
+
+  var base=match[1]==="ln"
+    ? "e"
+    : match[1]==="log"
+      ? 10
+      : Number(match[1].slice(4));
+
+  if(base!==expectedBase) {
+
+    throw new Error(
+      "Keep the same logarithmic base."
+    );
+  }
+
+  var start=match[0].length;
+
+  var depth=1;
+  var end=-1;
+
+  for(var i=start;i<s.length;i++) {
+
+    if(s[i]==="(") depth++;
+
+    if(s[i]===")") depth--;
+
+    if(depth===0) {
+
+      end=i;
+
+      break;
+    }
+  }
+
+  if(end<0) {
+
+    throw new Error(
+      "Complete the logarithmic argument."
+    );
+  }
+
+  if(end!==s.length-1) {
+
+    throw new Error(
+      "Condense the entire expression into one logarithm."
+    );
+  }
+
+  var argument=s.slice(start,end);
+
+  if(/log|ln/.test(argument)) {
+
+    throw new Error(
+      "The answer should contain only one logarithm."
+    );
+  }
+
+  return parseArgument(argument);
+}
+
+/* Convert text entry to LaTeX */
+
+function textToLatex(raw) {
+
+  var s=String(raw).replace(/\s/g,"");
+  var i=0;
+
+  function group() {
+
+    if(s[i]!=="(") {
+
+      throw new Error(
+        "Check your parentheses."
+      );
+    }
+
+    i++;
+
+    var depth=1;
+    var start=i;
+
+    while(i<s.length && depth>0) {
+
+      if(s[i]==="(") depth++;
+      if(s[i]===")") depth--;
+
+      if(depth===0) break;
+
+      i++;
+    }
+
+    if(depth!==0) {
+
+      throw new Error(
+        "Check your parentheses."
+      );
+    }
+
+    var content=s.slice(start,i);
+
+    i++;
+
+    return content;
+  }
+
+  function convert(content) {
+
+    var result="";
+    var position=0;
+
+    function getGroup(start) {
+
+      var depth=1;
+      var end=start+1;
+
+      while(end<content.length && depth>0) {
+
+        if(content[end]==="(") depth++;
+        if(content[end]===")") depth--;
+
+        if(depth===0) break;
+
+        end++;
+      }
+
+      if(depth!==0) {
+
+        throw new Error(
+          "Check your parentheses."
+        );
+      }
+
+      return {
+        inside:content.slice(start+1,end),
+        end:end+1
+      };
+    }
+
+    while(position<content.length) {
+
+      var remaining=content.slice(position);
+
+      var logMatch=
+        /^(ln|log(?:_\d+|_e)?)\(/.exec(remaining);
+
+      if(logMatch) {
+
+        var opening=
+          position+logMatch[0].length-1;
+
+        var logGroup=getGroup(opening);
+
+        var name=logMatch[1];
+
+        var base=name==="ln" || name==="log_e"
+          ? "e"
+          : name==="log"
+            ? 10
+            : Number(name.slice(4));
+
+        result+=logTex(
+          base,
+          convert(logGroup.inside)
+        );
+
+        position=logGroup.end;
+
+        continue;
+      }
+
+      if(remaining.startsWith("sqrt(")) {
+
+        var squareGroup=getGroup(position+4);
+
+        result+="\\sqrt{"+
+          convert(squareGroup.inside)+"}";
+
+        position=squareGroup.end;
+
+        continue;
+      }
+
+      if(remaining.startsWith("root(")) {
+
+        var radicalGroup=getGroup(position+4);
+
+        var inside=radicalGroup.inside;
+        var depth=0;
+        var comma=-1;
+
+        for(var j=0;j<inside.length;j++) {
+
+          if(inside[j]==="(") depth++;
+          if(inside[j]===")") depth--;
+
+          if(inside[j]==="," && depth===0) {
+
+            comma=j;
+            break;
+          }
+        }
+
+        if(comma<0) {
+
+          throw new Error(
+            "Enter a radical index and argument."
+          );
+        }
+
+        result+="\\sqrt["+
+          convert(inside.slice(0,comma))+
+          "]{"+
+          convert(inside.slice(comma+1))+
+          "}";
+
+        position=radicalGroup.end;
+
+        continue;
+      }
+
+      if(remaining.startsWith("^(")) {
+
+        var powerGroup=getGroup(position+1);
+
+        var exponentText=powerGroup.inside;
+
+        var simpleFraction=
+          /^(-?\d+)\/(\d+)$/.exec(exponentText);
+
+        result+="^{"+
+          (simpleFraction
+            ? "\\frac{"+simpleFraction[1]+"}{"+
+              simpleFraction[2]+"}"
+            : convert(exponentText))+
+          "}";
+
+        position=powerGroup.end;
+
+        continue;
+      }
+
+      if(content[position]==="*") {
+
+        result+="\\cdot ";
+
+      } else {
+
+        result+=content[position];
+      }
+
+      position++;
+    }
+
+    return result;
+  }
+
+  return convert(s);
+}
+
+/* Submit answer */
+
+function rawAnswer() {
+
+  return plainMode
+    ? plain.value
+    : field.getValue("latex");
+}
+
+function submitAnswer() {
+
+  if(!current) return;
+
+  clearFeedback();
+
+  var correct=false;
+  var message="";
+  var activeField=plainMode?plain:field;
+
+  try {
+
+    var entered=parseAnswer(
+      rawAnswer(),
+      current.base
+    );
+
+    correct=compareMono(
+      entered,
+      current.answer
+    );
+
+    message=correct
+      ? "Correct! The expression is condensed into a single logarithm."
+      : "Incorrect. Check the logarithmic properties, exponents, numerator, and denominator.";
+
+  } catch(error) {
+
+    message=error.message;
+  }
+
+  var feedback=get("feedback");
+
+  feedback.textContent=message;
+
+  feedback.className=
+    "feedback "+(correct?"good":"bad");
+
+  activeField.classList.add(
+    correct?"correct-field":"incorrect-field"
+  );
+
+  activeField.setAttribute(
+    "aria-invalid",
+    String(!correct)
+  );
+}
+
+/* Step-by-step solutions */
+
+function addStep(container,label,latex,text) {
+
+  var paragraph=document.createElement("p");
+
+  paragraph.textContent=label;
+
+  var equation=document.createElement("div");
+
+  container.appendChild(paragraph);
+  container.appendChild(equation);
+
+  renderMath(equation,latex,text);
+}
+
+function buildSolution() {
+
+  if(!current) return;
+
+  var solution=get("solution");
+
+  solution.textContent="";
+
+  var base=current.base;
+  var terms=current.terms;
+  var step=1;
+
+  var hasConstants=terms.some(function(t){
+
+    return t.arg===null;
+  });
+
+  var hasFractions=terms.some(function(t){
+
+    return t.d!==1;
+  });
+
+  var hasPowers=terms.some(function(t){
+
+    return Math.abs(t.n)!==1 ||
+      t.d!==1;
+  });
+
+  var positive=terms.filter(function(t){
+
+    return t.n>0;
+  });
+
+  var negative=terms.filter(function(t){
+
+    return t.n<0;
+  });
+
+  if(hasConstants) {
+
+    var constantLatex=[];
+    var constantText=[];
+
+    terms.filter(function(t){
+
+      return t.arg===null;
+
+    }).forEach(function(t){
+
+      constantLatex.push(
+        fracTex(t.n,t.d)+"="+
+        logTex(
+          base,
+          powerDisplay(
+            String(base),t.n,t.d,true
+          )
+        )
+      );
+
+      constantText.push(
+        fracText(t.n,t.d)+" = "+
+        logText(
+          base,
+          powerDisplay(
+            String(base),t.n,t.d,false
+          )
+        )
+      );
+    });
+
+    addStep(
+      solution,
+      "Step "+step+
+      ": Rewrite numerical constants as logarithms with the same base.",
+      constantLatex.join("\\qquad "),
+      constantText.join("; ")
+    );
+
+    step++;
+  }
+
+  if(hasPowers || hasConstants) {
+
+    addStep(
+      solution,
+      "Step "+step+
+      ": Apply the power property by moving coefficients into the arguments as exponents.",
+
+      renderExpanded(base,terms,true,true),
+
+      renderExpanded(base,terms,false,true)
+    );
+
+    step++;
+  }
+
+  /* Group positive and negative terms */
+
+  function groupedArgument(items,latex) {
+
+    return productText(
+      items.map(function(t){
+
+        var arg=t.arg===null
+          ? String(base)
+          : t.arg;
+
+        return powerDisplay(
+          arg,
+          Math.abs(t.n),
+          t.d,
+          latex
+        );
+      }),
+      latex
+    );
+  }
+
+  if(positive.length>1 ||
+     negative.length>1) {
+
+    var posLatex=groupedArgument(
+      positive,true
+    );
+
+    var negLatex=groupedArgument(
+      negative,true
+    );
+
+    var posText=groupedArgument(
+      positive,false
+    );
+
+    var negText=groupedArgument(
+      negative,false
+    );
+
+    var groupedLatex=positive.length
+      ? logTex(base,posLatex)
+      : logTex(base,"1");
+
+    var groupedText=positive.length
+      ? logText(base,posText)
+      : logText(base,"1");
+
+    if(negative.length) {
+
+      groupedLatex+="-"+logTex(base,negLatex);
+
+      groupedText+=" - "+logText(base,negText);
+    }
+
+    addStep(
+      solution,
+      "Step "+step+
+      ": Apply the product property to combine logarithms with the same sign.",
+
+      groupedLatex,
+
+      groupedText
+    );
+
+    step++;
+  }
+
+  if(negative.length) {
+
+    addStep(
+      solution,
+      "Step "+step+
+      ": Apply the quotient property to write a single logarithm.",
+
+      logTex(
+        base,
+        quotientText(
+          groupedArgument(positive,true),
+          groupedArgument(negative,true),
+          true
+        )
+      ),
+
+      logText(
+        base,
+        quotientText(
+          groupedArgument(positive,false),
+          groupedArgument(negative,false),
+          false
+        )
+      )
+    );
+
+    step++;
+  }
+
+  if(hasFractions) {
+
+    addStep(
+      solution,
+      "Step "+step+
+      ": Simplify numerical factors and write rational exponents in radical form. Combine radicals with matching indices when appropriate.",
+
+      logTex(
+        base,
+        solutionFactors(base,terms,true,true)
+      ),
+
+      logText(
+        base,
+        solutionFactors(base,terms,false,true)
+      )
+    );
+  }
+
+  addStep(
+    solution,
+    "Final Answer:",
+
+    logTex(
+      base,
+      solutionFactors(base,terms,true,true)
+    ),
+
+    logText(
+      base,
+      solutionFactors(base,terms,false,true)
+    )
+  );
+}
+
+/* New problem */
+
+function nextProblem() {
+
+  if(!bank.length) {
+
+    bank=buildBank();
+  }
+
+  if(bank.length>1 &&
+     bank[0].latex===previous) {
+
+    [bank[0],bank[1]]=[bank[1],bank[0]];
+  }
+
+  current=bank.shift();
+
+  previous=current.latex;
+
+  renderMath(
+    get("problem"),
+    current.latex,
+    current.text
+  );
+
+  plain.value="";
+
+  if(mathReady) {
+
+    field.value="";
+  }
+
+  clearFeedback();
+
+  showing=false;
+
+  get("solution").hidden=true;
+  get("solution").textContent="";
+
+  get("show").textContent="Show Solution";
+
+  get("show").setAttribute(
+    "aria-expanded","false"
+  );
+
+  announce(
+    "New problem: "+current.text
+  );
+}
+
+/* Mathematical keyboard */
+
+function insertMath(value,template) {
+
+  if(!mathReady || plainMode) return;
+
+  try {
+
+    field.focus();
+
+    field.insert(value,{
+
+      format:"latex",
+
+      insertionMode:"replaceSelection",
+
+      selectionMode:
+        template?"placeholder":"after"
+    });
+
+    clearFeedback();
+
+  } catch(error) {
+
+    announce(
+      "Unable to insert this mathematical symbol."
+    );
+  }
+}
+
+root.querySelectorAll("[data-template]")
+  .forEach(function(button){
+
+    button.addEventListener("click",function(){
+
+      insertMath(
+        button.getAttribute("data-template"),
+        true
+      );
+    });
+  });
+
+root.querySelectorAll("[data-key]")
+  .forEach(function(button){
+
+    button.addEventListener("click",function(){
+
+      insertMath(
+        button.getAttribute("data-key"),
+        false
+      );
+    });
+  });
+
+root.querySelectorAll("[data-command]")
+  .forEach(function(button){
+
+    button.addEventListener("click",function(){
+
+      if(!mathReady || plainMode) return;
+
+      field.focus();
+
+      field.executeCommand(
+        button.getAttribute("data-command")
+      );
+
+      if(button.getAttribute("data-command")===
+        "deleteBackward") {
+
+        clearFeedback();
+      }
+    });
+  });
+
+get("keyboard").addEventListener(
+  "mousedown",
+
+  function(event){
+
+    if(event.target.closest("button")) {
+
+      event.preventDefault();
+    }
+  }
+);
+
+get("clear").addEventListener("click",function(){
+
+  if(mathReady) {
+
+    field.value="";
+    field.focus();
+  }
+
+  clearFeedback();
+});
+
+/* Keyboard visibility */
+
+function updateKeyboard() {
+
+  get("keyboard").hidden=
+    plainMode||!keyboardOpen;
+
+  get("keyboard-toggle").hidden=plainMode;
+
+  get("keyboard-toggle").textContent=
+    keyboardOpen?"Hide Keyboard":"Show Keyboard";
+
+  get("keyboard-toggle").setAttribute(
+    "aria-expanded",
+    String(keyboardOpen)
+  );
+}
+
+get("keyboard-toggle")
+  .addEventListener("click",function(){
+
+    keyboardOpen=!keyboardOpen;
+
+    updateKeyboard();
+  });
+
+/* Entry modes */
+
+function setEntryMode(usePlain,transfer) {
+
+  if(!usePlain && !mathReady) return;
+
+  if(transfer && mathReady) {
+
+    try {
+
+      if(usePlain && !plainMode) {
+
+        plain.value=latexToText(
+          field.getValue("latex")
+        );
+      }
+
+      if(!usePlain && plainMode) {
+
+        field.value=textToLatex(
+          plain.value
+        );
+      }
+
+    } catch(error) {
+
+      get("feedback").textContent=
+        "Review your expression before changing entry modes.";
+
+      return;
+    }
+  }
+
+  plainMode=usePlain;
+
+  get("plain-wrap").hidden=!usePlain;
+
+  get("math-wrap").hidden=usePlain;
+
+  get("entry-mode").textContent=
+    usePlain?"Use Mathematical Entry":"Use Text Entry";
+
+  updateKeyboard();
+
+  clearFeedback();
+}
+
+get("entry-mode").addEventListener("click",function(){
+
+  setEntryMode(!plainMode,true);
+
+  if(plainMode) {
+
+    plain.focus();
+
+  } else {
+
+    field.focus();
+  }
+});
+
+/* Activity controls */
+
+plain.addEventListener(
+  "input",clearFeedback
+);
+
+plain.addEventListener("keydown",function(event){
+
+  if(event.key==="Enter") {
+
+    event.preventDefault();
+
+    submitAnswer();
+  }
+});
+
+get("submit").addEventListener(
+  "click",submitAnswer
+);
+
+get("next").addEventListener(
+  "click",nextProblem
+);
+
+get("show").addEventListener("click",function(){
+
+  showing=!showing;
+
+  get("solution").hidden=!showing;
+
+  get("show").textContent=
+    showing?"Hide Solution":"Show Solution";
+
+  get("show").setAttribute(
+    "aria-expanded",
+    String(showing)
+  );
+
+  if(showing) {
+
+    buildSolution();
+  }
+});
+
+/* Sun and moon icons */
+
+var moonIcon=
+  '<svg viewBox="0 0 24 24" aria-hidden="true">'+
+  '<path d="M20.9 13.35A9 9 0 0 1 '+
+  '10.65 3.1 9 9 0 1 0 20.9 13.35Z"/>'+
+  '</svg>';
+
+var sunIcon=
+  '<svg viewBox="0 0 24 24" aria-hidden="true">'+
+  '<circle cx="12" cy="12" r="4"/>'+
+  '<path d="M12 2v2 M12 20v2 M2 12h2 '+
+  'M20 12h2 M4.93 4.93l1.42 1.42 '+
+  'M17.65 17.65l1.42 1.42 '+
+  'M4.93 19.07l1.42-1.42 '+
+  'M17.65 6.35l1.42-1.42"/>'+
+  '</svg>';
+
+get("theme").addEventListener("click",function(){
+
+  var light=root.classList.toggle("light");
+
+  get("theme").innerHTML=
+    light?sunIcon:moonIcon;
+
+  get("theme").setAttribute(
+    "aria-label",
+    light
+      ? "Switch to dark mode"
+      : "Switch to light mode"
+  );
+});
+
+/* Generate the first problem */
+
+try {
+
+  nextProblem();
+
+} catch(error) {
+
+  get("problem").textContent=
+    "Unable to generate a problem. Please reload.";
+
+  console.error(error);
+}
+
+/* Load MathJax independently */
+
+function loadMathJax() {
+
+  if(window.MathJax &&
+     window.MathJax.startup &&
+     window.MathJax.startup.promise) {
+
+    window.MathJax.startup.promise
+      .then(refreshMath)
+      .catch(function(){
+
+        announce(
+          "MathJax unavailable. Text questions remain available."
+        );
+      });
+
+    return;
+  }
+
+  window.MathJax=window.MathJax||{
+
+    loader:{
+      load:["a11y/assistive-mml"]
+    },
+
+    tex:{
+      inlineMath:[["\\(","\\)"]],
+      displayMath:[["\\[","\\]"]]
+    },
+
+    options:{
+      enableMenu:true,
+      enableAssistiveMml:true
+    },
+
+    startup:{
+      typeset:false
+    }
+  };
+
+  var script=document.createElement("script");
+
+  script.src=
+    "https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js";
+
+  script.onload=function(){
+
+    if(window.MathJax.startup &&
+       window.MathJax.startup.promise) {
+
+      window.MathJax.startup.promise
+        .then(refreshMath)
+        .catch(function(){
+
+          announce(
+            "Mathematical rendering unavailable."
+          );
+        });
+    }
+  };
+
+  script.onerror=function(){
+
+    announce(
+      "MathJax could not load. Text questions remain available."
+    );
+  };
+
+  document.head.appendChild(script);
+}
+
+/* Initialize MathLive */
+
+function initializeMathLive() {
+
+  if(mathReady) return;
+
+  if(typeof field.insert!=="function" ||
+     typeof field.getValue!=="function") {
+
+    libraryStatus(
+      "Mathematical entry is unavailable. Use text entry."
+    );
+
+    return;
+  }
+
+  field.mathVirtualKeyboardPolicy="manual";
+
+  field.smartFence=false;
+
+  field.smartMode=false;
+
+  field.addEventListener(
+    "input",clearFeedback
+  );
+
+  field.addEventListener("keydown",function(event){
+
+    if(event.key==="Enter") {
+
+      event.preventDefault();
+
+      submitAnswer();
+    }
+  });
+
+  mathReady=true;
+
+  get("entry-mode").disabled=false;
+
+  libraryStatus("");
+
+  if(!plain.value &&
+     document.activeElement!==plain) {
+
+    setEntryMode(false,false);
+  }
+}
+
+/* Load MathLive independently */
+
+function loadMathLive() {
+
+  if(!window.customElements) {
+
+    libraryStatus(
+      "Mathematical entry unavailable. Use text entry."
+    );
+
+    return;
+  }
+
+  if(customElements.get("math-field")) {
+
+    initializeMathLive();
+
+    return;
+  }
+
+  customElements.whenDefined("math-field")
+    .then(initializeMathLive)
+    .catch(function(){
+
+      libraryStatus(
+        "Mathematical entry could not initialize. Use text entry."
+      );
+    });
+
+  var script=document.createElement("script");
+
+  script.src=
+    "https://cdn.jsdelivr.net/npm/mathlive@0.104.2/dist/mathlive.min.js";
+
+  script.onerror=function(){
+
+    libraryStatus(
+      "Mathematical entry could not load. Use text entry."
+    );
+  };
+
+  document.head.appendChild(script);
+
+  setTimeout(function(){
+
+    if(!mathReady) {
+
+      libraryStatus(
+        "Mathematical entry unavailable. Use text entry."
+      );
+    }
+
+  },15000);
+}
+
+/* Start libraries */
+
+try {
+
+  loadMathJax();
+
+} catch(error) {
+
+  console.warn(
+    "MathJax unavailable",error
+  );
+}
+
+try {
+
+  loadMathLive();
+
+} catch(error) {
+
+  libraryStatus(
+    "Mathematical entry unavailable. Use text entry."
+  );
+}
+
+})();
+</script>
+</div>
