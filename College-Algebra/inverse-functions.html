@@ -1,0 +1,1553 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>Inverse Functions Practice</title>
+
+<!-- MathJax configuration -->
+
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['\\(','\\)']]
+  },
+  loader: {
+    load: ['a11y/assistive-mml']
+  },
+  startup: {
+    typeset: false
+  }
+};
+</script>
+
+<!-- MathJax -->
+
+<script defer
+src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js">
+</script>
+
+<!-- MathLive -->
+
+<script defer
+src="https://cdn.jsdelivr.net/npm/mathlive@0.101.0/dist/mathlive.min.js">
+</script>
+
+<!-- Math.js -->
+
+<script defer
+src="https://cdn.jsdelivr.net/npm/mathjs@13.2.0/lib/browser/math.js">
+</script>
+
+<style>
+
+* {
+  box-sizing:border-box;
+}
+
+body {
+  margin:0;
+  padding:8px;
+  font:16px/1.45 Arial,sans-serif;
+}
+
+/* Default dark mode */
+
+#lab {
+  --bg:#111827;
+  --fg:#f8fafc;
+  --panel:#202d43;
+  --border:#94a3b8;
+  --good:#86efac;
+  --bad:#fda4af;
+
+  max-width:760px;
+  margin:auto;
+  padding:14px;
+  border-radius:12px;
+  background:var(--bg);
+  color:var(--fg);
+  color-scheme:dark;
+}
+
+/* Light mode */
+
+#lab.light {
+  --bg:#fff;
+  --fg:#172033;
+  --panel:#edf2fa;
+  --border:#64748b;
+  --good:#08683c;
+  --bad:#a11b30;
+
+  color-scheme:light;
+}
+
+[hidden] {
+  display:none!important;
+}
+
+/* General buttons */
+
+button {
+  font:600 15px Arial;
+  min-height:44px;
+  min-width:44px;
+  border:1px solid var(--border);
+  border-radius:7px;
+  background:#35547e;
+  color:white;
+  cursor:pointer;
+  padding:7px;
+}
+
+button:hover {
+  background:#1746a2;
+}
+
+/* Accessible focus indicator */
+
+button:focus-visible,
+input:focus-visible,
+math-field:focus-visible {
+  outline:3px solid #d97706;
+  outline-offset:2px;
+}
+
+/* General layout */
+
+.row {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex-wrap:wrap;
+}
+
+.top {
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+}
+
+.top p {
+  margin:4px 0;
+}
+
+.panel {
+  background:var(--panel);
+  padding:12px;
+  border-radius:8px;
+  margin:10px 0;
+}
+
+.problem {
+  font-size:24px;
+}
+
+.answer {
+  font-size:24px;
+  margin:12px 0;
+}
+
+/* Mathematical answer field */
+
+math-field,
+input[type=text] {
+  flex:1 1 200px;
+  min-width:0;
+  width:100%;
+  min-height:65px;
+  background:var(--bg);
+  color:var(--fg);
+  border:2px solid var(--border);
+  border-radius:8px;
+  padding:10px;
+  font-size:28px;
+
+  --caret-color:#60a5fa;
+
+  /* Updated lighter blue highlight */
+
+  --selection-background-color:#2563eb;
+  --selection-color:#ffffff;
+  --contains-highlight-background-color:#2563eb;
+}
+
+/* Plain-text selection highlight */
+
+#lab input[type="text"]::selection {
+  background-color:#2563eb;
+  color:#ffffff;
+}
+
+/* Hide default MathLive controls */
+
+math-field::part(virtual-keyboard-toggle),
+math-field::part(menu-toggle) {
+  display:none;
+}
+
+/* Mathematical keyboard */
+
+.keyboard {
+  max-width:500px;
+  margin:10px auto;
+  padding:8px;
+}
+
+.keys {
+  display:grid;
+  grid-template-columns:repeat(6,minmax(0,1fr));
+  gap:5px;
+}
+
+.keys button {
+  min-width:0;
+  font-size:19px;
+  background:var(--bg);
+  color:var(--fg);
+  padding:3px;
+}
+
+.keys button:hover {
+  background:#1746a2;
+  color:white;
+}
+
+/* Cursor controls */
+
+.controls {
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:5px;
+  margin-top:5px;
+}
+
+/* Activity controls */
+
+.actions button {
+  flex:1 1 110px;
+}
+
+.submit {
+  background:#5940b5;
+}
+
+/* Feedback */
+
+.good {
+  color:var(--good);
+}
+
+.bad {
+  color:var(--bad);
+}
+
+.correct {
+  border-color:var(--good)!important;
+}
+
+.incorrect {
+  border-color:var(--bad)!important;
+}
+
+/* Alternative text entry */
+
+label {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  min-height:44px;
+}
+
+label input {
+  width:20px;
+  height:20px;
+}
+
+#feedback {
+  font-weight:bold;
+}
+
+/* Solution display */
+
+.solution p {
+  margin:8px 0;
+}
+
+/* MathJax display */
+
+mjx-container {
+  max-width:100%;
+  overflow-x:auto;
+}
+
+.keys mjx-container {
+  margin:0!important;
+}
+
+/* Responsive mobile layout */
+
+@media(max-width:420px) {
+
+  #lab {
+    padding:10px;
+  }
+
+  .keys {
+    grid-template-columns:repeat(4,minmax(0,1fr));
+  }
+
+  .problem,
+  .answer {
+    font-size:21px;
+  }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<main id="lab">
+
+  <!-- Instructions and theme toggle -->
+
+  <div class="top">
+
+    <p>
+      Given the following function, determine its
+      inverse. Enter your answer as an algebraic
+      expression.
+    </p>
+
+    <button
+      id="theme"
+      aria-label="Switch to light mode">
+      ☾
+    </button>
+
+  </div>
+
+  <!-- Given function -->
+
+  <div
+    class="panel problem"
+    id="problem">
+  </div>
+
+  <!-- Student answer -->
+
+  <div class="row answer">
+
+    <span id="label">
+      \(f^{-1}(x)=\)
+    </span>
+
+    <math-field
+      id="answer"
+      aria-label="Inverse function expression"
+      math-virtual-keyboard-policy="manual">
+    </math-field>
+
+    <input
+      id="plain"
+      type="text"
+      aria-label="Inverse function expression in plain text"
+      autocomplete="off"
+      hidden>
+
+  </div>
+
+  <!-- Alternative text entry -->
+
+  <label>
+
+    <input
+      type="checkbox"
+      id="mode">
+
+    Use plain-text entry
+
+  </label>
+
+  <p id="hint" hidden>
+    Use / for fractions, ^ for powers,
+    sqrt(x) and cbrt(x) for radicals.
+  </p>
+
+  <!-- Mathematical keyboard -->
+
+  <div
+    class="panel keyboard"
+    role="group"
+    aria-label="Mathematical keyboard">
+
+    <div
+      class="keys"
+      id="keys">
+    </div>
+
+    <div class="controls">
+
+      <button
+        data-cmd="moveToPreviousChar"
+        aria-label="Move cursor left">
+        ←
+      </button>
+
+      <button
+        data-cmd="moveToNextChar"
+        aria-label="Move cursor right">
+        →
+      </button>
+
+      <button
+        data-cmd="deleteBackward"
+        aria-label="Backspace">
+        ⌫
+      </button>
+
+      <button id="clear">
+        Clear
+      </button>
+
+    </div>
+
+  </div>
+
+  <!-- Activity controls -->
+
+  <div class="row actions">
+
+    <button
+      class="submit"
+      id="submit">
+      Submit
+    </button>
+
+    <button id="next">
+      Try Similar
+    </button>
+
+    <button
+      id="show"
+      aria-expanded="false">
+      Show Solution
+    </button>
+
+  </div>
+
+  <!-- Feedback -->
+
+  <p
+    id="feedback"
+    role="status"
+    aria-live="polite">
+  </p>
+
+  <!-- Step-by-step solution -->
+
+  <div
+    id="solution"
+    class="panel solution"
+    hidden>
+  </div>
+
+</main>
+
+<script>
+
+addEventListener('DOMContentLoaded',()=>{
+
+const $=id=>document.getElementById(id);
+
+const field=$('answer');
+const plain=$('plain');
+
+let textMode=false;
+let bank=[];
+let p;
+let queue=Promise.resolve();
+
+/* ====================================
+   Randomization utilities
+==================================== */
+
+const rand=(a,b)=>
+  a+Math.floor(Math.random()*(b-a+1));
+
+const nz=()=>{
+
+  let n;
+
+  do {
+    n=rand(-8,8);
+  }while(!n);
+
+  return n;
+};
+
+/* ====================================
+   Mathematical formatting
+==================================== */
+
+const sg=n=>
+  n>0?'+'+n:n<0?String(n):'';
+
+const sh=(v,n)=>
+  v+sg(-n);
+
+const fr=(a,b)=>
+  `\\frac{${a}}{${b}}`;
+
+const rt=(a,n=2)=>
+  `\\sqrt${n===3?'[3]':''}{${a}}`;
+
+const co=(a,v)=>
+  a===1?v:a===-1?'-'+v:a+v;
+
+const tex=s=>
+  '\\('+s+'\\)';
+
+/* ====================================
+   MathJax rendering
+==================================== */
+
+function typeset(nodes){
+
+  queue=queue
+    .catch(()=>{})
+    .then(async()=>{
+
+      if(window.MathJax?.startup?.promise){
+
+        await MathJax.startup.promise;
+
+        await MathJax.typesetPromise(nodes);
+      }
+
+    }).catch(()=>{});
+}
+
+/* ====================================
+   Generate inverse function problems
+==================================== */
+
+function make(t){
+
+  let a=nz();
+  let h=nz();
+  let k=nz();
+  let d=rand(1,5);
+
+  let f;
+  let inv;
+  let sw;
+
+  let steps=[];
+  let domain='';
+  let idomain='';
+
+  let valid=x=>true;
+  let ev;
+
+  /* ----------------------------------
+     Type 1: Linear functions
+
+     f(x) = (ax + k)/d
+  ---------------------------------- */
+
+  if(t===0){
+
+    f=d===1
+      ?co(a,'x')+sg(k)
+      :fr(co(a,'x')+sg(k),d);
+
+    sw=d===1
+      ?co(a,'y')+sg(k)
+      :fr(co(a,'y')+sg(k),d);
+
+    inv=
+      (a<0?'-':'')+
+      fr(
+        co(d,'x')+sg(-k),
+        Math.abs(a)
+      );
+
+    steps=[
+
+      co(d,'x')+'='+
+      co(a,'y')+sg(k),
+
+      co(d,'x')+sg(-k)+'='+
+      co(a,'y')
+
+    ];
+
+    ev=x=>(d*x-k)/a;
+  }
+
+  /* ----------------------------------
+     Type 2: Rational functions
+
+     f(x) = a/(x-h) + k
+  ---------------------------------- */
+
+  else if(t===1){
+
+    f=
+      fr(a,sh('x',h))+sg(k);
+
+    sw=
+      fr(a,sh('y',h))+sg(k);
+
+    inv=
+      fr(a,sh('x',k))+sg(h);
+
+    domain='x\\ne '+h;
+
+    idomain='x\\ne '+k;
+
+    steps=[
+
+      sh('x',k)+'='+
+      fr(a,sh('y',h)),
+
+      '('+sh('x',k)+')'+
+      '('+sh('y',h)+')='+a,
+
+      sh('y',h)+'='+
+      fr(a,sh('x',k))
+
+    ];
+
+    valid=x=>x!==k;
+
+    ev=x=>a/(x-k)+h;
+  }
+
+  /* ----------------------------------
+     Type 3: Cubic functions
+
+     f(x) = (x-h)^3 + k
+  ---------------------------------- */
+
+  else if(t===2){
+
+    f=
+      '('+sh('x',h)+')^3'+sg(k);
+
+    sw=
+      '('+sh('y',h)+')^3'+sg(k);
+
+    inv=
+      rt(sh('x',k),3)+sg(h);
+
+    steps=[
+
+      sh('x',k)+'='+
+      '('+sh('y',h)+')^3',
+
+      rt(sh('x',k),3)+'='+
+      sh('y',h)
+
+    ];
+
+    ev=x=>Math.cbrt(x-k)+h;
+  }
+
+  /* ----------------------------------
+     Type 4: Cube root functions
+
+     f(x) = cube root(x-h) + k
+  ---------------------------------- */
+
+  else if(t===3){
+
+    f=
+      rt(sh('x',h),3)+sg(k);
+
+    sw=
+      rt(sh('y',h),3)+sg(k);
+
+    inv=
+      '('+sh('x',k)+')^3'+sg(h);
+
+    steps=[
+
+      sh('x',k)+'='+
+      rt(sh('y',h),3),
+
+      '('+sh('x',k)+')^3='+
+      sh('y',h)
+
+    ];
+
+    ev=x=>(x-k)**3+h;
+  }
+
+  /* ----------------------------------
+     Type 5: Restricted quadratics
+
+     f(x) = (x-h)^2 + k
+
+     Includes both restrictions:
+     x >= h and x <= h
+  ---------------------------------- */
+
+  else {
+
+    let s=rand(0,1)?1:-1;
+
+    f=
+      '('+sh('x',h)+')^2'+sg(k);
+
+    sw=
+      '('+sh('y',h)+')^2'+sg(k);
+
+    inv=
+      (s<0?'-':'')+
+      rt(sh('x',k))+sg(h);
+
+    domain=
+      'x'+(s>0?'\\ge ':'\\le ')+h;
+
+    idomain=
+      'x\\ge '+k;
+
+    steps=[
+
+      sh('x',k)+'='+
+      '('+sh('y',h)+')^2',
+
+      (s<0?'-':'')+
+      rt(sh('x',k))+'='+
+      sh('y',h)
+
+    ];
+
+    valid=x=>x>=k;
+
+    ev=x=>s*Math.sqrt(x-k)+h;
+  }
+
+  return {
+
+    f,
+    inv,
+    sw,
+    steps,
+    domain,
+    idomain,
+    valid,
+    ev,
+    k,
+    t
+
+  };
+}
+
+/* ====================================
+   Build 60 randomized problems
+
+   12 problems from each category.
+==================================== */
+
+function build(){
+
+  let b=[];
+  let seen=new Set();
+
+  for(let t=0;t<5;t++){
+
+    let n=0;
+
+    while(n<12){
+
+      let q=make(t);
+
+      let key=q.f+'|'+q.domain;
+
+      if(seen.has(key)){
+        continue;
+      }
+
+      seen.add(key);
+
+      b.push(q);
+
+      n++;
+    }
+  }
+
+  /* Shuffle problem bank */
+
+  for(let i=b.length-1;i>0;i--){
+
+    let j=rand(0,i);
+
+    [b[i],b[j]]=[b[j],b[i]];
+  }
+
+  return b;
+}
+
+/* ====================================
+   Clear feedback
+==================================== */
+
+function clearFeedback(){
+
+  $('feedback').textContent='';
+
+  for(let e of [field,plain]){
+
+    e.classList.remove(
+      'correct',
+      'incorrect'
+    );
+
+    e.removeAttribute('aria-invalid');
+  }
+}
+
+/* ====================================
+   Clear answer field
+==================================== */
+
+function clear(){
+
+  if(field.setValue){
+    field.setValue('');
+  }
+
+  plain.value='';
+
+  clearFeedback();
+}
+
+/* ====================================
+   Hide solution
+==================================== */
+
+function hide(){
+
+  $('solution').hidden=true;
+
+  $('show').textContent=
+    'Show Solution';
+
+  $('show').setAttribute(
+    'aria-expanded',
+    'false'
+  );
+}
+
+/* ====================================
+   Generate new problem
+
+   Includes spacing between the
+   function and domain restriction.
+==================================== */
+
+function next(){
+
+  if(!bank.length){
+    bank=build();
+  }
+
+  p=bank.pop();
+
+  let el=$('problem');
+
+  window.MathJax?.typesetClear?.([el]);
+
+  el.textContent=tex(
+    'f(x)='+p.f+
+    (p.domain?',\\qquad '+p.domain:'')
+  );
+
+  hide();
+
+  clear();
+
+  typeset([el]);
+}
+
+/* ====================================
+   Convert MathLive LaTeX to an
+   evaluable algebraic expression
+==================================== */
+
+function convert(s){
+
+  s=s
+
+    .replace(/\\(?:left|right|,|;|!)/g,'')
+
+    .replace(/\\(?:cdot|times)/g,'*')
+
+    .replace(/\\div/g,'/')
+
+    .replace(/\s/g,'')
+
+    .replace(/−/g,'-');
+
+  let i=0;
+
+  function group(){
+
+    if(s[i++]!=='{'){
+      throw Error();
+    }
+
+    let v=parse('}');
+
+    if(s[i++]!=='}'){
+      throw Error();
+    }
+
+    return v;
+  }
+
+  function parse(stop){
+
+    let out='';
+
+    while(i<s.length&&s[i]!==stop){
+
+      /* Fractions */
+
+      if(s.startsWith('\\frac',i)){
+
+        i+=5;
+
+        let a=group();
+
+        let b=group();
+
+        out+='(('+a+')/('+b+'))';
+      }
+
+      /* Square and cube roots */
+
+      else if(s.startsWith('\\sqrt',i)){
+
+        i+=5;
+
+        let fn='sqrt';
+
+        if(s.startsWith('[3]',i)){
+
+          i+=3;
+
+          fn='cbrt';
+        }
+
+        out+=fn+'('+group()+')';
+      }
+
+      /* Exponents and grouped expressions */
+
+      else if(s[i]==='{'){
+
+        out+='('+group()+')';
+      }
+
+      /* Unsupported symbols */
+
+      else if(s[i]==='\\'||s[i]==='}'){
+
+        throw Error();
+      }
+
+      else {
+
+        out+=s[i++];
+      }
+    }
+
+    return out;
+  }
+
+  return parse(null);
+}
+
+/* ====================================
+   Mathematical expression validation
+
+   Allows numbers, x, arithmetic,
+   exponents, square roots and cube roots.
+==================================== */
+
+function compile(s){
+
+  if(s.length>300){
+    throw Error();
+  }
+
+  let node=math.parse(s);
+
+  node.traverse((n,path,parent)=>{
+
+    if(
+      n.type==='ConstantNode'&&
+      typeof n.value==='number'&&
+      Number.isFinite(n.value)
+    ){
+      return;
+    }
+
+    if(n.type==='ParenthesisNode'){
+      return;
+    }
+
+    if(
+      n.type==='OperatorNode'&&
+      ['+','-','*','/','^'].includes(n.op)
+    ){
+      return;
+    }
+
+    if(
+      n.type==='SymbolNode'&&
+      (
+        n.name==='x'||
+        (
+          parent?.type==='FunctionNode'&&
+          parent.fn===n&&
+          ['sqrt','cbrt'].includes(n.name)
+        )
+      )
+    ){
+      return;
+    }
+
+    if(
+      n.type==='FunctionNode'&&
+      ['sqrt','cbrt'].includes(n.fn.name)&&
+      n.args.length===1
+    ){
+      return;
+    }
+
+    throw Error();
+
+  });
+
+  return node.compile();
+}
+
+/* ====================================
+   Submit and check answer
+==================================== */
+
+function submit(){
+
+  clearFeedback();
+
+  let msg;
+  let ok=false;
+
+  try {
+
+    let s=textMode
+      ?plain.value.trim()
+      :convert(field.getValue('latex'));
+
+    if(!s){
+
+      msg='Enter your inverse function.';
+    }
+
+    else if(!window.math){
+
+      msg=
+        'Answer checker unavailable. Refresh the page.';
+    }
+
+    else {
+
+      let c=compile(s);
+
+      /* Integer and noninteger test values */
+
+      let points=[
+
+        ...Array.from(
+          {length:61},
+          (_,i)=>i-30
+        ),
+
+        p.k,
+
+        p.k+.001,
+
+        p.k-.001,
+
+        ...Array.from(
+          {length:25},
+          ()=>Math.random()*100-50
+        )
+
+      ];
+
+      /* Evaluate only within the
+         expected inverse domain */
+
+      ok=points.filter(p.valid).every(x=>{
+
+        let y=c.evaluate({x});
+
+        let z=p.ev(x);
+
+        return (
+          typeof y==='number'&&
+          Number.isFinite(y)&&
+          Math.abs(y-z)<=
+          1e-8*Math.max(1,Math.abs(z))
+        );
+
+      });
+
+      msg=ok
+        ?'Correct!'
+        :'Not quite. Interchange x and y, then solve for y.';
+    }
+
+  }catch(e){
+
+    msg=
+      'Check your expression and make sure all fractions, radicals and parentheses are complete.';
+  }
+
+  let el=textMode?plain:field;
+
+  el.classList.add(
+    ok?'correct':'incorrect'
+  );
+
+  el.setAttribute(
+    'aria-invalid',
+    String(!ok)
+  );
+
+  $('feedback').className=
+    ok?'good':'bad';
+
+  $('feedback').textContent=msg;
+}
+
+/* ====================================
+   Step-by-step solution
+==================================== */
+
+function show(){
+
+  if(!$('solution').hidden){
+
+    hide();
+
+    return;
+  }
+
+  let el=$('solution');
+
+  window.MathJax?.typesetClear?.([el]);
+
+  el.replaceChildren();
+
+  function add(s){
+
+    let q=document.createElement('p');
+
+    q.textContent=s;
+
+    el.append(q);
+  }
+
+  /* Step 1 */
+
+  add('Step 1: Replace f(x) with y.');
+
+  add(tex('y='+p.f));
+
+  /* Step 2 */
+
+  add('Step 2: Interchange x and y.');
+
+  add(tex('x='+p.sw));
+
+  /* Step 3 */
+
+  add('Step 3: Solve for y.');
+
+  if(p.t===4){
+
+    add(
+      'Choose the square root branch that matches the original domain restriction.'
+    );
+  }
+
+  p.steps.forEach(s=>add(tex(s)));
+
+  add(tex('y='+p.inv));
+
+  /* Step 4 */
+
+  add('Step 4: Write the inverse.');
+
+  add(tex('f^{-1}(x)='+p.inv));
+
+  /* Inverse domain */
+
+  if(p.idomain){
+
+    add(
+      'Inverse domain: '+tex(p.idomain)
+    );
+  }
+
+  el.hidden=false;
+
+  $('show').textContent='Hide Solution';
+
+  $('show').setAttribute(
+    'aria-expanded',
+    'true'
+  );
+
+  typeset([el]);
+}
+
+/* ====================================
+   Mathematical keyboard
+
+   Each key contains:
+   Display notation
+   MathLive insertion
+   Plain-text insertion
+   Accessible label
+==================================== */
+
+const keys=[
+
+  [
+    'x',
+    'x',
+    'x',
+    'Variable x'
+  ],
+
+  [
+    fr('a','b'),
+    '\\frac{#?}{#?}',
+    '()/()',
+    'Fraction'
+  ],
+
+  [
+    'x^2',
+    '^{2}',
+    '^2',
+    'Square'
+  ],
+
+  [
+    'x^3',
+    '^{3}',
+    '^3',
+    'Cube'
+  ],
+
+  [
+    rt('x'),
+    '\\sqrt{#?}',
+    'sqrt()',
+    'Square root'
+  ],
+
+  [
+    rt('x',3),
+    '\\sqrt[3]{#?}',
+    'cbrt()',
+    'Cube root'
+  ],
+
+  ...[
+    '7','8','9',
+    '+','-','(',
+    '4','5','6'
+  ].map(v=>[v,v,v,v]),
+
+  [
+    '\\times',
+    '\\times',
+    '*',
+    'Multiply'
+  ],
+
+  [
+    '\\div',
+    '\\div',
+    '/',
+    'Divide'
+  ],
+
+  ...[
+    ')','1','2','3','0','.'
+  ].map(v=>[v,v,v,v]),
+
+  [
+    'x^n',
+    '^{#?}',
+    '^()',
+    'Exponent'
+  ]
+
+];
+
+/* ====================================
+   Generate keyboard buttons
+==================================== */
+
+for(let [l,v,t,name] of keys){
+
+  let b=document.createElement('button');
+
+  b.type='button';
+
+  b.textContent=tex(l);
+
+  b.setAttribute('aria-label',name);
+
+  /* Preserve cursor position */
+
+  b.onpointerdown=e=>e.preventDefault();
+
+  b.onclick=()=>{
+
+    if(textMode){
+
+      let a=plain.selectionStart;
+
+      let z=plain.selectionEnd;
+
+      plain.setRangeText(
+        t,a,z,'end'
+      );
+
+      /* Move cursor into templates */
+
+      if(
+        ['()/()','sqrt()','cbrt()','^()']
+          .includes(t)
+      ){
+
+        let pos=
+          a+t.indexOf('(')+1;
+
+        plain.setSelectionRange(pos,pos);
+      }
+
+      plain.focus();
+    }
+
+    else {
+
+      field.focus();
+
+      field.insert(v,{
+        selectionMode:'placeholder'
+      });
+    }
+
+    clearFeedback();
+  };
+
+  $('keys').append(b);
+}
+
+/* ====================================
+   Cursor navigation and backspace
+==================================== */
+
+document.querySelectorAll('[data-cmd]')
+
+  .forEach(b=>{
+
+    b.onpointerdown=
+      e=>e.preventDefault();
+
+    b.onclick=()=>{
+
+      let c=b.dataset.cmd;
+
+      if(!textMode){
+
+        field.focus();
+
+        field.executeCommand(c);
+      }
+
+      else {
+
+        let a=plain.selectionStart;
+
+        let z=plain.selectionEnd;
+
+        if(c==='deleteBackward'){
+
+          plain.setRangeText(
+            '',
+            a===z?Math.max(0,a-1):a,
+            z,
+            'end'
+          );
+        }
+
+        else {
+
+          let n=
+            c==='moveToPreviousChar'
+              ?Math.max(0,a-1)
+              :Math.min(
+                plain.value.length,
+                z+1
+              );
+
+          plain.setSelectionRange(n,n);
+        }
+
+        plain.focus();
+      }
+
+      clearFeedback();
+    };
+  });
+
+/* ====================================
+   Alternative plain-text entry
+==================================== */
+
+function mode(v){
+
+  textMode=v;
+
+  field.hidden=v;
+
+  plain.hidden=!v;
+
+  $('hint').hidden=!v;
+
+  $('mode').checked=v;
+
+  clear();
+}
+
+$('mode').onchange=e=>{
+
+  mode(e.target.checked);
+};
+
+/* ====================================
+   Activity button events
+==================================== */
+
+$('clear').onclick=()=>{
+
+  clear();
+
+  (textMode?plain:field).focus();
+};
+
+$('next').onclick=next;
+
+$('submit').onclick=submit;
+
+$('show').onclick=show;
+
+/* Submit using Enter */
+
+for(let e of [field,plain]){
+
+  e.addEventListener(
+    'input',
+    clearFeedback
+  );
+
+  e.addEventListener('keydown',e=>{
+
+    if(e.key==='Enter'){
+
+      e.preventDefault();
+
+      submit();
+    }
+  });
+}
+
+/* ====================================
+   Light and dark mode
+==================================== */
+
+$('theme').onclick=()=>{
+
+  let l=
+    $('lab').classList.toggle('light');
+
+  $('theme').textContent=
+    l?'☀':'☾';
+
+  $('theme').setAttribute(
+    'aria-label',
+    l
+      ?'Switch to dark mode'
+      :'Switch to light mode'
+  );
+};
+
+/* ====================================
+   Initialize MathLive
+
+   If MathLive fails to load,
+   enable plain-text entry.
+==================================== */
+
+if(!customElements.get('math-field')){
+
+  mode(true);
+
+  $('mode').disabled=true;
+}
+
+else {
+
+  field.mathVirtualKeyboardPolicy=
+    'manual';
+
+  field.smartFence=true;
+}
+
+/* ====================================
+   Initialize activity
+==================================== */
+
+next();
+
+typeset([
+  $('label'),
+  $('keys')
+]);
+
+});
+
+</script>
+
+</body>
+</html>
