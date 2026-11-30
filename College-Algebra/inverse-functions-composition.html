@@ -1,0 +1,2253 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>Verifying Inverse Functions</title>
+
+<!-- MathJax configuration -->
+
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['\\(','\\)']]
+  },
+  loader: {
+    load: ['a11y/assistive-mml']
+  },
+  startup: {
+    typeset: false
+  }
+};
+</script>
+
+<script defer
+src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js">
+</script>
+
+<script defer
+src="https://cdn.jsdelivr.net/npm/mathlive@0.101.0/dist/mathlive.min.js">
+</script>
+
+<script defer
+src="https://cdn.jsdelivr.net/npm/mathjs@13.2.0/lib/browser/math.js">
+</script>
+
+<style>
+
+* {
+  box-sizing:border-box;
+}
+
+body {
+  margin:0;
+  padding:8px;
+  font:16px/1.45 Arial,sans-serif;
+}
+
+#lab {
+  --bg:#111827;
+  --fg:#f8fafc;
+  --panel:#202d43;
+  --border:#94a3b8;
+  --good:#86efac;
+  --bad:#fda4af;
+  --muted:#cbd5e1;
+
+  max-width:760px;
+  margin:auto;
+  padding:14px;
+  border-radius:12px;
+  background:var(--bg);
+  color:var(--fg);
+  color-scheme:dark;
+}
+
+/* Light mode */
+
+#lab.light {
+  --bg:#ffffff;
+  --fg:#172033;
+  --panel:#edf2fa;
+  --border:#64748b;
+  --good:#08683c;
+  --bad:#a11b30;
+  --muted:#475569;
+
+  color-scheme:light;
+}
+
+[hidden] {
+  display:none!important;
+}
+
+/* Buttons */
+
+button {
+  font:600 15px Arial,sans-serif;
+  min-height:44px;
+  min-width:44px;
+  border:1px solid var(--border);
+  border-radius:7px;
+  background:#35547e;
+  color:#ffffff;
+  cursor:pointer;
+  padding:7px;
+}
+
+button:hover {
+  background:#1746a2;
+}
+
+button:focus-visible,
+input:focus-visible,
+math-field:focus-visible {
+  outline:3px solid #d97706;
+  outline-offset:3px;
+}
+
+/* Layout */
+
+.top {
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:10px;
+}
+
+.top p {
+  margin:4px 0;
+}
+
+.panel {
+  background:var(--panel);
+  padding:12px;
+  border-radius:8px;
+  margin:10px 0;
+}
+
+.functions {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  column-gap:36px;
+  row-gap:12px;
+  font-size:24px;
+}
+
+.part {
+  font-size:17px;
+  margin:14px 0 8px;
+}
+
+.row {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:8px;
+}
+
+.answer-row {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:10px;
+  margin:8px 0;
+}
+
+.math-label {
+  min-width:110px;
+  font-size:22px;
+}
+
+/* Answer fields */
+
+math-field,
+input[type="text"] {
+  flex:1 1 200px;
+  min-width:0;
+  width:100%;
+  min-height:60px;
+  background:var(--bg);
+  color:var(--fg);
+  border:2px solid var(--border);
+  border-radius:8px;
+  padding:8px;
+  font-size:26px;
+
+  --caret-color:#60a5fa;
+
+  /* Accessible blue selection */
+
+  --selection-background-color:#2563eb;
+  --selection-color:#ffffff;
+  --contains-highlight-background-color:#2563eb;
+}
+
+#lab.light math-field {
+  --caret-color:#1d4ed8;
+}
+
+#lab input[type="text"]::selection {
+  background:#2563eb;
+  color:#ffffff;
+}
+
+math-field::part(virtual-keyboard-toggle),
+math-field::part(menu-toggle) {
+  display:none;
+}
+
+.active-field {
+  outline:2px solid #2563eb;
+  outline-offset:2px;
+}
+
+/* Mathematical keyboard */
+
+.keyboard {
+  max-width:500px;
+  margin:10px auto;
+  padding:8px;
+}
+
+.keyboard-target {
+  font-size:14px;
+  color:var(--muted);
+  margin:0 0 8px;
+}
+
+.keys {
+  display:grid;
+  grid-template-columns:repeat(6,minmax(0,1fr));
+  gap:5px;
+}
+
+.keys button {
+  min-width:0;
+  font-size:19px;
+  background:var(--bg);
+  color:var(--fg);
+  padding:3px;
+}
+
+.keys button:hover {
+  background:#1746a2;
+  color:#ffffff;
+}
+
+.controls {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:5px;
+  margin-top:5px;
+}
+
+/* Plain-text option */
+
+.mode-label {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  min-height:44px;
+}
+
+.mode-label input {
+  width:20px;
+  height:20px;
+}
+
+#hint {
+  font-size:14px;
+  color:var(--muted);
+}
+
+/* Part B */
+
+fieldset {
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:10px;
+  margin:12px 0;
+  min-width:0;
+}
+
+legend {
+  font-weight:bold;
+  padding:0 5px;
+}
+
+.choice {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:8px;
+  min-height:44px;
+  margin:4px 0;
+  border:1px solid var(--border);
+  border-radius:7px;
+  cursor:pointer;
+}
+
+.choice:hover {
+  background:var(--panel);
+}
+
+.choice:has(input:checked) {
+  outline:2px solid #2563eb;
+  outline-offset:1px;
+}
+
+.choice input {
+  width:20px;
+  height:20px;
+  accent-color:#2563eb;
+}
+
+/* Feedback */
+
+.feedback {
+  font-size:15px;
+  font-weight:bold;
+  margin:4px 0 8px;
+}
+
+.good {
+  color:var(--good);
+}
+
+.bad {
+  color:var(--bad);
+}
+
+.correct {
+  border-color:var(--good)!important;
+}
+
+.incorrect {
+  border-color:var(--bad)!important;
+}
+
+/* Action buttons */
+
+.actions button {
+  flex:1 1 110px;
+}
+
+.submit {
+  background:#5940b5;
+}
+
+#overall {
+  font-weight:bold;
+}
+
+/* Solution */
+
+.solution p {
+  margin:7px 0;
+}
+
+.solution h3 {
+  font-size:17px;
+  margin:12px 0 6px;
+}
+
+.solution hr {
+  border:0;
+  border-top:1px solid var(--border);
+  margin:12px 0;
+}
+
+mjx-container {
+  max-width:100%;
+  overflow-x:auto;
+}
+
+.keys mjx-container {
+  margin:0!important;
+}
+
+/* Mobile layout */
+
+@media(max-width:420px) {
+
+  #lab {
+    padding:10px;
+  }
+
+  .keys {
+    grid-template-columns:repeat(4,minmax(0,1fr));
+  }
+
+  .functions {
+    font-size:21px;
+    column-gap:20px;
+  }
+
+  .math-label {
+    font-size:20px;
+  }
+
+  .answer-row {
+    gap:5px;
+  }
+
+  math-field,
+  input[type="text"] {
+    font-size:23px;
+  }
+}
+
+</style>
+
+</head>
+
+<body>
+
+<main id="lab">
+
+  <!-- Instructions -->
+
+  <div class="top">
+
+    <p>
+      Given the following functions, determine
+      whether they are inverses of each other.
+    </p>
+
+    <button
+      id="theme"
+      aria-label="Switch to light mode">
+      ☾
+    </button>
+
+  </div>
+
+  <!-- Given functions -->
+
+  <div class="panel functions">
+
+    <div id="function-f"></div>
+
+    <div id="function-g"></div>
+
+  </div>
+
+  <!-- Part A -->
+
+  <p class="part">
+
+    <strong>Part A:</strong>
+    Evaluate and simplify each composition.
+
+  </p>
+
+  <!-- First composition -->
+
+  <div class="answer-row">
+
+    <span class="math-label" id="label1">
+      \(f(g(x))=\)
+    </span>
+
+    <math-field
+      id="answer1"
+      aria-label="Composition f of g of x"
+      aria-describedby="feedback1"
+      math-virtual-keyboard-policy="manual">
+    </math-field>
+
+    <input
+      id="plain1"
+      type="text"
+      aria-label="Composition f of g of x in plain text"
+      aria-describedby="feedback1"
+      autocomplete="off"
+      hidden>
+
+  </div>
+
+  <p
+    id="feedback1"
+    class="feedback"
+    role="status">
+  </p>
+
+  <!-- Second composition -->
+
+  <div class="answer-row">
+
+    <span class="math-label" id="label2">
+      \(g(f(x))=\)
+    </span>
+
+    <math-field
+      id="answer2"
+      aria-label="Composition g of f of x"
+      aria-describedby="feedback2"
+      math-virtual-keyboard-policy="manual">
+    </math-field>
+
+    <input
+      id="plain2"
+      type="text"
+      aria-label="Composition g of f of x in plain text"
+      aria-describedby="feedback2"
+      autocomplete="off"
+      hidden>
+
+  </div>
+
+  <p
+    id="feedback2"
+    class="feedback"
+    role="status">
+  </p>
+
+  <!-- Alternative plain-text entry -->
+
+  <label class="mode-label">
+
+    <input type="checkbox" id="mode">
+
+    Use plain-text entry
+
+  </label>
+
+  <p id="hint" hidden>
+    Use / for fractions, ^ for powers,
+    sqrt(x) for square roots, and cbrt(x)
+    for cube roots.
+  </p>
+
+  <!-- Mathematical keyboard -->
+
+  <div
+    class="panel keyboard"
+    role="group"
+    aria-label="Mathematical keyboard">
+
+    <p
+      id="keyboard-target"
+      class="keyboard-target">
+      Keyboard: f(g(x))
+    </p>
+
+    <div class="keys" id="keys"></div>
+
+    <div class="controls">
+
+      <button
+        data-cmd="moveToPreviousChar"
+        aria-label="Move cursor left">
+        ←
+      </button>
+
+      <button
+        data-cmd="moveToNextChar"
+        aria-label="Move cursor right">
+        →
+      </button>
+
+      <button
+        data-cmd="deleteBackward"
+        aria-label="Backspace">
+        ⌫
+      </button>
+
+      <button id="clear">
+        Clear
+      </button>
+
+    </div>
+
+  </div>
+
+  <!-- Part B -->
+
+  <fieldset id="partB">
+
+    <legend>
+      Part B: Are the functions inverses?
+    </legend>
+
+    <label class="choice">
+
+      <input
+        type="radio"
+        name="inverse"
+        value="yes">
+
+      Yes, they are inverses.
+
+    </label>
+
+    <label class="choice">
+
+      <input
+        type="radio"
+        name="inverse"
+        value="no">
+
+      No, they are not inverses.
+
+    </label>
+
+    <p
+      id="feedbackB"
+      class="feedback"
+      role="status">
+    </p>
+
+  </fieldset>
+
+  <!-- Action buttons -->
+
+  <div class="row actions">
+
+    <button
+      class="submit"
+      id="submit">
+      Submit
+    </button>
+
+    <button id="next">
+      Try Similar
+    </button>
+
+    <button
+      id="show"
+      aria-expanded="false"
+      aria-controls="solution">
+      Show Solution
+    </button>
+
+  </div>
+
+  <p
+    id="overall"
+    role="status"
+    aria-live="polite">
+  </p>
+
+  <!-- Solutions -->
+
+  <div
+    id="solution"
+    class="panel solution"
+    hidden>
+  </div>
+
+</main>
+
+<script>
+
+addEventListener('DOMContentLoaded',()=>{
+
+const $=id=>document.getElementById(id);
+
+const fields=[
+  $('answer1'),
+  $('answer2')
+];
+
+const plains=[
+  $('plain1'),
+  $('plain2')
+];
+
+let active=0;
+let textMode=false;
+let bank=[];
+let p;
+
+let queue=Promise.resolve();
+
+/* ====================================
+   Randomization
+==================================== */
+
+const rand=(a,b)=>
+  a+Math.floor(Math.random()*(b-a+1));
+
+const nz=(a=-8,b=8)=>{
+
+  let n;
+
+  do {
+    n=rand(a,b);
+  }while(n===0);
+
+  return n;
+};
+
+function shuffle(a){
+
+  for(let i=a.length-1;i>0;i--){
+
+    let j=rand(0,i);
+
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+
+  return a;
+}
+
+/* ====================================
+   Mathematical formatting
+==================================== */
+
+const tex=s=>'\\('+s+'\\)';
+
+const sg=n=>
+  n>0?'+'+n:n<0?String(n):'';
+
+const sh=(v,n)=>v+sg(-n);
+
+const fr=(a,b)=>
+  `\\frac{${a}}{${b}}`;
+
+const rt=(a,n=2)=>
+  `\\sqrt${n===3?'[3]':''}{${a}}`;
+
+const co=(a,v)=>
+  a===1?v:a===-1?'-'+v:a+v;
+
+function gcd(a,b){
+
+  a=Math.abs(a);
+  b=Math.abs(b);
+
+  while(b){
+
+    [a,b]=[b,a%b];
+  }
+
+  return a||1;
+}
+
+function rational(a,b){
+
+  if(b<0){
+
+    a=-a;
+    b=-b;
+  }
+
+  let d=gcd(a,b);
+
+  a/=d;
+  b/=d;
+
+  if(b===1){
+
+    return String(a);
+  }
+
+  return (
+    (a<0?'-':'')+
+    fr(Math.abs(a),b)
+  );
+}
+
+function linearFraction(a,b,d){
+
+  if(d<0){
+
+    a=-a;
+    b=-b;
+    d=-d;
+  }
+
+  let g=gcd(gcd(a,b),d);
+
+  a/=g;
+  b/=g;
+  d/=g;
+
+  let numerator=
+    co(a,'x')+sg(b);
+
+  return d===1
+    ?numerator
+    :fr(numerator,d);
+}
+
+/* ====================================
+   MathJax rendering
+==================================== */
+
+function typeset(nodes){
+
+  queue=queue
+    .catch(()=>{})
+    .then(async()=>{
+
+      if(window.MathJax?.startup?.promise){
+
+        await MathJax.startup.promise;
+
+        await MathJax.typesetPromise(nodes);
+      }
+
+    }).catch(()=>{});
+}
+
+function setMath(el,s){
+
+  window.MathJax?.typesetClear?.([el]);
+
+  el.textContent=tex(s);
+
+  typeset([el]);
+}
+
+/* ====================================
+   Problem generation
+
+   Four function categories:
+
+   1. Linear
+   2. Rational
+   3. Cubic and cube root
+   4. Cube root and cubic
+
+   Each category contains inverse
+   and non-inverse pairs.
+==================================== */
+
+function make(type,yes){
+
+  let a=nz();
+  let h=nz();
+  let k=nz();
+
+  let delta=yes?0:nz(-4,4);
+
+  let f;
+  let g;
+
+  let fDomain='';
+  let gDomain='';
+
+  let fEval;
+  let gEval;
+
+  let answer1;
+  let answer2;
+
+  let steps1=[];
+  let steps2=[];
+
+  let valid1=x=>true;
+  let valid2=x=>true;
+
+  /* ----------------------------------
+     Type 1: Linear functions
+
+     f(x) = ax + k
+
+     g(x) = (x-k+delta)/a
+  ---------------------------------- */
+
+  if(type===0){
+
+    if(Math.abs(a)===1){
+
+      a=a<0?-2:2;
+    }
+
+    let b=-k+delta;
+
+    f=co(a,'x')+sg(k);
+
+    g=linearFraction(1,b,a);
+
+    fEval=x=>a*x+k;
+
+    gEval=x=>(x+b)/a;
+
+    answer1='x'+sg(delta);
+
+    answer2=
+      'x'+(
+        delta===0
+          ?''
+          :(delta/a>0?'+':'-')+
+            rational(
+              Math.abs(delta),
+              Math.abs(a)
+            )
+      );
+
+    steps1=[
+
+      'f(g(x))='+co(
+        a,
+        '\\left('+g+'\\right)'
+      )+sg(k),
+
+      '='+sh('x',-b)+sg(k),
+
+      '='+answer1
+
+    ];
+
+    steps2=[
+
+      'g(f(x))='+
+      fr(
+        '('+f+')'+sg(b),
+        a
+      ),
+
+      '='+fr(
+        co(a,'x')+sg(delta),
+        a
+      ),
+
+      '='+answer2
+
+    ];
+  }
+
+  /* ----------------------------------
+     Type 2: Rational functions
+
+     f(x) = a/(x-h) + k
+
+     g(x) = b/(x-k) + h
+
+     b = a for inverse pairs.
+  ---------------------------------- */
+
+  else if(type===1){
+
+    let b=yes?a:a+delta;
+
+    if(b===0){
+
+      b=a>0?a+1:a-1;
+    }
+
+    f=fr(a,sh('x',h))+sg(k);
+
+    g=fr(b,sh('x',k))+sg(h);
+
+    fDomain='x\\ne '+h;
+
+    gDomain='x\\ne '+k;
+
+    fEval=x=>a/(x-h)+k;
+
+    gEval=x=>b/(x-k)+h;
+
+    valid1=x=>x!==k;
+
+    valid2=x=>x!==h;
+
+    answer1=yes
+      ?'x'
+      :linearFraction(
+        a,
+        k*(b-a),
+        b
+      );
+
+    answer2=yes
+      ?'x'
+      :linearFraction(
+        b,
+        h*(a-b),
+        a
+      );
+
+    steps1=[
+
+      'f(g(x))='+
+      fr(
+        a,
+        '\\left('+g+'\\right)'+sg(-h)
+      )+sg(k),
+
+      '='+fr(
+        a,
+        fr(b,sh('x',k))
+      )+sg(k),
+
+      '='+rational(a,b)+
+      '('+sh('x',k)+')'+sg(k),
+
+      '='+answer1
+
+    ];
+
+    steps2=[
+
+      'g(f(x))='+
+      fr(
+        b,
+        '\\left('+f+'\\right)'+sg(-k)
+      )+sg(h),
+
+      '='+fr(
+        b,
+        fr(a,sh('x',h))
+      )+sg(h),
+
+      '='+rational(b,a)+
+      '('+sh('x',h)+')'+sg(h),
+
+      '='+answer2
+
+    ];
+  }
+
+  /* ----------------------------------
+     Type 3: Cubic and cube root
+
+     f(x) = (x-h)^3 + k
+
+     g(x) = cbrt(x-k+delta) + h
+  ---------------------------------- */
+
+  else if(type===2){
+
+    f='('+sh('x',h)+')^3'+sg(k);
+
+    g=rt(sh('x',k-delta),3)+sg(h);
+
+    fEval=x=>(x-h)**3+k;
+
+    gEval=x=>Math.cbrt(x-k+delta)+h;
+
+    answer1='x'+sg(delta);
+
+    answer2=yes
+      ?'x'
+      :rt(
+        '('+sh('x',h)+')^3'+sg(delta),
+        3
+      )+sg(h);
+
+    steps1=[
+
+      'f(g(x))='+
+      '\\left('+g+sg(-h)+'\\right)^3'+sg(k),
+
+      '=\\left('+
+      rt(sh('x',k-delta),3)+
+      '\\right)^3'+sg(k),
+
+      '='+sh('x',k-delta)+sg(k),
+
+      '='+answer1
+
+    ];
+
+    steps2=[
+
+      'g(f(x))='+
+      rt(
+        '('+f+')'+sg(-k+delta),
+        3
+      )+sg(h),
+
+      '='+rt(
+        '('+sh('x',h)+')^3'+sg(delta),
+        3
+      )+sg(h),
+
+      '='+answer2
+
+    ];
+  }
+
+  /* ----------------------------------
+     Type 4: Cube root and cubic
+
+     f(x) = cbrt(x-h) + k
+
+     g(x) = (x-k)^3 + h + delta
+  ---------------------------------- */
+
+  else {
+
+    f=rt(sh('x',h),3)+sg(k);
+
+    g='('+sh('x',k)+')^3'+sg(h+delta);
+
+    fEval=x=>Math.cbrt(x-h)+k;
+
+    gEval=x=>(x-k)**3+h+delta;
+
+    answer1=yes
+      ?'x'
+      :rt(
+        '('+sh('x',k)+')^3'+sg(delta),
+        3
+      )+sg(k);
+
+    answer2='x'+sg(delta);
+
+    steps1=[
+
+      'f(g(x))='+
+      rt(
+        '('+g+')'+sg(-h),
+        3
+      )+sg(k),
+
+      '='+rt(
+        '('+sh('x',k)+')^3'+sg(delta),
+        3
+      )+sg(k),
+
+      '='+answer1
+
+    ];
+
+    steps2=[
+
+      'g(f(x))='+
+      '\\left('+f+sg(-k)+'\\right)^3'+
+      sg(h+delta),
+
+      '=\\left('+
+      rt(sh('x',h),3)+
+      '\\right)^3'+sg(h+delta),
+
+      '='+sh('x',h)+sg(h+delta),
+
+      '='+answer2
+
+    ];
+  }
+
+  return {
+
+    type,
+    yes,
+    f,
+    g,
+    fDomain,
+    gDomain,
+    answer1,
+    answer2,
+    steps1,
+    steps2,
+    valid1,
+    valid2,
+    eval1:x=>fEval(gEval(x)),
+    eval2:x=>gEval(fEval(x)),
+    h,
+    k
+
+  };
+}
+
+/* ====================================
+   Build 60 randomized problems
+
+   Linear:       10 yes, 10 no
+   Rational:      8 yes,  8 no
+   Cubic:         6 yes,  6 no
+   Cube root:     6 yes,  6 no
+
+   Total: 30 yes and 30 no
+==================================== */
+
+function build(){
+
+  let b=[];
+  let seen=new Set();
+
+  const counts=[10,8,6,6];
+
+  for(let type=0;type<4;type++){
+
+    for(let yes of [true,false]){
+
+      let n=0;
+
+      while(n<counts[type]){
+
+        let q=make(type,yes);
+
+        let key=q.f+'|'+q.g;
+
+        if(seen.has(key)){
+
+          continue;
+        }
+
+        seen.add(key);
+
+        b.push(q);
+
+        n++;
+      }
+    }
+  }
+
+  return shuffle(b);
+}
+
+/* ====================================
+   Active answer field
+
+   One mathematical keyboard is
+   shared by both compositions.
+==================================== */
+
+function currentField(){
+
+  return textMode
+    ?plains[active]
+    :fields[active];
+}
+
+function setActive(i){
+
+  active=i;
+
+  [...fields,...plains].forEach(e=>{
+
+    e.classList.remove('active-field');
+  });
+
+  currentField().classList.add(
+    'active-field'
+  );
+
+  $('keyboard-target').textContent=
+    'Keyboard: '+
+    (i===0?'f(g(x))':'g(f(x))');
+}
+
+for(let i=0;i<2;i++){
+
+  fields[i].addEventListener(
+    'focus',
+    ()=>setActive(i)
+  );
+
+  plains[i].addEventListener(
+    'focus',
+    ()=>setActive(i)
+  );
+}
+
+/* ====================================
+   Clear feedback
+==================================== */
+
+function clearFeedback(i){
+
+  let feedback=$('feedback'+(i+1));
+
+  feedback.textContent='';
+
+  feedback.className='feedback';
+
+  for(let e of [fields[i],plains[i]]){
+
+    e.classList.remove(
+      'correct',
+      'incorrect'
+    );
+
+    e.removeAttribute('aria-invalid');
+  }
+
+  $('overall').textContent='';
+}
+
+function clearB(){
+
+  $('feedbackB').textContent='';
+
+  $('feedbackB').className='feedback';
+
+  $('partB').classList.remove(
+    'correct',
+    'incorrect'
+  );
+
+  $('overall').textContent='';
+}
+
+function clearAll(){
+
+  for(let i=0;i<2;i++){
+
+    if(fields[i].setValue){
+
+      fields[i].setValue('');
+    }
+
+    plains[i].value='';
+
+    clearFeedback(i);
+  }
+
+  document.querySelectorAll(
+    'input[name="inverse"]'
+  ).forEach(e=>{
+
+    e.checked=false;
+  });
+
+  clearB();
+}
+
+/* ====================================
+   Hide solution
+==================================== */
+
+function hide(){
+
+  $('solution').hidden=true;
+
+  $('show').textContent=
+    'Show Solution';
+
+  $('show').setAttribute(
+    'aria-expanded',
+    'false'
+  );
+}
+
+/* ====================================
+   Generate a new problem
+==================================== */
+
+function next(){
+
+  if(!bank.length){
+
+    bank=build();
+  }
+
+  p=bank.pop();
+
+  setMath(
+    $('function-f'),
+    'f(x)='+p.f+
+    (
+      p.fDomain
+        ?',\\qquad '+p.fDomain
+        :''
+    )
+  );
+
+  setMath(
+    $('function-g'),
+    'g(x)='+p.g+
+    (
+      p.gDomain
+        ?',\\qquad '+p.gDomain
+        :''
+    )
+  );
+
+  hide();
+
+  clearAll();
+
+  setActive(0);
+}
+
+/* ====================================
+   Convert MathLive LaTeX to an
+   evaluable mathematical expression
+==================================== */
+
+function convert(s){
+
+  s=s
+
+    .replace(/\\(?:left|right|,|;|!)/g,'')
+
+    .replace(/\\(?:cdot|times)/g,'*')
+
+    .replace(/\\div/g,'/')
+
+    .replace(/\s/g,'')
+
+    .replace(/−/g,'-');
+
+  let i=0;
+
+  function group(){
+
+    if(s[i++]!=='{'){
+
+      throw Error();
+    }
+
+    let v=parse('}');
+
+    if(s[i++]!=='}'){
+
+      throw Error();
+    }
+
+    return v;
+  }
+
+  function parse(stop){
+
+    let out='';
+
+    while(i<s.length&&s[i]!==stop){
+
+      /* Fractions */
+
+      if(s.startsWith('\\frac',i)){
+
+        i+=5;
+
+        let a=group();
+
+        let b=group();
+
+        out+='(('+a+')/('+b+'))';
+      }
+
+      /* Square and cube roots */
+
+      else if(s.startsWith('\\sqrt',i)){
+
+        i+=5;
+
+        let fn='sqrt';
+
+        if(s.startsWith('[3]',i)){
+
+          i+=3;
+
+          fn='cbrt';
+        }
+
+        out+=fn+'('+group()+')';
+      }
+
+      /* Exponents */
+
+      else if(s[i]==='{'){
+
+        out+='('+group()+')';
+      }
+
+      /* Unsupported symbols */
+
+      else if(s[i]==='\\'||s[i]==='}'){
+
+        throw Error();
+      }
+
+      else {
+
+        out+=s[i++];
+      }
+    }
+
+    return out;
+  }
+
+  return parse(null);
+}
+
+/* ====================================
+   Validate mathematical expressions
+==================================== */
+
+function compile(s){
+
+  if(s.length>400){
+
+    throw Error();
+  }
+
+  let node=math.parse(s);
+
+  node.traverse((n,path,parent)=>{
+
+    if(
+      n.type==='ConstantNode'&&
+      typeof n.value==='number'&&
+      Number.isFinite(n.value)
+    ){
+
+      return;
+    }
+
+    if(n.type==='ParenthesisNode'){
+
+      return;
+    }
+
+    if(
+      n.type==='OperatorNode'&&
+      ['+','-','*','/','^'].includes(n.op)
+    ){
+
+      return;
+    }
+
+    if(
+      n.type==='SymbolNode'&&
+      (
+        n.name==='x'||
+        (
+          parent?.type==='FunctionNode'&&
+          parent.fn===n&&
+          ['sqrt','cbrt'].includes(n.name)
+        )
+      )
+    ){
+
+      return;
+    }
+
+    if(
+      n.type==='FunctionNode'&&
+      ['sqrt','cbrt'].includes(n.fn.name)&&
+      n.args.length===1
+    ){
+
+      return;
+    }
+
+    throw Error();
+
+  });
+
+  return node.compile();
+}
+
+/* ====================================
+   Read student answer
+==================================== */
+
+function getAnswer(i){
+
+  return textMode
+    ?plains[i].value.trim()
+    :convert(fields[i].getValue('latex'));
+}
+
+/* ====================================
+   Numerical equivalence checker
+
+   Accepts algebraically equivalent
+   expressions using multiple test
+   values within the composition domain.
+==================================== */
+
+function checkExpression(i){
+
+  let el=textMode
+    ?plains[i]
+    :fields[i];
+
+  let feedback=$('feedback'+(i+1));
+
+  let ok=false;
+
+  let msg='';
+
+  try {
+
+    let s=getAnswer(i);
+
+    if(!s){
+
+      msg='Enter an expression.';
+    }
+
+    else if(!window.math){
+
+      msg=
+        'Answer checker unavailable. Refresh the page.';
+    }
+
+    else {
+
+      let c=compile(s);
+
+      let expected=i===0
+        ?p.eval1
+        :p.eval2;
+
+      let valid=i===0
+        ?p.valid1
+        :p.valid2;
+
+      let points=[
+
+        ...Array.from(
+          {length:61},
+          (_,j)=>j-30
+        ),
+
+        p.h,
+        p.k,
+
+        p.h+.01,
+        p.h-.01,
+
+        p.k+.01,
+        p.k-.01,
+
+        ...Array.from(
+          {length:25},
+          ()=>Math.random()*60-30
+        )
+
+      ];
+
+      ok=points
+        .filter(valid)
+        .every(x=>{
+
+          let actual=c.evaluate({x});
+
+          let target=expected(x);
+
+          return (
+
+            typeof actual==='number'&&
+
+            Number.isFinite(actual)&&
+
+            Number.isFinite(target)&&
+
+            Math.abs(actual-target)<=
+
+            1e-7*Math.max(
+              1,
+              Math.abs(target)
+            )
+
+          );
+        });
+
+      msg=ok
+        ?'Correct!'
+        :'Not quite. Check your substitution and simplification.';
+    }
+
+  }catch(e){
+
+    msg=
+      'Check your expression, fractions, radicals and parentheses.';
+  }
+
+  el.classList.remove(
+    'correct',
+    'incorrect'
+  );
+
+  el.classList.add(
+    ok?'correct':'incorrect'
+  );
+
+  el.setAttribute(
+    'aria-invalid',
+    String(!ok)
+  );
+
+  feedback.className=
+    'feedback '+(ok?'good':'bad');
+
+  feedback.textContent=msg;
+
+  return ok;
+}
+
+/* ====================================
+   Check Part B
+==================================== */
+
+function checkB(){
+
+  let selected=document.querySelector(
+    'input[name="inverse"]:checked'
+  );
+
+  let feedback=$('feedbackB');
+
+  let ok=false;
+
+  let msg;
+
+  if(!selected){
+
+    msg='Select Yes or No.';
+  }
+
+  else {
+
+    ok=selected.value===
+      (p.yes?'yes':'no');
+
+    msg=ok
+
+      ?'Correct!'
+
+      :'Not quite. Consider whether both compositions simplify to x.';
+  }
+
+  $('partB').classList.remove(
+    'correct',
+    'incorrect'
+  );
+
+  $('partB').classList.add(
+    ok?'correct':'incorrect'
+  );
+
+  feedback.className=
+    'feedback '+(ok?'good':'bad');
+
+  feedback.textContent=msg;
+
+  return ok;
+}
+
+/* ====================================
+   Submit all answers
+==================================== */
+
+function submit(){
+
+  let a1=checkExpression(0);
+
+  let a2=checkExpression(1);
+
+  let b=checkB();
+
+  let allCorrect=a1&&a2&&b;
+
+  $('overall').className=
+    allCorrect?'good':'bad';
+
+  $('overall').textContent=
+    allCorrect
+
+      ?'Excellent! All answers are correct.'
+
+      :'Review the feedback and try again.';
+}
+
+/* ====================================
+   Step-by-step solutions
+==================================== */
+
+function show(){
+
+  if(!$('solution').hidden){
+
+    hide();
+
+    return;
+  }
+
+  let el=$('solution');
+
+  window.MathJax?.typesetClear?.([el]);
+
+  el.replaceChildren();
+
+  function add(s,tag='p'){
+
+    let e=document.createElement(tag);
+
+    e.textContent=s;
+
+    el.append(e);
+  }
+
+  add('Part A: Function compositions','h3');
+
+  add('1. Evaluate f(g(x)).');
+
+  add(
+    'Substitute the expression for g(x) into f(x).'
+  );
+
+  p.steps1.forEach(s=>{
+
+    add(tex(s));
+  });
+
+  if(p.type===1){
+
+    add(
+      'Composition domain: '+tex(p.gDomain)
+    );
+  }
+
+  el.append(
+    document.createElement('hr')
+  );
+
+  add('2. Evaluate g(f(x)).');
+
+  add(
+    'Substitute the expression for f(x) into g(x).'
+  );
+
+  p.steps2.forEach(s=>{
+
+    add(tex(s));
+  });
+
+  if(p.type===1){
+
+    add(
+      'Composition domain: '+tex(p.fDomain)
+    );
+  }
+
+  el.append(
+    document.createElement('hr')
+  );
+
+  add(
+    'Part B: Determine whether the functions are inverses.',
+    'h3'
+  );
+
+  add(
+    'For two functions to be inverses, both compositions must equal x on their respective domains.'
+  );
+
+  add(
+    tex('f(g(x))=x\\qquad\\text{and}\\qquad g(f(x))=x')
+  );
+
+  add(
+    tex('f(g(x))='+p.answer1)
+  );
+
+  add(
+    tex('g(f(x))='+p.answer2)
+  );
+
+  if(p.yes){
+
+    add(
+      'Yes, they are inverses. Both compositions simplify to x.'
+    );
+  }
+
+  else {
+
+    add(
+      'No, they are not inverses. At least one composition does not simplify to x.'
+    );
+  }
+
+  el.hidden=false;
+
+  $('show').textContent=
+    'Hide Solution';
+
+  $('show').setAttribute(
+    'aria-expanded',
+    'true'
+  );
+
+  typeset([el]);
+}
+
+/* ====================================
+   Mathematical keyboard
+==================================== */
+
+const keys=[
+
+  [
+    'x',
+    'x',
+    'x',
+    'Variable x'
+  ],
+
+  [
+    fr('a','b'),
+    '\\frac{#?}{#?}',
+    '()/()',
+    'Fraction'
+  ],
+
+  [
+    'x^2',
+    '^{2}',
+    '^2',
+    'Square'
+  ],
+
+  [
+    'x^3',
+    '^{3}',
+    '^3',
+    'Cube'
+  ],
+
+  [
+    rt('x'),
+    '\\sqrt{#?}',
+    'sqrt()',
+    'Square root'
+  ],
+
+  [
+    rt('x',3),
+    '\\sqrt[3]{#?}',
+    'cbrt()',
+    'Cube root'
+  ],
+
+  ...[
+    '7','8','9',
+    '+','-','(',
+    '4','5','6'
+  ].map(v=>[v,v,v,v]),
+
+  [
+    '\\times',
+    '\\times',
+    '*',
+    'Multiply'
+  ],
+
+  [
+    '\\div',
+    '\\div',
+    '/',
+    'Divide'
+  ],
+
+  ...[
+    ')','1','2','3','0','.'
+  ].map(v=>[v,v,v,v]),
+
+  [
+    'x^n',
+    '^{#?}',
+    '^()',
+    'Exponent'
+  ]
+
+];
+
+/* ====================================
+   Create keyboard buttons
+==================================== */
+
+for(let [l,v,t,name] of keys){
+
+  let b=document.createElement('button');
+
+  b.type='button';
+
+  b.textContent=tex(l);
+
+  b.setAttribute('aria-label',name);
+
+  b.onpointerdown=e=>e.preventDefault();
+
+  b.onclick=()=>{
+
+    let el=currentField();
+
+    if(textMode){
+
+      let a=el.selectionStart;
+
+      let z=el.selectionEnd;
+
+      el.setRangeText(
+        t,a,z,'end'
+      );
+
+      if(
+        ['()/()','sqrt()','cbrt()','^()']
+          .includes(t)
+      ){
+
+        let pos=
+          a+t.indexOf('(')+1;
+
+        el.setSelectionRange(pos,pos);
+      }
+
+      el.focus();
+    }
+
+    else {
+
+      el.focus();
+
+      el.insert(v,{
+
+        selectionMode:'placeholder'
+
+      });
+    }
+
+    clearFeedback(active);
+  };
+
+  $('keys').append(b);
+}
+
+/* ====================================
+   Cursor navigation and backspace
+==================================== */
+
+document.querySelectorAll('[data-cmd]')
+
+  .forEach(b=>{
+
+    b.onpointerdown=
+      e=>e.preventDefault();
+
+    b.onclick=()=>{
+
+      let c=b.dataset.cmd;
+
+      let el=currentField();
+
+      if(!textMode){
+
+        el.focus();
+
+        el.executeCommand(c);
+      }
+
+      else {
+
+        let a=el.selectionStart;
+
+        let z=el.selectionEnd;
+
+        if(c==='deleteBackward'){
+
+          el.setRangeText(
+
+            '',
+
+            a===z
+              ?Math.max(0,a-1)
+              :a,
+
+            z,
+
+            'end'
+
+          );
+        }
+
+        else {
+
+          let n=
+
+            c==='moveToPreviousChar'
+
+              ?Math.max(0,a-1)
+
+              :Math.min(
+                el.value.length,
+                z+1
+              );
+
+          el.setSelectionRange(n,n);
+        }
+
+        el.focus();
+      }
+
+      clearFeedback(active);
+    };
+  });
+
+/* ====================================
+   Clear active answer only
+==================================== */
+
+$('clear').onclick=()=>{
+
+  let el=currentField();
+
+  if(textMode){
+
+    el.value='';
+  }
+
+  else {
+
+    el.setValue('');
+  }
+
+  clearFeedback(active);
+
+  el.focus();
+};
+
+/* ====================================
+   Alternative plain-text entry
+==================================== */
+
+function mode(v){
+
+  textMode=v;
+
+  for(let i=0;i<2;i++){
+
+    fields[i].hidden=v;
+
+    plains[i].hidden=!v;
+
+    if(fields[i].setValue){
+
+      fields[i].setValue('');
+    }
+
+    plains[i].value='';
+
+    clearFeedback(i);
+  }
+
+  $('hint').hidden=!v;
+
+  $('mode').checked=v;
+
+  setActive(active);
+}
+
+$('mode').onchange=e=>{
+
+  mode(e.target.checked);
+};
+
+/* ====================================
+   Answer field events
+==================================== */
+
+for(let i=0;i<2;i++){
+
+  for(let e of [fields[i],plains[i]]){
+
+    e.addEventListener('input',()=>{
+
+      clearFeedback(i);
+    });
+
+    e.addEventListener('keydown',event=>{
+
+      if(event.key==='Enter'){
+
+        event.preventDefault();
+
+        checkExpression(i);
+      }
+    });
+  }
+}
+
+document.querySelectorAll(
+  'input[name="inverse"]'
+).forEach(e=>{
+
+  e.addEventListener(
+    'change',
+    clearB
+  );
+});
+
+/* ====================================
+   Activity controls
+==================================== */
+
+$('submit').onclick=submit;
+
+$('next').onclick=next;
+
+$('show').onclick=show;
+
+/* ====================================
+   Light and dark mode
+==================================== */
+
+$('theme').onclick=()=>{
+
+  let light=
+    $('lab').classList.toggle('light');
+
+  $('theme').textContent=
+    light?'☀':'☾';
+
+  $('theme').setAttribute(
+
+    'aria-label',
+
+    light
+      ?'Switch to dark mode'
+      :'Switch to light mode'
+
+  );
+};
+
+/* ====================================
+   Initialize MathLive
+==================================== */
+
+if(!customElements.get('math-field')){
+
+  mode(true);
+
+  $('mode').disabled=true;
+}
+
+else {
+
+  for(let field of fields){
+
+    field.mathVirtualKeyboardPolicy=
+      'manual';
+
+    field.smartFence=true;
+  }
+}
+
+/* ====================================
+   Initialize activity
+==================================== */
+
+next();
+
+typeset([
+
+  $('label1'),
+
+  $('label2'),
+
+  $('keys')
+
+]);
+
+});
+
+</script>
+
+</body>
+</html>
