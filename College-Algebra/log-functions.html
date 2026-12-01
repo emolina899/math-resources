@@ -1,7 +1,34 @@
 
-<div class="log-lab" data-reflections="false">
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Logarithmic Transformations</title>
+
+<script>
+window.MathJax={
+  tex:{inlineMath:[['\\(','\\)']]},
+  loader:{load:['a11y/assistive-mml']},
+  startup:{typeset:false}
+};
+</script>
+
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
 
 <style>
+
+* {
+  box-sizing:border-box;
+}
+
+body {
+  margin:0;
+  padding:4px;
+}
+
+/* DARK MODE */
+
 .log-lab {
   --bg:#111827;
   --fg:#f8fafc;
@@ -16,16 +43,19 @@
 
   background:var(--bg);
   color:var(--fg);
-  font:16px/1.45 Arial,sans-serif;
-  max-width:760px;
-  margin:auto;
-  padding:14px;
+  font:16px/1.35 Arial,sans-serif;
+  max-width:780px;
+  margin:0 auto 0 0;
+  padding:10px;
   border-radius:12px;
   color-scheme:dark;
+  text-align:left;
 }
 
+/* LIGHT MODE */
+
 .log-lab.light {
-  --bg:#fff;
+  --bg:#ffffff;
   --fg:#172033;
   --panel:#edf2fa;
   --grid:#d5dce7;
@@ -35,16 +65,15 @@
   --asym:#925500;
   --good:#08683c;
   --bad:#a11b30;
-  color-scheme:light;
-}
 
-.log-lab * {
-  box-sizing:border-box;
+  color-scheme:light;
 }
 
 .log-lab [hidden] {
   display:none!important;
 }
+
+/* BUTTONS */
 
 .log-lab button {
   min-height:44px;
@@ -52,61 +81,114 @@
   border:1px solid transparent;
   border-radius:7px;
   background:#35547e;
-  color:white;
-  font:600 14px Arial;
-  padding:8px;
+  color:#ffffff;
+  font:600 14px Arial,sans-serif;
+  padding:6px 8px;
   cursor:pointer;
 }
 
-.log-lab button[aria-pressed=true],
+.log-lab button:hover {
+  background:#1746a2;
+}
+
+.log-lab button[aria-pressed="true"],
 .log-lab .submit {
   background:#5940b5;
 }
 
 .log-lab :focus-visible {
   outline:3px solid var(--asym);
-  outline-offset:3px;
+  outline-offset:2px;
 }
+
+/* GENERAL LAYOUT */
 
 .log-lab .row {
   display:flex;
-  gap:7px;
+  gap:5px;
   flex-wrap:wrap;
   align-items:center;
-  margin:8px 0;
+  margin:5px 0;
 }
 
 .log-lab .top {
   display:flex;
   justify-content:space-between;
-  gap:12px;
-  align-items:flex-start;
+  gap:10px;
+  align-items:center;
+}
+
+.log-lab .top p {
+  margin:0;
+}
+
+.log-lab .theme {
+  font-size:22px;
+  flex-shrink:0;
 }
 
 .log-lab p {
-  margin:7px 0;
+  margin:5px 0;
 }
+
+/* GIVEN FUNCTIONS */
 
 .log-lab .equation {
   background:var(--panel);
-  padding:12px;
+  padding:8px 10px;
   border-radius:8px;
-  font-size:1.3rem;
+  font-size:23px;
   overflow-wrap:anywhere;
+  margin-bottom:8px;
 }
+
+.log-lab [data-r="parent"] {
+  font-size:16px;
+  margin:7px 0;
+}
+
+/* COMPACT TWO-COLUMN LAYOUT */
+
+.log-lab .activity-layout {
+  display:grid;
+  grid-template-columns:
+    minmax(0,1.1fr)
+    minmax(0,1fr);
+  grid-template-areas:"graph answers";
+  gap:12px;
+  align-items:start;
+}
+
+.log-lab .graph-column {
+  grid-area:graph;
+  min-width:0;
+}
+
+.log-lab .answer-column {
+  grid-area:answers;
+  min-width:0;
+}
+
+/* PART A, C AND D */
 
 .log-lab fieldset {
   border:1px solid var(--axis);
   border-radius:8px;
-  margin:10px 0;
-  padding:8px;
+  margin:0 0 12px;
+  padding:7px 9px;
+  min-width:0;
+}
+
+.log-lab legend {
+  font-size:15px;
+  font-weight:600;
+  padding:0 4px;
 }
 
 .log-lab .choices {
   display:grid;
-  grid-template-columns:
-    repeat(auto-fit,minmax(min(220px,100%),1fr));
-  gap:2px;
+  grid-template-columns:1fr;
+  gap:0;
 }
 
 .log-lab label {
@@ -114,23 +196,25 @@
   align-items:center;
   gap:8px;
   min-height:44px;
+  font-size:15px;
   cursor:pointer;
 }
 
-.log-lab input {
+.log-lab input[type="checkbox"] {
   width:20px;
   height:20px;
   flex-shrink:0;
+  accent-color:#2563eb;
 }
 
-/* Compact coordinate plane */
+/* COMPACT COORDINATE PLANE */
 
 .log-lab svg[data-r="graph"] {
   display:block;
   width:100%;
-  max-width:480px;
+  max-width:420px;
   height:auto;
-  margin:8px auto;
+  margin:5px auto 5px 0;
   background:var(--bg);
   border:1px solid var(--axis);
   border-radius:8px;
@@ -138,49 +222,27 @@
   user-select:none;
 }
 
-.log-lab .small {
-  font-size:.85rem;
+.log-lab .graph-heading {
+  font-size:15px;
+  margin:0 0 5px;
 }
 
-.log-lab .feedback {
-  font-weight:bold;
-}
-
-.log-lab .good {
-  color:var(--good);
-}
-
-.log-lab .bad {
-  color:var(--bad);
-}
-
-.log-lab .actions button {
-  flex:1 1 110px;
-}
-
-.log-lab .solution {
-  background:var(--panel);
-  padding:10px;
-  border-radius:8px;
-}
-
-.log-lab .theme {
-  font-size:22px;
-}
+/* GRAPH LEGEND */
 
 .log-lab .legend {
   display:flex;
   flex-wrap:wrap;
-  gap:12px;
-  font-size:.85rem;
+  gap:5px 10px;
+  font-size:12px;
+  margin:5px 0;
 }
 
 .log-lab .legend span:before {
   content:'';
   display:inline-block;
-  width:20px;
+  width:16px;
   border-top:3px solid var(--swatch);
-  margin-right:5px;
+  margin-right:4px;
   vertical-align:middle;
 }
 
@@ -188,55 +250,77 @@
   border-top-style:dashed;
 }
 
-.log-lab .equation mjx-container,
-.log-lab [data-r="parent"] mjx-container {
-  margin:0!important;
+/* GRAPH MOVEMENT CONTROLS */
+
+.log-lab .movement {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:5px;
+  margin:6px 0;
+  max-width:420px;
 }
 
-/* Enlarged answer fields */
+.log-lab .movement button {
+  font-size:20px;
+  padding:4px;
+}
 
-.log-lab .answer-field {
-  width:min(100%,240px);
-  height:44px;
-  padding:8px 12px;
-  font:inherit;
-  border:1px solid var(--axis);
+.log-lab .small {
+  font-size:13px;
+}
+
+.log-lab [data-r="position"] {
+  font-size:13px;
+  font-weight:600;
+  margin:4px 0;
+}
+
+/* ANSWER INPUTS */
+
+.log-lab .answer-row {
+  display:flex;
+  align-items:center;
+  gap:6px;
+  margin:9px 0 3px;
+}
+
+.log-lab input.answer-field {
+  flex:1 1 0;
+  width:100%;
+  min-width:0;
+  min-height:48px;
+  padding:7px 9px;
+  font:22px/1.3 Arial,sans-serif;
+  border:2px solid var(--axis);
   border-radius:7px;
   background:var(--bg);
   color:var(--fg);
 }
 
-.log-lab input.answer-field {
-  font-size:24px;
-  line-height:1.35;
-  min-height:56px;
-  padding:10px 12px;
+.log-lab input.answer-field::placeholder {
+  font-size:15px;
+  color:var(--axis);
 }
 
-.log-lab input.answer-field::placeholder {
-  font-size:18px;
+.log-lab input.answer-field::selection {
+  background:#2563eb;
+  color:#ffffff;
 }
 
 .log-lab .answer-field[aria-invalid="true"] {
-  border:2px solid var(--bad);
+  border-color:var(--bad);
 }
 
 .log-lab .answer-field[data-correct="true"] {
-  border:2px solid var(--good);
+  border-color:var(--good);
 }
 
-.log-lab .part-result {
-  font-weight:bold;
-  font-size:.9rem;
-  margin:4px 0;
-}
-
-/* MathJax infinity button */
+/* INFINITY BUTTON */
 
 .log-lab .infinity {
-  font-size:30px;
-  min-height:56px;
-  min-width:60px;
+  font-size:27px;
+  min-height:48px;
+  min-width:48px;
   display:inline-flex;
   align-items:center;
   justify-content:center;
@@ -247,272 +331,451 @@
   pointer-events:none;
 }
 
-.log-lab [data-r="asymptote"] {
-  font-size:24px;
+.log-lab [data-r="asym-label"] {
+  font-size:22px;
+  flex-shrink:0;
 }
+
+/* ACTION BUTTONS */
+
+.log-lab .actions {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:5px;
+  margin:8px 0 0;
+}
+
+.log-lab .actions button {
+  min-width:0;
+}
+
+/* FEEDBACK */
+
+.log-lab .feedback {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:4px 10px;
+  font-size:14px;
+  font-weight:bold;
+  margin:6px 0;
+}
+
+.log-lab .feedback:empty {
+  margin:0;
+}
+
+.log-lab .good {
+  color:var(--good);
+}
+
+.log-lab .bad {
+  color:var(--bad);
+}
+
+/* SOLUTION */
+
+.log-lab .solution {
+  background:var(--panel);
+  color:var(--fg);
+  padding:10px;
+  border-radius:8px;
+  font-size:15px;
+  margin-top:8px;
+}
+
+.log-lab .solution p {
+  margin:5px 0;
+  color:var(--fg);
+}
+
+/* MATHJAX */
+
+.log-lab mjx-container {
+  max-width:100%;
+  overflow:visible!important;
+  color:inherit!important;
+}
+
+.log-lab .equation mjx-container,
+.log-lab [data-r="parent"] mjx-container {
+  margin:0!important;
+}
+
+/* RESPONSIVE LAYOUT */
+
+@media(max-width:650px) {
+
+  .log-lab .activity-layout {
+    grid-template-columns:minmax(0,1fr);
+    grid-template-areas:
+      "answers"
+      "graph";
+    gap:8px;
+  }
+
+  .log-lab .answer-column {
+    display:contents;
+  }
+
+  .log-lab .activity-layout {
+    display:flex;
+    flex-direction:column;
+  }
+
+  .log-lab .graph-column {
+    width:100%;
+    order:2;
+  }
+
+  .log-lab .part-a {
+    order:1;
+    width:100%;
+  }
+
+  .log-lab .part-c {
+    order:3;
+    width:100%;
+  }
+
+  .log-lab .part-d {
+    order:4;
+    width:100%;
+  }
+
+  .log-lab .choices {
+    grid-template-columns:
+      repeat(auto-fit,minmax(min(190px,100%),1fr));
+  }
+
+  .log-lab fieldset {
+    margin:0;
+  }
+
+  .log-lab .answer-row {
+    max-width:340px;
+  }
+
+  .log-lab .actions {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+}
+
+@media(max-width:380px) {
+
+  .log-lab {
+    padding:8px;
+  }
+
+  .log-lab .equation {
+    font-size:20px;
+  }
+
+  .log-lab .feedback {
+    grid-template-columns:1fr;
+  }
+
+  .log-lab .choices {
+    grid-template-columns:1fr;
+  }
+}
+
 </style>
+</head>
 
-<!-- Instructions and theme -->
+<body>
 
-<div class="top">
+<main class="log-lab" data-reflections="false">
 
-  <p>
-    Identify all transformations applied to the
-    parent logarithmic function. Then transform
-    the graph to match the given function.
-  </p>
+  <!-- INSTRUCTIONS -->
 
-  <button
-    type="button"
-    class="theme"
-    data-r="theme"
-    aria-label="Switch to light mode">
-    ☾
-  </button>
+  <div class="top">
 
-</div>
-
-<!-- Mathematical expressions -->
-
-<p data-r="parent"></p>
-
-<div
-  class="equation"
-  data-r="equation">
-</div>
-
-<!-- Part A: Transformations -->
-
-<fieldset>
-
-  <legend>
-    Part A. Select all transformations that apply.
-  </legend>
-
-  <div
-    class="choices"
-    data-r="choices">
-  </div>
-
-</fieldset>
-
-<!-- Part B: Graph -->
-
-<p>
-  <strong>
-    Part B. Transform the parent graph.
-  </strong>
-</p>
-
-<div class="row" data-r="reflect" hidden>
-
-  <button
-    type="button"
-    data-r="rx"
-    aria-pressed="false">
-    Reflect across x-axis
-  </button>
-
-  <button
-    type="button"
-    data-r="ry"
-    aria-pressed="false">
-    Reflect across y-axis
-  </button>
-
-</div>
-
-<svg
-  data-r="graph"
-  viewBox="0 0 640 480"
-  role="img"
-  aria-label="Coordinate plane with parent and movable logarithmic curves">
-</svg>
-
-<!-- Graph legend -->
-
-<div class="legend">
-
-  <span style="--swatch:var(--parent)">
-    Parent function
-  </span>
-
-  <span style="--swatch:var(--curve)">
-    Your graph
-  </span>
-
-  <span
-    class="dash"
-    style="--swatch:var(--asym)">
-    Your asymptote
-  </span>
-
-</div>
-
-<p class="small">
-  Drag the blue point to move the graph in
-  whole units, or use the arrow buttons.
-</p>
-
-<!-- Directional controls -->
-
-<div class="row">
-
-  <button
-    type="button"
-    data-move="-1,0"
-    aria-label="Shift left one unit">
-    ←
-  </button>
-
-  <button
-    type="button"
-    data-move="1,0"
-    aria-label="Shift right one unit">
-    →
-  </button>
-
-  <button
-    type="button"
-    data-move="0,1"
-    aria-label="Shift up one unit">
-    ↑
-  </button>
-
-  <button
-    type="button"
-    data-move="0,-1"
-    aria-label="Shift down one unit">
-    ↓
-  </button>
-
-  <span
-    data-r="position"
-    aria-live="polite">
-  </span>
-
-</div>
-
-<!-- Part C: Domain -->
-
-<fieldset>
-
-  <legend>
-    Part C. State the domain using interval notation.
-  </legend>
-
-  <div class="row">
-
-    <input
-      class="answer-field"
-      type="text"
-      data-r="domain"
-      aria-label="Domain in interval notation"
-      autocomplete="off"
-      spellcheck="false"
-      placeholder="Enter interval notation">
+    <p>
+      Identify all transformations applied to the
+      parent logarithmic function. Then transform
+      the graph to match the given function.
+    </p>
 
     <button
       type="button"
-      class="infinity"
-      data-r="infinity"
-      aria-label="Insert infinity symbol">
-
-      <span
-        data-r="infinity-math"
-        aria-hidden="true">
-        ∞
-      </span>
-
+      class="theme"
+      data-r="theme"
+      aria-label="Switch to light mode">
+      ☾
     </button>
 
   </div>
 
-</fieldset>
+  <!-- GIVEN FUNCTIONS -->
 
-<!-- Part D: Vertical asymptote -->
+  <p data-r="parent"></p>
 
-<fieldset>
+  <div
+    class="equation"
+    data-r="equation"
+    aria-live="polite">
+  </div>
 
-  <legend>
-    Part D. State the equation of the vertical asymptote.
-  </legend>
+  <!-- COMPACT ACTIVITY LAYOUT -->
 
-  <div class="row">
+  <div class="activity-layout">
 
-    <span
-      data-r="asym-label"
-      style="font-size:24px"
-      aria-hidden="true">
-      x =
-    </span>
+    <!-- RIGHT COLUMN -->
 
-    <input
-      class="answer-field"
-      type="text"
-      inputmode="text"
-      data-r="asymptote"
-      aria-label="Vertical asymptote: x equals"
-      autocomplete="off"
-      placeholder="Enter value">
+    <div class="answer-column">
+
+      <!-- PART A -->
+
+      <fieldset class="part-a">
+
+        <legend>
+          Part A. Select all transformations that apply.
+        </legend>
+
+        <div
+          class="choices"
+          data-r="choices">
+        </div>
+
+      </fieldset>
+
+      <!-- PART C -->
+
+      <fieldset class="part-c">
+
+        <legend>
+          Part C. State the domain using interval notation.
+        </legend>
+
+        <div class="answer-row">
+
+          <input
+            class="answer-field"
+            type="text"
+            data-r="domain"
+            aria-label="Domain in interval notation"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="Interval notation">
+
+          <button
+            type="button"
+            class="infinity"
+            data-r="infinity"
+            aria-label="Insert infinity symbol">
+
+            <span
+              data-r="infinity-math"
+              aria-hidden="true">
+              \(\infty\)
+            </span>
+
+          </button>
+
+        </div>
+
+      </fieldset>
+
+      <!-- PART D -->
+
+      <fieldset class="part-d">
+
+        <legend>
+          Part D. State the equation of the vertical asymptote.
+        </legend>
+
+        <div class="answer-row">
+
+          <span
+            data-r="asym-label"
+            aria-hidden="true">
+            \(x=\)
+          </span>
+
+          <input
+            class="answer-field"
+            type="text"
+            data-r="asymptote"
+            aria-label="Vertical asymptote: x equals"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="Enter value">
+
+        </div>
+
+      </fieldset>
+
+    </div>
+
+    <!-- LEFT COLUMN: GRAPH -->
+
+    <div class="graph-column">
+
+      <p class="graph-heading">
+        <strong>
+          Part B. Transform the parent graph.
+        </strong>
+      </p>
+
+      <!-- REFLECTION CONTROLS -->
+
+      <div class="row" data-r="reflect" hidden>
+
+        <button
+          type="button"
+          data-r="rx"
+          aria-pressed="false">
+          Reflect across x-axis
+        </button>
+
+        <button
+          type="button"
+          data-r="ry"
+          aria-pressed="false">
+          Reflect across y-axis
+        </button>
+
+      </div>
+
+      <!-- COORDINATE PLANE -->
+
+      <svg
+        data-r="graph"
+        viewBox="0 0 640 480"
+        role="img"
+        aria-label="Coordinate plane with parent and movable logarithmic curves">
+      </svg>
+
+      <!-- GRAPH LEGEND -->
+
+      <div class="legend">
+
+        <span style="--swatch:var(--parent)">
+          Parent function
+        </span>
+
+        <span style="--swatch:var(--curve)">
+          Your graph
+        </span>
+
+        <span
+          class="dash"
+          style="--swatch:var(--asym)">
+          Your asymptote
+        </span>
+
+      </div>
+
+      <!-- DIRECTIONAL CONTROLS -->
+
+      <div class="movement">
+
+        <button
+          type="button"
+          data-move="-1,0"
+          aria-label="Shift left one unit">
+          ←
+        </button>
+
+        <button
+          type="button"
+          data-move="1,0"
+          aria-label="Shift right one unit">
+          →
+        </button>
+
+        <button
+          type="button"
+          data-move="0,1"
+          aria-label="Shift up one unit">
+          ↑
+        </button>
+
+        <button
+          type="button"
+          data-move="0,-1"
+          aria-label="Shift down one unit">
+          ↓
+        </button>
+
+      </div>
+
+      <p
+        data-r="position"
+        aria-live="polite">
+      </p>
+
+      <p class="small">
+        Drag the blue point or use the arrow
+        buttons to move the graph in whole units.
+      </p>
+
+    </div>
 
   </div>
 
-</fieldset>
+  <!-- ACTIVITY CONTROLS -->
 
-<!-- Activity controls -->
+  <div class="actions">
 
-<div class="row actions">
+    <button
+      type="button"
+      class="submit"
+      data-r="submit">
+      Submit
+    </button>
 
-  <button
-    type="button"
-    class="submit"
-    data-r="submit">
-    Submit
-  </button>
+    <button
+      type="button"
+      data-r="reset">
+      Reset Graph
+    </button>
 
-  <button
-    type="button"
-    data-r="reset">
-    Reset Graph
-  </button>
+    <button
+      type="button"
+      data-r="next">
+      Try Similar
+    </button>
 
-  <button
-    type="button"
-    data-r="next">
-    Try Similar
-  </button>
+    <button
+      type="button"
+      data-r="show"
+      aria-expanded="false"
+      aria-controls="log-solution">
+      Show Solution
+    </button>
 
-  <button
-    type="button"
-    data-r="show"
-    aria-expanded="false">
-    Show Solution
-  </button>
+  </div>
 
-</div>
+  <!-- FEEDBACK -->
 
-<!-- Feedback and solution -->
+  <div
+    class="feedback"
+    data-r="feedback"
+    role="status"
+    aria-live="polite">
+  </div>
 
-<p
-  class="feedback"
-  data-r="feedback"
-  role="status"
-  aria-live="polite">
-</p>
+  <!-- SOLUTION -->
 
-<div
-  class="solution"
-  data-r="solution"
-  hidden>
-</div>
+  <div
+    id="log-solution"
+    class="solution"
+    data-r="solution"
+    role="region"
+    aria-label="Step-by-step solution"
+    hidden>
+  </div>
+
+</main>
 
 <script>
-(function(){
+
+addEventListener("DOMContentLoaded",()=>{
 
 "use strict";
 
-const root=document.currentScript.parentElement;
+const root=document.querySelector(".log-lab");
 
 const get=n=>
   root.querySelector('[data-r="'+n+'"]');
@@ -524,7 +787,7 @@ const svg=get("graph");
 
 const NS="http://www.w3.org/2000/svg";
 
-/* Coordinate plane settings */
+/* COORDINATE PLANE SETTINGS */
 
 const W=640;
 const H=480;
@@ -541,8 +804,9 @@ let target;
 let state;
 let drag=null;
 let previous="";
+let mathQueue=Promise.resolve();
 
-/* Transformation choices */
+/* TRANSFORMATION CHOICES */
 
 const choices=[
 
@@ -589,7 +853,7 @@ for(const [key,label] of choices){
 
 get("reflect").hidden=!advanced;
 
-/* Randomization */
+/* RANDOMIZATION */
 
 function shuffle(a){
 
@@ -605,7 +869,13 @@ function shuffle(a){
   return a;
 }
 
-/* Generate 60 randomized problems */
+/* ====================================
+   GENERATE 60 RANDOMIZED PROBLEMS
+
+   20 horizontal translations
+   20 vertical translations
+   20 combined translations
+==================================== */
 
 function buildBank(){
 
@@ -663,7 +933,7 @@ function buildBank(){
   );
 }
 
-/* Native HTML mathematical fallback */
+/* MATHEMATICAL FORMATTING */
 
 function logName(base){
 
@@ -726,13 +996,9 @@ function equation(t){
     );
 }
 
-/* MathJax rendering */
+/* MATHJAX FORMATTING */
 
 const slash=String.fromCharCode(92);
-
-let mathQueue=Promise.resolve();
-
-let mathReady=false;
 
 function logTex(base){
 
@@ -785,16 +1051,18 @@ function equationTex(t){
 
       t.k>0
 
-        ?"+"+t.k
+        ?" + "+t.k
 
         :t.k<0
 
-          ?"-"+(-t.k)
+          ?" - "+(-t.k)
 
           :""
 
     );
 }
+
+/* MATHJAX RENDERING WITH FALLBACK */
 
 function math(node,tex,fallback){
 
@@ -825,30 +1093,34 @@ function math(node,tex,fallback){
 
       const mj=window.MathJax;
 
+      if(mj?.startup?.promise){
+
+        try {
+
+          await mj.startup.promise;
+
+        }catch(e){}
+      }
+
       if(
 
-        mathReady&&
+        node.dataset.mathVersion!==version||
 
-        mj&&
-
-        mj.typesetClear
+        !node.isConnected
 
       ){
+
+        return;
+      }
+
+      if(mj?.typesetClear){
 
         mj.typesetClear([node]);
       }
 
       node.innerHTML=fallback;
 
-      if(
-
-        !mathReady||
-
-        !mj||
-
-        !mj.typesetPromise
-
-      ){
+      if(!mj?.typesetPromise){
 
         return;
       }
@@ -857,7 +1129,7 @@ function math(node,tex,fallback){
 
         slash+"("+tex+slash+")";
 
-      try{
+      try {
 
         await mj.typesetPromise([node]);
 
@@ -868,7 +1140,7 @@ function math(node,tex,fallback){
     });
 }
 
-/* Display mathematical expressions */
+/* DISPLAY GIVEN FUNCTIONS */
 
 function renderEquations(){
 
@@ -919,213 +1191,7 @@ function renderEquations(){
   );
 }
 
-/* Embedded MathJax loader */
-
-function loadMathJax(){
-
-  const ready=()=>{
-
-    const mj=window.MathJax;
-
-    if(
-
-      !mj||
-
-      !mj.startup||
-
-      !mj.startup.promise
-
-    ){
-
-      return;
-    }
-
-    mj.startup.promise
-
-      .then(()=>{
-
-        mathReady=
-
-          typeof mj.typesetPromise==="function";
-
-        renderEquations();
-
-        if(!get("solution").hidden){
-
-          renderSolutionMath();
-        }
-      })
-
-      .catch(()=>{});
-  };
-
-  if(
-
-    window.MathJax&&
-
-    window.MathJax.startup&&
-
-    window.MathJax.startup.promise
-
-  ){
-
-    ready();
-
-    return;
-  }
-
-  const existing=document.querySelector(
-
-    'script[src*="mathjax"][src*="tex-"]'
-
-  );
-
-  if(existing){
-
-    existing.addEventListener(
-
-      "load",
-
-      ready,
-
-      {once:true}
-
-    );
-
-    return;
-  }
-
-  window.MathJax=window.MathJax||{
-
-    loader:{
-
-      load:["a11y/assistive-mml"]
-
-    },
-
-    tex:{
-
-      inlineMath:[
-
-        [slash+"(",slash+")"]
-
-      ]
-
-    },
-
-    options:{
-
-      enableAssistiveMml:true
-
-    },
-
-    startup:{
-
-      typeset:false
-
-    }
-
-  };
-
-  const script=document.createElement("script");
-
-  script.src=
-
-    "https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js";
-
-  script.async=true;
-
-  script.addEventListener(
-
-    "load",
-
-    ready,
-
-    {once:true}
-
-  );
-
-  document.head.append(script);
-}
-
-/* Render mathematical solutions */
-
-function renderSolutionMath(){
-
-  const sol=get("solution");
-
-  let p=sol.querySelector(
-
-    "[data-final-equation]"
-
-  );
-
-  if(!p){
-
-    p=document.createElement("p");
-
-    p.dataset.finalEquation="true";
-
-    sol.append(p);
-  }
-
-  math(
-
-    p,
-
-    equationTex(target),
-
-    equation(target)
-
-  );
-
-  const paragraphs=sol.querySelectorAll("p");
-
-  for(const item of paragraphs){
-
-    if(
-
-      item.textContent.startsWith(
-
-        "Vertical asymptote:"
-
-      )
-
-    ){
-
-      math(
-
-        item,
-
-        slash+"text{Vertical asymptote: }x="+
-
-        target.h,
-
-        "Vertical asymptote: x = "+target.h
-
-      );
-    }
-
-    if(item.textContent.startsWith("Domain:")){
-
-      math(
-
-        item,
-
-        slash+"text{Domain: }("+
-
-        target.h+","+
-
-        slash+"infty)",
-
-        "Domain: ("+target.h+", ∞)"
-
-      );
-    }
-  }
-}
-
-/* Determine correct transformations */
+/* CORRECT TRANSFORMATIONS */
 
 function expected(t){
 
@@ -1143,10 +1209,10 @@ function expected(t){
 
   if(t.ry) a.push("ry");
 
-  return a.length?a:["none"];
+  return a;
 }
 
-/* SVG graphing utilities */
+/* SVG GRAPHING UTILITIES */
 
 function el(name,attrs,text){
 
@@ -1186,7 +1252,7 @@ function line(
   });
 }
 
-/* Draw logarithmic curve */
+/* DRAW LOGARITHMIC CURVE */
 
 function curve(t,color,width){
 
@@ -1255,13 +1321,15 @@ function curve(t,color,width){
   });
 }
 
-/* Draw coordinate plane */
+/* ====================================
+   DRAW COORDINATE PLANE
+==================================== */
 
 function draw(){
 
   svg.replaceChildren();
 
-  /* Vertical grid lines */
+  /* VERTICAL GRID LINES */
 
   for(let i=-10;i<=10;i++){
 
@@ -1279,7 +1347,7 @@ function draw(){
 
       {
 
-        "stroke-width":i===0?1.8:1
+        "stroke-width":i===0?2:1
 
       }
     );
@@ -1290,11 +1358,11 @@ function draw(){
 
         x:X(i),
 
-        y:Y(0)+15,
+        y:Y(0)+19,
 
         fill:"var(--fg)",
 
-        "font-size":12,
+        "font-size":16,
 
         "text-anchor":"middle"
 
@@ -1302,7 +1370,7 @@ function draw(){
     }
   }
 
-  /* Horizontal grid lines */
+  /* HORIZONTAL GRID LINES */
 
   for(let i=-7;i<=7;i++){
 
@@ -1320,7 +1388,7 @@ function draw(){
 
       {
 
-        "stroke-width":i===0?1.8:1
+        "stroke-width":i===0?2:1
 
       }
     );
@@ -1329,13 +1397,13 @@ function draw(){
 
       el("text",{
 
-        x:X(0)-8,
+        x:X(0)-10,
 
-        y:Y(i)+4,
+        y:Y(i)+5,
 
         fill:"var(--fg)",
 
-        "font-size":12,
+        "font-size":16,
 
         "text-anchor":"end"
 
@@ -1343,29 +1411,33 @@ function draw(){
     }
   }
 
-  /* Axis labels */
+  /* AXIS LABELS */
 
   el("text",{
 
-    x:W-15,
+    x:W-17,
 
-    y:Y(0)-9,
+    y:Y(0)-10,
 
-    fill:"var(--fg)"
+    fill:"var(--fg)",
+
+    "font-size":19
 
   },"x");
 
   el("text",{
 
-    x:X(0)+10,
+    x:X(0)+12,
 
-    y:17,
+    y:20,
 
-    fill:"var(--fg)"
+    fill:"var(--fg)",
+
+    "font-size":19
 
   },"y");
 
-  /* Parent logarithmic function */
+  /* PARENT FUNCTION */
 
   curve({
 
@@ -1377,9 +1449,9 @@ function draw(){
 
     ry:false
 
-  },"var(--parent)",2);
+  },"var(--parent)",2.5);
 
-  /* Dynamic vertical asymptote */
+  /* VERTICAL ASYMPTOTE */
 
   line(
 
@@ -1391,14 +1463,14 @@ function draw(){
 
     {
 
-      "stroke-width":2,
+      "stroke-width":2.5,
 
       "stroke-dasharray":"7 5"
 
     }
   );
 
-  /* Student's transformed graph */
+  /* STUDENT GRAPH */
 
   curve(
 
@@ -1406,11 +1478,11 @@ function draw(){
 
     "var(--curve)",
 
-    3.5
+    4
 
   );
 
-  /* Enlarged invisible dragging target */
+  /* INVISIBLE DRAGGING TARGET */
 
   el("circle",{
 
@@ -1422,7 +1494,7 @@ function draw(){
 
     cy:Y(state.k),
 
-    r:30,
+    r:36,
 
     fill:"transparent",
 
@@ -1432,7 +1504,7 @@ function draw(){
 
   });
 
-  /* Visible blue dragging point */
+  /* VISIBLE BLUE POINT */
 
   el("circle",{
 
@@ -1444,7 +1516,7 @@ function draw(){
 
     cy:Y(state.k),
 
-    r:7,
+    r:8,
 
     fill:"var(--curve)",
 
@@ -1472,13 +1544,15 @@ function draw(){
 
   );
 
+  /* CURRENT GRAPH POSITION */
+
   get("position").textContent=
 
     "Horizontal: "+state.h+
 
     " | Vertical: "+state.k;
 
-  /* Accessible graph description */
+  /* ACCESSIBLE GRAPH DESCRIPTION */
 
   svg.setAttribute(
 
@@ -1507,7 +1581,7 @@ function draw(){
   );
 }
 
-/* Clear feedback */
+/* CLEAR FEEDBACK */
 
 function clearFeedback(){
 
@@ -1526,8 +1600,6 @@ function clearFeedback(){
 
   get("feedback").textContent="";
 
-  get("feedback").className="feedback";
-
   get("solution").hidden=true;
 
   get("show").textContent="Show Solution";
@@ -1541,7 +1613,7 @@ function clearFeedback(){
   );
 }
 
-/* Reset graph */
+/* RESET GRAPH */
 
 function reset(){
 
@@ -1562,7 +1634,7 @@ function reset(){
   draw();
 }
 
-/* Generate another problem */
+/* GENERATE NEW PROBLEM */
 
 function next(){
 
@@ -1603,7 +1675,7 @@ function next(){
   reset();
 }
 
-/* Convert mouse or touch coordinates */
+/* CONVERT POINTER COORDINATES */
 
 function point(e){
 
@@ -1620,7 +1692,7 @@ function point(e){
   );
 }
 
-/* Begin dragging */
+/* BEGIN DRAGGING */
 
 svg.addEventListener(
 
@@ -1659,7 +1731,7 @@ svg.addEventListener(
   }
 );
 
-/* Drag graph in whole units */
+/* DRAG GRAPH IN WHOLE UNITS */
 
 svg.addEventListener(
 
@@ -1702,7 +1774,7 @@ svg.addEventListener(
   }
 );
 
-/* End dragging */
+/* END DRAGGING */
 
 for(const event of [
 
@@ -1723,7 +1795,7 @@ for(const event of [
   );
 }
 
-/* Directional movement controls */
+/* DIRECTIONAL MOVEMENT CONTROLS */
 
 root.querySelectorAll("[data-move]")
 
@@ -1749,7 +1821,7 @@ root.querySelectorAll("[data-move]")
     });
   });
 
-/* Reflection controls disabled in Code 1 */
+/* REFLECTION CONTROLS */
 
 for(const key of ["rx","ry"]){
 
@@ -1765,7 +1837,7 @@ for(const key of ["rx","ry"]){
   });
 }
 
-/* Reset and Try Similar */
+/* RESET AND TRY SIMILAR */
 
 get("reset").addEventListener(
 
@@ -1783,7 +1855,7 @@ get("next").addEventListener(
 
 );
 
-/* Normalize mathematical answers */
+/* NORMALIZE MATHEMATICAL ANSWERS */
 
 function normalize(v){
 
@@ -1794,18 +1866,38 @@ function normalize(v){
     .replace(/−/g,"-");
 }
 
-/* Validate domain */
+/* DOMAIN FORMATTING */
 
-function domainCorrect(v,h){
+function domainText(t){
+
+  return t.ry
+
+    ?"(-∞, "+t.h+")"
+
+    :"("+t.h+", ∞)";
+}
+
+function domainTex(t){
+
+  return t.ry
+
+    ?"(-"+slash+"infty,"+t.h+")"
+
+    :"("+t.h+","+slash+"infty)";
+}
+
+/* VALIDATE DOMAIN */
+
+function domainCorrect(v,t){
 
   return normalize(v)
 
     .replace(/(?:infinity|inf)/gi,"∞")
 
-    ==="("+h+",∞)";
+    ===normalize(domainText(t));
 }
 
-/* Validate vertical asymptote */
+/* VALIDATE VERTICAL ASYMPTOTE */
 
 function asymCorrect(v,h){
 
@@ -1818,7 +1910,7 @@ function asymCorrect(v,h){
     &&Number(n)===h;
 }
 
-/* Clear feedback when editing */
+/* CLEAR FEEDBACK WHEN EDITING */
 
 for(const key of [
 
@@ -1837,7 +1929,7 @@ for(const key of [
   );
 }
 
-/* Infinity button */
+/* INFINITY BUTTON */
 
 get("infinity").addEventListener(
 
@@ -1883,125 +1975,148 @@ get("infinity").addEventListener(
   }
 );
 
-/* Independent answer validation */
+/* ====================================
+   INDEPENDENT ANSWER VALIDATION
+==================================== */
+
+function submit(){
+
+  const a=Array.from(
+
+    root.querySelectorAll(
+
+      "input[type=checkbox]:checked"
+
+    ),
+
+    c=>c.value
+
+  );
+
+  const b=expected(target);
+
+  /* PART A: TRANSFORMATIONS */
+
+  const selection=
+
+    a.length===b.length&&
+
+    b.every(v=>a.includes(v));
+
+  /* PART B: GRAPH */
+
+  const graph=
+
+    ["h","k","rx","ry"]
+
+      .every(k=>state[k]===target[k]);
+
+  /* PART C: DOMAIN */
+
+  const domain=domainCorrect(
+
+    get("domain").value,
+
+    target
+
+  );
+
+  /* PART D: VERTICAL ASYMPTOTE */
+
+  const asym=asymCorrect(
+
+    get("asymptote").value,
+
+    target.h
+
+  );
+
+  const feedback=get("feedback");
+
+  feedback.replaceChildren();
+
+  const results=[
+
+    ["A. Transformations",selection],
+
+    ["B. Graph",graph],
+
+    ["C. Domain",domain],
+
+    ["D. Vertical asymptote",asym]
+
+  ];
+
+  for(const [label,ok] of results){
+
+    const item=document.createElement("span");
+
+    item.className=
+
+      ok?"good":"bad";
+
+    item.textContent=
+
+      label+": "+
+
+      (ok?"Correct":"Try again");
+
+    feedback.append(item);
+  }
+
+  /* HIGHLIGHT ANSWER FIELDS */
+
+  for(const [key,ok] of [
+
+    ["domain",domain],
+
+    ["asymptote",asym]
+
+  ]){
+
+    get(key).setAttribute(
+
+      "aria-invalid",
+
+      String(!ok)
+
+    );
+
+    get(key).dataset.correct=String(ok);
+  }
+}
 
 get("submit").addEventListener(
 
   "click",
 
-  ()=>{
+  submit
 
-    const a=Array.from(
-
-      root.querySelectorAll(
-
-        "input[type=checkbox]:checked"
-
-      ),
-
-      c=>c.value
-
-    );
-
-    const b=expected(target);
-
-    /* Part A: Transformations */
-
-    const selection=
-
-      a.length===b.length&&
-
-      b.every(v=>a.includes(v));
-
-    /* Part B: Graph */
-
-    const graph=
-
-      ["h","k","rx","ry"]
-
-        .every(k=>state[k]===target[k]);
-
-    /* Part C: Domain */
-
-    const domain=domainCorrect(
-
-      get("domain").value,
-
-      target.h
-
-    );
-
-    /* Part D: Vertical asymptote */
-
-    const asym=asymCorrect(
-
-      get("asymptote").value,
-
-      target.h
-
-    );
-
-    const feedback=get("feedback");
-
-    feedback.replaceChildren();
-
-    feedback.className="feedback";
-
-    const results=[
-
-      ["A. Transformations",selection],
-
-      ["B. Graph",graph],
-
-      ["C. Domain",domain],
-
-      ["D. Vertical asymptote",asym]
-
-    ];
-
-    for(const [label,ok] of results){
-
-      const item=document.createElement("span");
-
-      item.style.display="block";
-
-      item.className=
-
-        ok?"good":"bad";
-
-      item.textContent=
-
-        label+": "+
-
-        (ok?"Correct":"Try again");
-
-      feedback.append(item);
-    }
-
-    /* Highlight answer fields */
-
-    for(const [key,ok] of [
-
-      ["domain",domain],
-
-      ["asymptote",asym]
-
-    ]){
-
-      get(key).setAttribute(
-
-        "aria-invalid",
-
-        String(!ok)
-
-      );
-
-      get(key).dataset.correct=String(ok);
-    }
-  }
 );
 
-/* Show Solution */
+/* ALLOW ENTER TO SUBMIT */
+
+for(const key of ["domain","asymptote"]){
+
+  get(key).addEventListener(
+
+    "keydown",
+
+    e=>{
+
+      if(e.key==="Enter"){
+
+        e.preventDefault();
+
+        submit();
+      }
+    }
+  );
+}
+
+/* ====================================
+   SHOW SOLUTION
+==================================== */
 
 get("show").addEventListener(
 
@@ -2011,12 +2126,22 @@ get("show").addEventListener(
 
     if(!get("solution").hidden){
 
-      clearFeedback();
+      get("solution").hidden=true;
+
+      get("show").textContent="Show Solution";
+
+      get("show").setAttribute(
+
+        "aria-expanded",
+
+        "false"
+
+      );
 
       return;
     }
 
-    /* Correct graph position */
+    /* CORRECT GRAPH POSITION */
 
     state={
 
@@ -2030,7 +2155,7 @@ get("show").addEventListener(
 
     };
 
-    /* Correct transformation choices */
+    /* CORRECT TRANSFORMATION CHOICES */
 
     const a=expected(target);
 
@@ -2043,11 +2168,11 @@ get("show").addEventListener(
       c.checked=a.includes(c.value);
     });
 
-    /* Correct domain and asymptote */
+    /* CORRECT DOMAIN AND ASYMPTOTE */
 
     get("domain").value=
 
-      "("+target.h+", ∞)";
+      domainText(target);
 
     get("asymptote").value=
 
@@ -2056,6 +2181,14 @@ get("show").addEventListener(
     clearFeedback();
 
     draw();
+
+    /* STEP-BY-STEP EXPLANATION */
+
+    const sol=get("solution");
+
+    window.MathJax?.typesetClear?.([sol]);
+
+    sol.replaceChildren();
 
     const steps=[];
 
@@ -2111,50 +2244,70 @@ get("show").addEventListener(
       );
     }
 
-    steps.push(
-
-      "Vertical asymptote: x = "+
-
-      target.h+"."
-
-    );
-
-    steps.push(
-
-      "Domain: ("+
-
-      target.h+
-
-      ", ∞)"
-
-    );
-
-    get("solution").replaceChildren();
-
     steps.forEach((s,i)=>{
 
       const p=document.createElement("p");
 
       p.textContent=
 
-        (
+        "Step "+(i+1)+": "+s;
 
-          i<steps.length-2
-
-            ?"Step "+(i+1)+": "
-
-            :""
-
-        )+s;
-
-      get("solution").append(p);
+      sol.append(p);
     });
 
-    get("feedback").textContent="";
+    /* DOMAIN */
 
-    get("solution").hidden=false;
+    const domain=document.createElement("p");
 
-    renderSolutionMath();
+    sol.append(domain);
+
+    math(
+
+      domain,
+
+      slash+"text{Domain: }"+
+
+      domainTex(target),
+
+      "Domain: "+domainText(target)
+
+    );
+
+    /* VERTICAL ASYMPTOTE */
+
+    const asym=document.createElement("p");
+
+    sol.append(asym);
+
+    math(
+
+      asym,
+
+      slash+"text{Vertical asymptote: }x="+
+
+      target.h,
+
+      "Vertical asymptote: x = "+target.h
+
+    );
+
+    /* FINAL EQUATION */
+
+    const final=document.createElement("p");
+
+    sol.append(final);
+
+    math(
+
+      final,
+
+      equationTex(target),
+
+      equation(target)
+
+    );
+
+    sol.hidden=false;
 
     get("show").textContent="Hide Solution";
 
@@ -2168,7 +2321,7 @@ get("show").addEventListener(
   }
 );
 
-/* Light and dark mode */
+/* LIGHT AND DARK MODE */
 
 get("theme").addEventListener(
 
@@ -2198,13 +2351,13 @@ get("theme").addEventListener(
   }
 );
 
-/* Initialize activity */
+/* INITIALIZE ACTIVITY */
 
 next();
 
-loadMathJax();
+});
 
-})();
 </script>
 
-</div>
+</body>
+</html>
