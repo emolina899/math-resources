@@ -2,13 +2,10 @@
 <!doctype html>
 <html lang="en">
 <head>
-
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 
 <title>Verifying Inverse Functions</title>
-
-<!-- MathJax configuration -->
 
 <script>
 window.MathJax = {
@@ -24,17 +21,9 @@ window.MathJax = {
 };
 </script>
 
-<script defer
-src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js">
-</script>
-
-<script defer
-src="https://cdn.jsdelivr.net/npm/mathlive@0.101.0/dist/mathlive.min.js">
-</script>
-
-<script defer
-src="https://cdn.jsdelivr.net/npm/mathjs@13.2.0/lib/browser/math.js">
-</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathlive@0.101.0/dist/mathlive.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjs@13.2.0/lib/browser/math.js"></script>
 
 <style>
 
@@ -44,9 +33,11 @@ src="https://cdn.jsdelivr.net/npm/mathjs@13.2.0/lib/browser/math.js">
 
 body {
   margin:0;
-  padding:8px;
-  font:16px/1.45 Arial,sans-serif;
+  padding:4px;
+  font:16px/1.35 Arial,sans-serif;
 }
+
+/* DARK MODE */
 
 #lab {
   --bg:#111827;
@@ -58,15 +49,15 @@ body {
   --muted:#cbd5e1;
 
   max-width:760px;
-  margin:auto;
-  padding:14px;
+  margin:0 auto 0 0;
+  padding:10px;
   border-radius:12px;
   background:var(--bg);
   color:var(--fg);
   color-scheme:dark;
 }
 
-/* Light mode */
+/* LIGHT MODE */
 
 #lab.light {
   --bg:#ffffff;
@@ -84,7 +75,7 @@ body {
   display:none!important;
 }
 
-/* Buttons */
+/* BUTTONS */
 
 button {
   font:600 15px Arial,sans-serif;
@@ -106,82 +97,110 @@ button:focus-visible,
 input:focus-visible,
 math-field:focus-visible {
   outline:3px solid #d97706;
-  outline-offset:3px;
+  outline-offset:2px;
 }
 
-/* Layout */
+/* GENERAL LAYOUT */
 
 .top {
   display:flex;
-  align-items:flex-start;
+  align-items:center;
   justify-content:space-between;
   gap:10px;
 }
 
 .top p {
-  margin:4px 0;
+  margin:0;
+  text-align:left;
+}
+
+.top button {
+  flex-shrink:0;
 }
 
 .panel {
   background:var(--panel);
-  padding:12px;
+  color:var(--fg);
+  padding:8px;
   border-radius:8px;
-  margin:10px 0;
+  margin:5px 0;
 }
+
+/* GIVEN FUNCTIONS */
 
 .functions {
   display:flex;
   flex-wrap:wrap;
   align-items:center;
-  column-gap:36px;
-  row-gap:12px;
-  font-size:24px;
+  justify-content:flex-start;
+  column-gap:30px;
+  row-gap:8px;
+  font-size:22px;
+}
+
+/* SIDE-BY-SIDE LAYOUT */
+
+.activity-layout {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  gap:10px;
+  align-items:start;
+}
+
+.entry-column {
+  min-width:0;
 }
 
 .part {
-  font-size:17px;
-  margin:14px 0 8px;
+  font-size:16px;
+  margin:8px 0 10px;
 }
 
 .row {
   display:flex;
   align-items:center;
   flex-wrap:wrap;
-  gap:8px;
+  gap:5px;
 }
+
+/* INCREASED VERTICAL INPUT SPACING */
 
 .answer-row {
   display:flex;
   align-items:center;
-  flex-wrap:wrap;
-  gap:10px;
-  margin:8px 0;
+  flex-wrap:nowrap;
+  gap:5px;
+  margin:20px 0 6px;
+}
+
+/* SPACE BETWEEN COMPOSITION INPUTS */
+
+#feedback1 + .answer-row {
+  margin-top:30px;
 }
 
 .math-label {
-  min-width:110px;
-  font-size:22px;
+  min-width:0;
+  flex-shrink:0;
+  font-size:20px;
 }
 
-/* Answer fields */
+/* ANSWER FIELDS */
 
 math-field,
 input[type="text"] {
-  flex:1 1 200px;
+  flex:1 1 0;
   min-width:0;
   width:100%;
-  min-height:60px;
+  min-height:48px;
   background:var(--bg);
   color:var(--fg);
   border:2px solid var(--border);
   border-radius:8px;
-  padding:8px;
-  font-size:26px;
+  padding:5px;
+  font-size:23px;
 
   --caret-color:#60a5fa;
-
-  /* Accessible blue selection */
-
   --selection-background-color:#2563eb;
   --selection-color:#ffffff;
   --contains-highlight-background-color:#2563eb;
@@ -206,32 +225,34 @@ math-field::part(menu-toggle) {
   outline-offset:2px;
 }
 
-/* Mathematical keyboard */
+/* MATHEMATICAL KEYBOARD */
 
 .keyboard {
-  max-width:500px;
-  margin:10px auto;
-  padding:8px;
+  width:100%;
+  min-width:0;
+  max-width:none;
+  margin:5px 0;
+  padding:6px;
 }
 
 .keyboard-target {
   font-size:14px;
   color:var(--muted);
-  margin:0 0 8px;
+  margin:0 0 5px;
 }
 
 .keys {
   display:grid;
   grid-template-columns:repeat(6,minmax(0,1fr));
-  gap:5px;
+  gap:4px;
 }
 
 .keys button {
   min-width:0;
-  font-size:19px;
+  font-size:17px;
   background:var(--bg);
   color:var(--fg);
-  padding:3px;
+  padding:2px;
 }
 
 .keys button:hover {
@@ -242,11 +263,16 @@ math-field::part(menu-toggle) {
 .controls {
   display:grid;
   grid-template-columns:repeat(4,minmax(0,1fr));
-  gap:5px;
+  gap:4px;
   margin-top:5px;
 }
 
-/* Plain-text option */
+.controls button {
+  min-width:0;
+  padding:3px;
+}
+
+/* PLAIN-TEXT ENTRY */
 
 .mode-label {
   display:flex;
@@ -258,21 +284,26 @@ math-field::part(menu-toggle) {
 .mode-label input {
   width:20px;
   height:20px;
+  accent-color:#2563eb;
 }
 
 #hint {
   font-size:14px;
   color:var(--muted);
+  margin:3px 0;
 }
 
-/* Part B */
+/* PART B: HORIZONTAL OPTIONS */
 
 fieldset {
   border:1px solid var(--border);
   border-radius:8px;
-  padding:10px;
-  margin:12px 0;
+  padding:6px 8px;
+  margin:8px 0;
   min-width:0;
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:5px;
 }
 
 legend {
@@ -283,10 +314,10 @@ legend {
 .choice {
   display:flex;
   align-items:center;
-  gap:10px;
-  padding:8px;
+  gap:6px;
+  padding:5px 8px;
   min-height:44px;
-  margin:4px 0;
+  margin:0;
   border:1px solid var(--border);
   border-radius:7px;
   cursor:pointer;
@@ -304,15 +335,26 @@ legend {
 .choice input {
   width:20px;
   height:20px;
+  flex-shrink:0;
   accent-color:#2563eb;
 }
 
-/* Feedback */
+#feedbackB {
+  grid-column:1/-1;
+}
+
+/* FEEDBACK */
 
 .feedback {
   font-size:15px;
   font-weight:bold;
-  margin:4px 0 8px;
+  margin:3px 0;
+}
+
+.feedback:empty,
+#overall:empty {
+  margin:0;
+  padding:0;
 }
 
 .good {
@@ -331,7 +373,11 @@ legend {
   border-color:var(--bad)!important;
 }
 
-/* Action buttons */
+/* ACTION BUTTONS */
+
+.actions {
+  gap:5px;
+}
 
 .actions button {
   flex:1 1 110px;
@@ -343,74 +389,111 @@ legend {
 
 #overall {
   font-weight:bold;
+  margin:5px 0;
 }
 
-/* Solution */
+/* COMPACT SOLUTION DISPLAY */
+
+.solution {
+  font-size:15px;
+  text-align:left;
+}
 
 .solution p {
-  margin:7px 0;
+  margin:4px 0;
+  color:var(--fg);
 }
 
 .solution h3 {
   font-size:17px;
-  margin:12px 0 6px;
+  margin:6px 0 4px;
+  color:var(--fg);
 }
 
 .solution hr {
   border:0;
   border-top:1px solid var(--border);
-  margin:12px 0;
+  margin:7px 0;
 }
+
+/* MATHJAX */
 
 mjx-container {
   max-width:100%;
-  overflow-x:auto;
+  overflow:visible!important;
 }
 
+.functions mjx-container,
+.math-label mjx-container,
 .keys mjx-container {
   margin:0!important;
 }
 
-/* Mobile layout */
+.functions mjx-container,
+.solution mjx-container {
+  color:var(--fg)!important;
+}
+
+/* RESPONSIVE LAYOUT */
+
+@media(max-width:680px) {
+
+  .activity-layout {
+    grid-template-columns:minmax(0,1fr);
+    gap:0;
+  }
+
+  .keyboard {
+    max-width:440px;
+    margin:5px 0;
+  }
+}
 
 @media(max-width:420px) {
 
   #lab {
-    padding:10px;
+    padding:8px;
+  }
+
+  .functions,
+  .math-label {
+    font-size:19px;
+  }
+
+  math-field,
+  input[type="text"] {
+    font-size:21px;
   }
 
   .keys {
     grid-template-columns:repeat(4,minmax(0,1fr));
   }
 
-  .functions {
-    font-size:21px;
-    column-gap:20px;
+  fieldset {
+    grid-template-columns:1fr;
   }
+}
 
-  .math-label {
-    font-size:20px;
-  }
+@media(max-width:340px) {
 
   .answer-row {
-    gap:5px;
+    flex-wrap:wrap;
   }
 
-  math-field,
-  input[type="text"] {
-    font-size:23px;
+  .answer-row math-field,
+  .answer-row input[type="text"] {
+    flex:1 1 100%;
   }
 }
 
 </style>
-
 </head>
 
 <body>
 
 <main id="lab">
 
-  <!-- Instructions -->
+  <!-- INSTRUCTIONS -->
 
   <div class="top">
 
@@ -427,9 +510,9 @@ mjx-container {
 
   </div>
 
-  <!-- Given functions -->
+  <!-- GIVEN FUNCTIONS -->
 
-  <div class="panel functions">
+  <div class="panel functions" aria-live="polite">
 
     <div id="function-f"></div>
 
@@ -437,137 +520,147 @@ mjx-container {
 
   </div>
 
-  <!-- Part A -->
+  <!-- SIDE-BY-SIDE ACTIVITY -->
 
-  <p class="part">
+  <div class="activity-layout">
 
-    <strong>Part A:</strong>
-    Evaluate and simplify each composition.
+    <!-- LEFT COLUMN -->
 
-  </p>
+    <div class="entry-column">
 
-  <!-- First composition -->
+      <p class="part">
 
-  <div class="answer-row">
+        <strong>Part A:</strong>
+        Evaluate and simplify each composition.
 
-    <span class="math-label" id="label1">
-      \(f(g(x))=\)
-    </span>
+      </p>
 
-    <math-field
-      id="answer1"
-      aria-label="Composition f of g of x"
-      aria-describedby="feedback1"
-      math-virtual-keyboard-policy="manual">
-    </math-field>
+      <!-- FIRST COMPOSITION -->
 
-    <input
-      id="plain1"
-      type="text"
-      aria-label="Composition f of g of x in plain text"
-      aria-describedby="feedback1"
-      autocomplete="off"
-      hidden>
+      <div class="answer-row">
 
-  </div>
+        <span class="math-label" id="label1">
+          \(f(g(x))=\)
+        </span>
 
-  <p
-    id="feedback1"
-    class="feedback"
-    role="status">
-  </p>
+        <math-field
+          id="answer1"
+          aria-label="Composition f of g of x"
+          aria-describedby="feedback1"
+          math-virtual-keyboard-policy="manual">
+        </math-field>
 
-  <!-- Second composition -->
+        <input
+          id="plain1"
+          type="text"
+          aria-label="Composition f of g of x in plain text"
+          aria-describedby="feedback1"
+          autocomplete="off"
+          hidden>
 
-  <div class="answer-row">
+      </div>
 
-    <span class="math-label" id="label2">
-      \(g(f(x))=\)
-    </span>
+      <p
+        id="feedback1"
+        class="feedback"
+        role="status">
+      </p>
 
-    <math-field
-      id="answer2"
-      aria-label="Composition g of f of x"
-      aria-describedby="feedback2"
-      math-virtual-keyboard-policy="manual">
-    </math-field>
+      <!-- SECOND COMPOSITION -->
 
-    <input
-      id="plain2"
-      type="text"
-      aria-label="Composition g of f of x in plain text"
-      aria-describedby="feedback2"
-      autocomplete="off"
-      hidden>
+      <div class="answer-row">
 
-  </div>
+        <span class="math-label" id="label2">
+          \(g(f(x))=\)
+        </span>
 
-  <p
-    id="feedback2"
-    class="feedback"
-    role="status">
-  </p>
+        <math-field
+          id="answer2"
+          aria-label="Composition g of f of x"
+          aria-describedby="feedback2"
+          math-virtual-keyboard-policy="manual">
+        </math-field>
 
-  <!-- Alternative plain-text entry -->
+        <input
+          id="plain2"
+          type="text"
+          aria-label="Composition g of f of x in plain text"
+          aria-describedby="feedback2"
+          autocomplete="off"
+          hidden>
 
-  <label class="mode-label">
+      </div>
 
-    <input type="checkbox" id="mode">
+      <p
+        id="feedback2"
+        class="feedback"
+        role="status">
+      </p>
 
-    Use plain-text entry
+      <!-- PLAIN-TEXT ENTRY -->
 
-  </label>
+      <label class="mode-label">
 
-  <p id="hint" hidden>
-    Use / for fractions, ^ for powers,
-    sqrt(x) for square roots, and cbrt(x)
-    for cube roots.
-  </p>
+        <input type="checkbox" id="mode">
 
-  <!-- Mathematical keyboard -->
+        Use plain-text entry
 
-  <div
-    class="panel keyboard"
-    role="group"
-    aria-label="Mathematical keyboard">
+      </label>
 
-    <p
-      id="keyboard-target"
-      class="keyboard-target">
-      Keyboard: f(g(x))
-    </p>
+      <p id="hint" hidden>
+        Use / for fractions, ^ for powers,
+        sqrt(x) for square roots, and cbrt(x)
+        for cube roots.
+      </p>
 
-    <div class="keys" id="keys"></div>
+    </div>
 
-    <div class="controls">
+    <!-- RIGHT COLUMN: KEYBOARD -->
 
-      <button
-        data-cmd="moveToPreviousChar"
-        aria-label="Move cursor left">
-        ←
-      </button>
+    <div
+      class="panel keyboard"
+      role="group"
+      aria-label="Mathematical keyboard">
 
-      <button
-        data-cmd="moveToNextChar"
-        aria-label="Move cursor right">
-        →
-      </button>
+      <p
+        id="keyboard-target"
+        class="keyboard-target">
+        Keyboard: f(g(x))
+      </p>
 
-      <button
-        data-cmd="deleteBackward"
-        aria-label="Backspace">
-        ⌫
-      </button>
+      <div class="keys" id="keys"></div>
 
-      <button id="clear">
-        Clear
-      </button>
+      <div class="controls">
+
+        <button
+          data-cmd="moveToPreviousChar"
+          aria-label="Move cursor left">
+          ←
+        </button>
+
+        <button
+          data-cmd="moveToNextChar"
+          aria-label="Move cursor right">
+          →
+        </button>
+
+        <button
+          data-cmd="deleteBackward"
+          aria-label="Backspace">
+          ⌫
+        </button>
+
+        <button id="clear">
+          Clear
+        </button>
+
+      </div>
 
     </div>
 
   </div>
 
-  <!-- Part B -->
+  <!-- PART B -->
 
   <fieldset id="partB">
 
@@ -605,7 +698,7 @@ mjx-container {
 
   </fieldset>
 
-  <!-- Action buttons -->
+  <!-- ACTION BUTTONS -->
 
   <div class="row actions">
 
@@ -634,11 +727,13 @@ mjx-container {
     aria-live="polite">
   </p>
 
-  <!-- Solutions -->
+  <!-- SOLUTION -->
 
   <div
     id="solution"
     class="panel solution"
+    role="region"
+    aria-label="Step-by-step solution"
     hidden>
   </div>
 
@@ -664,12 +759,9 @@ let active=0;
 let textMode=false;
 let bank=[];
 let p;
-
 let queue=Promise.resolve();
 
-/* ====================================
-   Randomization
-==================================== */
+/* RANDOMIZATION */
 
 const rand=(a,b)=>
   a+Math.floor(Math.random()*(b-a+1));
@@ -697,9 +789,7 @@ function shuffle(a){
   return a;
 }
 
-/* ====================================
-   Mathematical formatting
-==================================== */
+/* MATHEMATICAL FORMATTING */
 
 const tex=s=>'\\('+s+'\\)';
 
@@ -777,9 +867,7 @@ function linearFraction(a,b,d){
     :fr(numerator,d);
 }
 
-/* ====================================
-   MathJax rendering
-==================================== */
+/* MATHJAX RENDERING */
 
 function typeset(nodes){
 
@@ -794,7 +882,10 @@ function typeset(nodes){
         await MathJax.typesetPromise(nodes);
       }
 
-    }).catch(()=>{});
+    }).catch(error=>{
+
+      console.warn(error);
+    });
 }
 
 function setMath(el,s){
@@ -807,17 +898,12 @@ function setMath(el,s){
 }
 
 /* ====================================
-   Problem generation
-
-   Four function categories:
+   PROBLEM GENERATION
 
    1. Linear
    2. Rational
    3. Cubic and cube root
    4. Cube root and cubic
-
-   Each category contains inverse
-   and non-inverse pairs.
 ==================================== */
 
 function make(type,yes){
@@ -846,13 +932,7 @@ function make(type,yes){
   let valid1=x=>true;
   let valid2=x=>true;
 
-  /* ----------------------------------
-     Type 1: Linear functions
-
-     f(x) = ax + k
-
-     g(x) = (x-k+delta)/a
-  ---------------------------------- */
+  /* TYPE 1: LINEAR FUNCTIONS */
 
   if(type===0){
 
@@ -915,15 +995,7 @@ function make(type,yes){
     ];
   }
 
-  /* ----------------------------------
-     Type 2: Rational functions
-
-     f(x) = a/(x-h) + k
-
-     g(x) = b/(x-k) + h
-
-     b = a for inverse pairs.
-  ---------------------------------- */
+  /* TYPE 2: RATIONAL FUNCTIONS */
 
   else if(type===1){
 
@@ -1007,13 +1079,7 @@ function make(type,yes){
     ];
   }
 
-  /* ----------------------------------
-     Type 3: Cubic and cube root
-
-     f(x) = (x-h)^3 + k
-
-     g(x) = cbrt(x-k+delta) + h
-  ---------------------------------- */
+  /* TYPE 3: CUBIC AND CUBE ROOT */
 
   else if(type===2){
 
@@ -1067,13 +1133,7 @@ function make(type,yes){
     ];
   }
 
-  /* ----------------------------------
-     Type 4: Cube root and cubic
-
-     f(x) = cbrt(x-h) + k
-
-     g(x) = (x-k)^3 + h + delta
-  ---------------------------------- */
+  /* TYPE 4: CUBE ROOT AND CUBIC */
 
   else {
 
@@ -1151,7 +1211,7 @@ function make(type,yes){
 }
 
 /* ====================================
-   Build 60 randomized problems
+   BUILD 60 RANDOMIZED PROBLEMS
 
    Linear:       10 yes, 10 no
    Rational:      8 yes,  8 no
@@ -1197,12 +1257,7 @@ function build(){
   return shuffle(b);
 }
 
-/* ====================================
-   Active answer field
-
-   One mathematical keyboard is
-   shared by both compositions.
-==================================== */
+/* ACTIVE ANSWER FIELD */
 
 function currentField(){
 
@@ -1242,9 +1297,7 @@ for(let i=0;i<2;i++){
   );
 }
 
-/* ====================================
-   Clear feedback
-==================================== */
+/* CLEAR FEEDBACK */
 
 function clearFeedback(i){
 
@@ -1305,9 +1358,7 @@ function clearAll(){
   clearB();
 }
 
-/* ====================================
-   Hide solution
-==================================== */
+/* HIDE SOLUTION */
 
 function hide(){
 
@@ -1322,9 +1373,7 @@ function hide(){
   );
 }
 
-/* ====================================
-   Generate a new problem
-==================================== */
+/* GENERATE NEW PROBLEM */
 
 function next(){
 
@@ -1363,15 +1412,16 @@ function next(){
 }
 
 /* ====================================
-   Convert MathLive LaTeX to an
-   evaluable mathematical expression
+   CONVERT MATHLIVE LATEX
 ==================================== */
 
 function convert(s){
 
   s=s
 
-    .replace(/\\(?:left|right|,|;|!)/g,'')
+    .replace(/\\(?:mleft|mright|left|right|,|;|!)/g,'')
+
+    .replace(/\\(?:dfrac|tfrac)/g,'\\frac')
 
     .replace(/\\(?:cdot|times)/g,'*')
 
@@ -1406,7 +1456,7 @@ function convert(s){
 
     while(i<s.length&&s[i]!==stop){
 
-      /* Fractions */
+      /* FRACTIONS */
 
       if(s.startsWith('\\frac',i)){
 
@@ -1419,7 +1469,7 @@ function convert(s){
         out+='(('+a+')/('+b+'))';
       }
 
-      /* Square and cube roots */
+      /* SQUARE AND CUBE ROOTS */
 
       else if(s.startsWith('\\sqrt',i)){
 
@@ -1437,14 +1487,14 @@ function convert(s){
         out+=fn+'('+group()+')';
       }
 
-      /* Exponents */
+      /* EXPONENTS */
 
       else if(s[i]==='{'){
 
         out+='('+group()+')';
       }
 
-      /* Unsupported symbols */
+      /* UNSUPPORTED SYMBOLS */
 
       else if(s[i]==='\\'||s[i]==='}'){
 
@@ -1463,9 +1513,7 @@ function convert(s){
   return parse(null);
 }
 
-/* ====================================
-   Validate mathematical expressions
-==================================== */
+/* VALIDATE MATHEMATICAL EXPRESSIONS */
 
 function compile(s){
 
@@ -1479,9 +1527,11 @@ function compile(s){
   node.traverse((n,path,parent)=>{
 
     if(
+
       n.type==='ConstantNode'&&
       typeof n.value==='number'&&
       Number.isFinite(n.value)
+
     ){
 
       return;
@@ -1493,32 +1543,40 @@ function compile(s){
     }
 
     if(
+
       n.type==='OperatorNode'&&
       ['+','-','*','/','^'].includes(n.op)
+
     ){
 
       return;
     }
 
     if(
+
       n.type==='SymbolNode'&&
+
       (
         n.name==='x'||
+
         (
           parent?.type==='FunctionNode'&&
           parent.fn===n&&
           ['sqrt','cbrt'].includes(n.name)
         )
       )
+
     ){
 
       return;
     }
 
     if(
+
       n.type==='FunctionNode'&&
       ['sqrt','cbrt'].includes(n.fn.name)&&
       n.args.length===1
+
     ){
 
       return;
@@ -1531,9 +1589,7 @@ function compile(s){
   return node.compile();
 }
 
-/* ====================================
-   Read student answer
-==================================== */
+/* READ STUDENT ANSWER */
 
 function getAnswer(i){
 
@@ -1543,11 +1599,7 @@ function getAnswer(i){
 }
 
 /* ====================================
-   Numerical equivalence checker
-
-   Accepts algebraically equivalent
-   expressions using multiple test
-   values within the composition domain.
+   NUMERICAL EQUIVALENCE CHECKER
 ==================================== */
 
 function checkExpression(i){
@@ -1671,9 +1723,7 @@ function checkExpression(i){
   return ok;
 }
 
-/* ====================================
-   Check Part B
-==================================== */
+/* CHECK PART B */
 
 function checkB(){
 
@@ -1721,9 +1771,7 @@ function checkB(){
   return ok;
 }
 
-/* ====================================
-   Submit all answers
-==================================== */
+/* SUBMIT ALL ANSWERS */
 
 function submit(){
 
@@ -1747,7 +1795,7 @@ function submit(){
 }
 
 /* ====================================
-   Step-by-step solutions
+   STEP-BY-STEP SOLUTIONS
 ==================================== */
 
 function show(){
@@ -1869,7 +1917,7 @@ function show(){
 }
 
 /* ====================================
-   Mathematical keyboard
+   MATHEMATICAL KEYBOARD
 ==================================== */
 
 const keys=[
@@ -1949,9 +1997,7 @@ const keys=[
 
 ];
 
-/* ====================================
-   Create keyboard buttons
-==================================== */
+/* CREATE KEYBOARD BUTTONS */
 
 for(let [l,v,t,name] of keys){
 
@@ -1980,8 +2026,10 @@ for(let [l,v,t,name] of keys){
       );
 
       if(
+
         ['()/()','sqrt()','cbrt()','^()']
           .includes(t)
+
       ){
 
         let pos=
@@ -2010,9 +2058,7 @@ for(let [l,v,t,name] of keys){
   $('keys').append(b);
 }
 
-/* ====================================
-   Cursor navigation and backspace
-==================================== */
+/* CURSOR NAVIGATION AND BACKSPACE */
 
 document.querySelectorAll('[data-cmd]')
 
@@ -2080,9 +2126,7 @@ document.querySelectorAll('[data-cmd]')
     };
   });
 
-/* ====================================
-   Clear active answer only
-==================================== */
+/* CLEAR ACTIVE ANSWER ONLY */
 
 $('clear').onclick=()=>{
 
@@ -2103,9 +2147,7 @@ $('clear').onclick=()=>{
   el.focus();
 };
 
-/* ====================================
-   Alternative plain-text entry
-==================================== */
+/* ALTERNATIVE PLAIN-TEXT ENTRY */
 
 function mode(v){
 
@@ -2139,9 +2181,7 @@ $('mode').onchange=e=>{
   mode(e.target.checked);
 };
 
-/* ====================================
-   Answer field events
-==================================== */
+/* ANSWER FIELD EVENTS */
 
 for(let i=0;i<2;i++){
 
@@ -2174,9 +2214,7 @@ document.querySelectorAll(
   );
 });
 
-/* ====================================
-   Activity controls
-==================================== */
+/* ACTIVITY CONTROLS */
 
 $('submit').onclick=submit;
 
@@ -2184,9 +2222,7 @@ $('next').onclick=next;
 
 $('show').onclick=show;
 
-/* ====================================
-   Light and dark mode
-==================================== */
+/* LIGHT AND DARK MODE */
 
 $('theme').onclick=()=>{
 
@@ -2207,9 +2243,7 @@ $('theme').onclick=()=>{
   );
 };
 
-/* ====================================
-   Initialize MathLive
-==================================== */
+/* INITIALIZE MATHLIVE */
 
 if(!customElements.get('math-field')){
 
@@ -2229,9 +2263,7 @@ else {
   }
 }
 
-/* ====================================
-   Initialize activity
-==================================== */
+/* INITIALIZE ACTIVITY */
 
 next();
 
