@@ -1,32 +1,11 @@
 
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-
-<meta charset="utf-8">
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 
 <title>One-to-One Functions</title>
-
-<!-- MathJax configuration -->
-
-<script>
-window.MathJax = {
-  tex: {
-    inlineMath: [['\\(','\\)']]
-  },
-  loader: {
-    load: ['a11y/assistive-mml']
-  },
-  startup: {
-    typeset: false
-  }
-};
-</script>
-
-<script defer
-src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js">
-</script>
 
 <style>
 
@@ -36,11 +15,11 @@ src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js">
 
 body {
   margin:0;
-  padding:8px;
-  font:16px/1.45 Arial,sans-serif;
+  padding:4px;
+  font:16px/1.35 Arial,sans-serif;
 }
 
-/* Dark mode */
+/* DARK MODE */
 
 #lab {
   --bg:#111827;
@@ -58,14 +37,14 @@ body {
 
   max-width:720px;
   margin:auto;
-  padding:14px;
+  padding:10px;
   border-radius:12px;
   background:var(--bg);
   color:var(--fg);
   color-scheme:dark;
 }
 
-/* Light mode */
+/* LIGHT MODE */
 
 #lab.light {
   --bg:#ffffff;
@@ -88,35 +67,51 @@ body {
   display:none!important;
 }
 
-/* Instructions */
+/* INSTRUCTIONS */
 
 .top {
   display:flex;
-  align-items:flex-start;
+  align-items:center;
   justify-content:space-between;
   gap:10px;
+  margin-bottom:6px;
 }
 
 .top p {
-  margin:5px 0;
+  margin:0;
 }
 
-/* Buttons */
+/* COMPACT SIDE-BY-SIDE LAYOUT */
+
+.activity-layout {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  gap:12px;
+  align-items:start;
+}
+
+.graph-column,
+.control-column {
+  min-width:0;
+}
+
+/* BUTTONS */
 
 button {
   min-height:44px;
   min-width:44px;
-  padding:8px 12px;
+  padding:7px 10px;
   border:1px solid var(--border);
   border-radius:7px;
   background:#35547e;
   color:#ffffff;
-  font:600 15px Arial,sans-serif;
+  font:600 14px Arial,sans-serif;
   cursor:pointer;
 }
 
 button:hover {
   background:#1746a2;
+  color:#ffffff;
 }
 
 button:focus-visible,
@@ -126,15 +121,15 @@ summary:focus-visible {
   outline-offset:3px;
 }
 
-/* Graph container */
+/* GRAPH */
 
 .graph-panel {
   background:var(--bg);
   border:1px solid var(--border);
   border-radius:9px;
-  padding:5px;
-  max-width:400px;
-  margin:12px auto;
+  padding:3px;
+  max-width:320px;
+  margin:0 auto;
 }
 
 #graph {
@@ -158,7 +153,7 @@ summary:focus-visible {
 .axis-label {
   fill:var(--fg);
   font-family:Arial,sans-serif;
-  font-size:11px;
+  font-size:13px;
 }
 
 .function-curve {
@@ -185,21 +180,22 @@ summary:focus-visible {
   stroke-width:1.5;
 }
 
-/* Horizontal line controls */
+/* HORIZONTAL LINE TEST */
 
 .test-panel {
   background:var(--panel);
-  padding:10px;
+  padding:4px 8px;
   border-radius:8px;
-  margin:10px 0;
+  margin:0 0 6px;
 }
 
 .toggle-label {
   display:flex;
   align-items:center;
-  gap:9px;
+  gap:6px;
   min-height:44px;
   cursor:pointer;
+  font-size:14px;
 }
 
 input[type="checkbox"],
@@ -213,65 +209,77 @@ input[type="radio"] {
 .slider-row {
   display:flex;
   align-items:center;
-  gap:10px;
+  gap:4px;
   flex-wrap:wrap;
 }
 
 input[type="range"] {
-  flex:1 1 160px;
+  flex:1 1 100px;
+  min-width:0;
   min-height:44px;
   accent-color:#2563eb;
   cursor:pointer;
 }
 
 #line-value {
-  min-width:70px;
+  min-width:62px;
+  font-size:14px;
   font-variant-numeric:tabular-nums;
   font-weight:bold;
 }
 
 .slider-buttons {
   display:flex;
-  gap:6px;
+  gap:4px;
+  flex-wrap:wrap;
+  padding-bottom:4px;
 }
 
 .slider-buttons button {
   background:var(--bg);
   color:var(--fg);
+  padding:5px 8px;
 }
 
-/* Answer choices */
+.slider-buttons button:hover {
+  background:#1746a2;
+  color:#ffffff;
+}
+
+/* ANSWER CHOICES */
 
 fieldset {
   min-width:0;
   border:1px solid var(--border);
   border-radius:8px;
-  padding:10px;
-  margin:12px 0;
+  padding:6px;
+  margin:6px 0;
 }
 
 legend {
   font-weight:bold;
+  font-size:14px;
   padding:0 5px;
 }
 
 .choice {
   display:flex;
   align-items:center;
-  gap:10px;
-  padding:9px;
+  gap:8px;
+  padding:5px 8px;
   min-height:44px;
   border:1px solid var(--border);
   border-radius:7px;
-  margin:6px 0;
+  margin:4px 0;
   cursor:pointer;
+  font-size:14px;
 }
 
 .choice:hover {
   background:var(--panel);
 }
 
-/* Blue selection highlight */
+/* BLUE SELECTION HIGHLIGHT */
 
 .choice:has(input:checked) {
   background:#2563eb;
@@ -284,27 +292,37 @@ legend {
   color:#ffffff;
 }
 
-/* Action buttons */
+/* ACTION BUTTONS */
 
 .actions {
-  display:flex;
-  gap:7px;
-  flex-wrap:wrap;
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:5px;
 }
 
 .actions button {
-  flex:1 1 110px;
+  padding:5px;
+  font-size:14px;
+}
+
+.actions .submit {
+  grid-column:1/-1;
 }
 
 .submit {
   background:#5940b5;
 }
 
-/* Feedback */
+/* FEEDBACK */
 
 #feedback {
   font-weight:bold;
-  margin:8px 0;
+  font-size:14px;
+  margin:5px 0;
+}
+
+#feedback:empty {
+  margin:0;
 }
 
 .good {
@@ -323,10 +341,10 @@ legend {
   border:2px solid var(--bad);
 }
 
-/* Accessible graph description */
+/* ACCESSIBLE GRAPH DESCRIPTION */
 
 details {
-  margin:8px 0;
+  margin:0;
   font-size:14px;
   color:var(--muted);
 }
@@ -338,51 +356,64 @@ summary {
 }
 
 details p {
-  margin:4px 0 10px;
+  margin:4px 0 8px;
 }
 
-/* Solutions */
+/* SOLUTION PANEL */
 
 .solution {
   background:var(--panel);
-  padding:12px;
+  color:var(--fg);
+  padding:8px;
   border-radius:8px;
-  margin:12px 0;
+  margin:6px 0 0;
+  font-size:14px;
 }
 
 .solution p {
-  margin:7px 0;
+  color:var(--fg);
+  margin:4px 0;
 }
 
 .solution strong {
-  font-size:17px;
+  font-size:16px;
+  color:var(--fg);
 }
 
-mjx-container {
-  max-width:100%;
-  overflow-x:auto;
-}
+/* MOBILE LAYOUT */
 
-/* Mobile layout */
+@media(max-width:560px) {
 
-@media(max-width:420px) {
-
-  #lab {
-    padding:10px;
+  .activity-layout {
+    grid-template-columns:minmax(0,1fr);
+    gap:4px;
   }
 
   .graph-panel {
-    padding:2px;
+    max-width:280px;
   }
 
-  .actions button {
-    flex:1 1 90px;
-    padding:7px;
-    font-size:14px;
+  .actions {
+    grid-template-columns:repeat(3,minmax(0,1fr));
+  }
+
+  .actions .submit {
+    grid-column:auto;
   }
 }
 
-/* High contrast system settings */
+@media(max-width:340px) {
+
+  #lab {
+    padding:8px;
+  }
+
+  .actions {
+    grid-template-columns:1fr;
+  }
+}
+
+/* HIGH CONTRAST SYSTEM SETTINGS */
 
 @media(forced-colors:active) {
 
@@ -413,14 +444,13 @@ mjx-container {
 }
 
 </style>
-
 </head>
 
 <body>
 
 <main id="lab">
 
-  <!-- Instructions and theme toggle -->
+  <!-- INSTRUCTIONS -->
 
   <div class="top">
 
@@ -437,191 +467,209 @@ mjx-container {
 
   </div>
 
-  <!-- Graph -->
+  <!-- SIDE-BY-SIDE ACTIVITY -->
 
-  <div class="graph-panel">
+  <div class="activity-layout">
 
-    <svg
-      id="graph"
-      viewBox="0 0 400 400"
-      xmlns="http://www.w3.org/2000/svg"
-      role="img"
-      aria-labelledby="graph-title graph-description">
+    <!-- LEFT COLUMN -->
 
-      <title id="graph-title">
-        Graph of a function
-      </title>
+    <div class="graph-column">
 
-      <desc id="graph-description"></desc>
+      <div class="graph-panel">
 
-      <defs>
+        <svg
+          id="graph"
+          viewBox="0 0 400 400"
+          xmlns="http://www.w3.org/2000/svg"
+          role="img"
+          aria-labelledby="graph-title graph-description">
 
-        <clipPath id="plot-clip">
+          <title id="graph-title">
+            Graph of a function
+          </title>
 
-          <rect
-            x="24"
-            y="24"
-            width="352"
-            height="352">
-          </rect>
+          <desc id="graph-description"></desc>
 
-        </clipPath>
+          <defs>
 
-      </defs>
+            <clipPath id="plot-clip">
 
-      <g id="grid"></g>
+              <rect
+                x="24"
+                y="24"
+                width="352"
+                height="352">
+              </rect>
 
-      <g id="axes"></g>
+            </clipPath>
 
-      <g
-        id="plot"
-        clip-path="url(#plot-clip)">
-      </g>
+          </defs>
 
-      <g
-        id="test-layer"
-        clip-path="url(#plot-clip)">
-      </g>
+          <g id="grid"></g>
 
-    </svg>
+          <g id="axes"></g>
 
-  </div>
+          <g
+            id="plot"
+            clip-path="url(#plot-clip)">
+          </g>
 
-  <!-- Accessible graph description -->
+          <g
+            id="test-layer"
+            clip-path="url(#plot-clip)">
+          </g>
 
-  <details>
-
-    <summary>Graph description</summary>
-
-    <p id="description-text"></p>
-
-  </details>
-
-  <!-- Optional Horizontal Line Test -->
-
-  <div class="test-panel">
-
-    <label class="toggle-label">
-
-      <input
-        type="checkbox"
-        id="enable-test">
-
-      Enable Horizontal Line Test
-
-    </label>
-
-    <div id="test-controls" hidden>
-
-      <div class="slider-row">
-
-        <span id="line-value">
-          y = 0
-        </span>
-
-        <input
-          type="range"
-          id="line-slider"
-          min="-8"
-          max="8"
-          step="0.1"
-          value="0"
-          aria-label="Horizontal line vertical position">
+        </svg>
 
       </div>
 
-      <div class="slider-buttons">
+      <!-- ACCESSIBLE DESCRIPTION -->
+
+      <details>
+
+        <summary>Graph description</summary>
+
+        <p id="description-text"></p>
+
+      </details>
+
+    </div>
+
+    <!-- RIGHT COLUMN -->
+
+    <div class="control-column">
+
+      <!-- HORIZONTAL LINE TEST -->
+
+      <div class="test-panel">
+
+        <label class="toggle-label">
+
+          <input
+            type="checkbox"
+            id="enable-test">
+
+          Enable Horizontal Line Test
+
+        </label>
+
+        <div id="test-controls" hidden>
+
+          <div class="slider-row">
+
+            <span id="line-value">
+              y = 0
+            </span>
+
+            <input
+              type="range"
+              id="line-slider"
+              min="-8"
+              max="8"
+              step="0.1"
+              value="0"
+              aria-label="Horizontal line vertical position">
+
+          </div>
+
+          <div class="slider-buttons">
+
+            <button
+              id="line-down"
+              aria-label="Move horizontal line down">
+              ↓
+            </button>
+
+            <button
+              id="line-up"
+              aria-label="Move horizontal line up">
+              ↑
+            </button>
+
+            <button id="line-reset">
+              Reset Line
+            </button>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- ANSWER CHOICES -->
+
+      <fieldset id="answer-group">
+
+        <legend>
+          Is the function one-to-one?
+        </legend>
+
+        <label class="choice">
+
+          <input
+            type="radio"
+            name="answer"
+            value="yes">
+
+          Yes, the function is one-to-one.
+
+        </label>
+
+        <label class="choice">
+
+          <input
+            type="radio"
+            name="answer"
+            value="no">
+
+          No, the function is not one-to-one.
+
+        </label>
+
+      </fieldset>
+
+      <!-- ACTION BUTTONS -->
+
+      <div class="actions">
 
         <button
-          id="line-down"
-          aria-label="Move horizontal line down">
-          ↓
+          class="submit"
+          id="submit">
+          Submit
+        </button>
+
+        <button id="next">
+          Try Similar
         </button>
 
         <button
-          id="line-up"
-          aria-label="Move horizontal line up">
-          ↑
-        </button>
-
-        <button id="line-reset">
-          Reset Line
+          id="show"
+          aria-expanded="false"
+          aria-controls="solution">
+          Show Solution
         </button>
 
       </div>
+
+      <!-- FEEDBACK -->
+
+      <p
+        id="feedback"
+        role="status"
+        aria-live="polite">
+      </p>
 
     </div>
 
   </div>
 
-  <!-- Answer choices -->
-
-  <fieldset id="answer-group">
-
-    <legend>
-      Is the function one-to-one?
-    </legend>
-
-    <label class="choice">
-
-      <input
-        type="radio"
-        name="answer"
-        value="yes">
-
-      Yes, the function is one-to-one.
-
-    </label>
-
-    <label class="choice">
-
-      <input
-        type="radio"
-        name="answer"
-        value="no">
-
-      No, the function is not one-to-one.
-
-    </label>
-
-  </fieldset>
-
-  <!-- Action buttons -->
-
-  <div class="actions">
-
-    <button
-      class="submit"
-      id="submit">
-      Submit
-    </button>
-
-    <button id="next">
-      Try Similar
-    </button>
-
-    <button
-      id="show"
-      aria-expanded="false"
-      aria-controls="solution">
-      Show Solution
-    </button>
-
-  </div>
-
-  <!-- Feedback -->
-
-  <p
-    id="feedback"
-    role="status"
-    aria-live="polite">
-  </p>
-
-  <!-- Solution -->
+  <!-- SOLUTION -->
 
   <div
     id="solution"
     class="solution"
+    role="region"
+    aria-label="Solution explanation"
     hidden>
   </div>
 
@@ -642,9 +690,7 @@ let testEnabled=false;
 let solutionVisible=false;
 let lineY=0;
 
-/* ====================================
-   Graph settings
-==================================== */
+/* GRAPH SETTINGS */
 
 const MIN=-8;
 const MAX=8;
@@ -660,9 +706,7 @@ const SCALE=22;
 const px=x=>200+x*SCALE;
 const py=y=>200-y*SCALE;
 
-/* ====================================
-   Randomization
-==================================== */
+/* RANDOMIZATION */
 
 const rand=(a,b)=>
   a+Math.floor(Math.random()*(b-a+1));
@@ -682,15 +726,11 @@ function shuffle(a){
   return a;
 }
 
-/* ====================================
-   SVG utilities
-==================================== */
+/* SVG UTILITIES */
 
 function svg(tag,attrs,parent){
 
-  let el=document.createElementNS(
-    NS,tag
-  );
+  let el=document.createElementNS(NS,tag);
 
   Object.entries(attrs).forEach(
     ([key,value])=>{
@@ -707,9 +747,7 @@ function svg(tag,attrs,parent){
   return el;
 }
 
-/* ====================================
-   Draw coordinate plane
-==================================== */
+/* DRAW COORDINATE PLANE */
 
 function drawGrid(){
 
@@ -767,7 +805,7 @@ function drawGrid(){
     }
   }
 
-  /* x-axis */
+  /* X-AXIS */
 
   svg('line',{
 
@@ -779,7 +817,7 @@ function drawGrid(){
 
   },axes);
 
-  /* y-axis */
+  /* Y-AXIS */
 
   svg('line',{
 
@@ -791,7 +829,7 @@ function drawGrid(){
 
   },axes);
 
-  /* Axis arrows */
+  /* AXIS ARROWS */
 
   svg('path',{
 
@@ -838,9 +876,7 @@ function drawGrid(){
   origin.textContent='0';
 }
 
-/* ====================================
-   Generate graph problems
-==================================== */
+/* GENERATE GRAPH PROBLEMS */
 
 function make(type){
 
@@ -859,10 +895,7 @@ function make(type){
 
   let domain=x=>true;
 
-  /* ----------------------------------
-     1. Linear functions
-     One-to-one
-  ---------------------------------- */
+  /* 1. LINEAR FUNCTIONS */
 
   if(type==='linear'){
 
@@ -873,15 +906,12 @@ function make(type){
     witness=k;
 
     description=
-      'A straight, nonhorizontal line '+
-      'that '+(s>0?'rises':'falls')+
+      'A straight, nonhorizontal line that '+
+      (s>0?'rises':'falls')+
       ' continuously from left to right.';
   }
 
-  /* ----------------------------------
-     2. Quadratic functions
-     Not one-to-one
-  ---------------------------------- */
+  /* 2. QUADRATIC FUNCTIONS */
 
   else if(type==='quadratic'){
 
@@ -900,10 +930,7 @@ function make(type){
       'The two branches extend in opposite horizontal directions.';
   }
 
-  /* ----------------------------------
-     3. Monotonic cubic functions
-     One-to-one
-  ---------------------------------- */
+  /* 3. MONOTONIC CUBIC FUNCTIONS */
 
   else if(type==='cubic'){
 
@@ -922,10 +949,7 @@ function make(type){
       ' continuously without reversing direction.';
   }
 
-  /* ----------------------------------
-     4. Cubic with turning points
-     Not one-to-one
-  ---------------------------------- */
+  /* 4. CUBIC WITH TURNING POINTS */
 
   else if(type==='turning-cubic'){
 
@@ -940,14 +964,11 @@ function make(type){
 
     description=
       'A cubic curve with a local maximum '+
-      'and a local minimum. The curve '+
-      'changes between increasing and decreasing.';
+      'and a local minimum. The curve changes '+
+      'between increasing and decreasing.';
   }
 
-  /* ----------------------------------
-     5. Square root functions
-     One-to-one
-  ---------------------------------- */
+  /* 5. SQUARE ROOT FUNCTIONS */
 
   else if(type==='square-root'){
 
@@ -972,10 +993,7 @@ function make(type){
       ' continuously.';
   }
 
-  /* ----------------------------------
-     6. Cube root functions
-     One-to-one
-  ---------------------------------- */
+  /* 6. CUBE ROOT FUNCTIONS */
 
   else if(type==='cube-root'){
 
@@ -994,10 +1012,7 @@ function make(type){
       ' continuously from left to right.';
   }
 
-  /* ----------------------------------
-     7. Absolute value functions
-     Not one-to-one
-  ---------------------------------- */
+  /* 7. ABSOLUTE VALUE FUNCTIONS */
 
   else if(type==='absolute'){
 
@@ -1015,10 +1030,7 @@ function make(type){
       'Two straight branches extend away from the vertex.';
   }
 
-  /* ----------------------------------
-     8. Exponential functions
-     One-to-one
-  ---------------------------------- */
+  /* 8. EXPONENTIAL FUNCTIONS */
 
   else if(type==='exponential'){
 
@@ -1039,10 +1051,7 @@ function make(type){
       k+' without reaching it.';
   }
 
-  /* ----------------------------------
-     9. Logarithmic functions
-     One-to-one
-  ---------------------------------- */
+  /* 9. LOGARITHMIC FUNCTIONS */
 
   else if(type==='logarithmic'){
 
@@ -1064,10 +1073,7 @@ function make(type){
       ' continuously and approaches a vertical asymptote.';
   }
 
-  /* ----------------------------------
-     10. Sinusoidal functions
-     Not one-to-one
-  ---------------------------------- */
+  /* 10. SINUSOIDAL FUNCTIONS */
 
   else if(type==='sinusoidal'){
 
@@ -1088,10 +1094,7 @@ function make(type){
       ', with multiple peaks and valleys.';
   }
 
-  /* ----------------------------------
-     11. Constant functions
-     Not one-to-one
-  ---------------------------------- */
+  /* 11. CONSTANT FUNCTIONS */
 
   else {
 
@@ -1119,12 +1122,7 @@ function make(type){
   };
 }
 
-/* ====================================
-   Build 60 unique graph versions
-
-   30 one-to-one
-   30 not one-to-one
-==================================== */
+/* BUILD 60 UNIQUE GRAPH VERSIONS */
 
 function build(){
 
@@ -1133,12 +1131,16 @@ function build(){
 
   const categories=[
 
+    /* 30 ONE-TO-ONE */
+
     ['linear',8],
     ['cubic',6],
     ['square-root',4],
     ['cube-root',4],
     ['exponential',4],
     ['logarithmic',4],
+
+    /* 30 NOT ONE-TO-ONE */
 
     ['quadratic',8],
     ['turning-cubic',6],
@@ -1155,8 +1157,6 @@ function build(){
     while(n<count){
 
       let q=make(type);
-
-      /* Graph fingerprint */
 
       let fingerprint=
         type+'|'+
@@ -1191,9 +1191,7 @@ function build(){
   return shuffle(b);
 }
 
-/* ====================================
-   Draw the function
-==================================== */
+/* DRAW THE FUNCTION */
 
 function drawFunction(){
 
@@ -1228,16 +1226,11 @@ function drawFunction(){
     let X=px(x);
     let Y=py(y);
 
-    /* Prevent excessively large SVG coordinates */
-
     Y=Math.max(-100000,Math.min(100000,Y));
 
     path+=
-
       (started?' L ':' M ')+
-
       X.toFixed(2)+' '+
-
       Y.toFixed(2);
 
     started=true;
@@ -1250,7 +1243,7 @@ function drawFunction(){
 
   },plot);
 
-  /* Closed endpoint for square root graphs */
+  /* CLOSED ENDPOINT */
 
   if(p.endpoint){
 
@@ -1271,11 +1264,7 @@ function drawFunction(){
     p.description;
 }
 
-/* ====================================
-   Find horizontal line intersections
-
-   Used to illustrate solutions.
-==================================== */
+/* FIND HORIZONTAL LINE INTERSECTIONS */
 
 function intersections(y){
 
@@ -1299,9 +1288,11 @@ function intersections(y){
     }
 
     if(
+
       x>=MIN&&
       x<=MAX&&
       !roots.some(r=>Math.abs(r-x)<0.03)
+
     ){
 
       roots.push(x);
@@ -1335,33 +1326,26 @@ function intersections(y){
       addRoot(x);
     }
 
-    if(
-      previous&&
-      previous.v*v<0
-    ){
+    if(previous&&previous.v*v<0){
 
       let left=previous.x;
       let right=x;
 
       let leftValue=previous.v;
 
-      /* Bisection approximation */
+      /* BISECTION APPROXIMATION */
 
       for(let j=0;j<35;j++){
 
         let middle=(left+right)/2;
 
-        let middleValue=
-          p.f(middle)-y;
+        let middleValue=p.f(middle)-y;
 
-        if(
-          leftValue*middleValue<=0
-        ){
+        if(leftValue*middleValue<=0){
 
           right=middle;
-        }
 
-        else {
+        }else{
 
           left=middle;
 
@@ -1378,9 +1362,7 @@ function intersections(y){
   return roots;
 }
 
-/* ====================================
-   Draw movable horizontal line
-==================================== */
+/* DRAW MOVABLE HORIZONTAL LINE */
 
 function drawTest(){
 
@@ -1403,8 +1385,7 @@ function drawTest(){
 
   },layer);
 
-  /* Intersection markers are revealed
-     only when showing the solution. */
+  /* INTERSECTION MARKERS */
 
   if(solutionVisible){
 
@@ -1423,9 +1404,8 @@ function drawTest(){
 
         },layer);
       }
-    }
 
-    else {
+    }else{
 
       roots.forEach(x=>{
 
@@ -1442,9 +1422,7 @@ function drawTest(){
   }
 }
 
-/* ====================================
-   Horizontal line controls
-==================================== */
+/* HORIZONTAL LINE CONTROLS */
 
 function setLine(y){
 
@@ -1508,9 +1486,7 @@ $('line-reset').onclick=()=>{
   setLine(0);
 };
 
-/* ====================================
-   Clear feedback
-==================================== */
+/* CLEAR FEEDBACK */
 
 function clearFeedback(){
 
@@ -1521,15 +1497,12 @@ function clearFeedback(){
   $('answer-group').classList.remove(
 
     'correct',
-
     'incorrect'
 
   );
 }
 
-/* ====================================
-   Submit answer
-==================================== */
+/* SUBMIT ANSWER */
 
 function submit(){
 
@@ -1575,30 +1548,7 @@ function submit(){
       :'Not quite. Apply the Horizontal Line Test and try again.';
 }
 
-/* ====================================
-   MathJax rendering
-==================================== */
-
-async function typeset(el){
-
-  try {
-
-    if(window.MathJax?.startup?.promise){
-
-      await MathJax.startup.promise;
-
-      await MathJax.typesetPromise([el]);
-    }
-
-  }catch(error){
-
-    /* Plain-text solution remains available. */
-  }
-}
-
-/* ====================================
-   Show solution
-==================================== */
+/* SHOW SOLUTION */
 
 function show(){
 
@@ -1613,14 +1563,11 @@ function show(){
 
   enableTest(true);
 
-  /* Move the line to a useful
-     demonstration position. */
+  /* MOVE TO DEMONSTRATION POSITION */
 
   setLine(p.witness);
 
   let el=$('solution');
-
-  window.MathJax?.typesetClear?.([el]);
 
   el.replaceChildren();
 
@@ -1645,65 +1592,47 @@ function show(){
 
   );
 
-  add(
-    'Apply the Horizontal Line Test.'
-  );
-
   if(p.yes){
 
     add(
-      'Every horizontal line intersects the complete graph at most once.'
+      'Every horizontal line intersects the complete graph at most once. Therefore, each output corresponds to at most one input.'
     );
 
     add(
-      'Therefore, each output corresponds to at most one input.'
+      'The function passes the Horizontal Line Test.'
+    );
+
+  }else if(p.type==='constant'){
+
+    add(
+      'The horizontal test line overlaps the function. Infinitely many inputs produce the same output.'
     );
 
     add(
-      'The function is one-to-one.'
-    );
-  }
-
-  else if(p.type==='constant'){
-
-    add(
-      'The horizontal test line overlaps the function.'
+      'The function fails the Horizontal Line Test.'
     );
 
-    add(
-      'Infinitely many inputs produce the same output.'
-    );
-
-    add(
-      'Therefore, the function is not one-to-one.'
-    );
-  }
-
-  else {
+  }else{
 
     let roots=intersections(lineY);
 
     add(
 
-      'The horizontal line \\(y='+
-
+      'The horizontal line y = '+
       lineY.toFixed(1)+
-
-      '\\) intersects the graph more than once.'
+      ' intersects the graph more than once.'
 
     );
 
     if(roots&&roots.length>1){
 
       add(
-
         'The marked intersections have the same y-value but different x-values.'
-
       );
     }
 
     add(
-      'Therefore, the function is not one-to-one.'
+      'The function fails the Horizontal Line Test.'
     );
   }
 
@@ -1715,19 +1644,14 @@ function show(){
   $('show').setAttribute(
 
     'aria-expanded',
-
     'true'
 
   );
 
   drawTest();
-
-  typeset(el);
 }
 
-/* ====================================
-   Hide solution
-==================================== */
+/* HIDE SOLUTION */
 
 function hideSolution(){
 
@@ -1741,7 +1665,6 @@ function hideSolution(){
   $('show').setAttribute(
 
     'aria-expanded',
-
     'false'
 
   );
@@ -1749,9 +1672,7 @@ function hideSolution(){
   drawTest();
 }
 
-/* ====================================
-   Generate new problem
-==================================== */
+/* GENERATE NEW PROBLEM */
 
 function next(){
 
@@ -1788,9 +1709,7 @@ function next(){
   drawTest();
 }
 
-/* ====================================
-   Answer choice events
-==================================== */
+/* ANSWER CHOICE EVENTS */
 
 document.querySelectorAll(
 
@@ -1801,15 +1720,12 @@ document.querySelectorAll(
   e.addEventListener(
 
     'change',
-
     clearFeedback
 
   );
 });
 
-/* ====================================
-   Activity controls
-==================================== */
+/* ACTIVITY CONTROLS */
 
 $('submit').onclick=submit;
 
@@ -1817,9 +1733,7 @@ $('next').onclick=next;
 
 $('show').onclick=show;
 
-/* ====================================
-   Dark and light mode
-==================================== */
+/* DARK AND LIGHT MODE */
 
 $('theme').onclick=()=>{
 
@@ -1844,9 +1758,7 @@ $('theme').onclick=()=>{
   );
 };
 
-/* ====================================
-   Initialize activity
-==================================== */
+/* INITIALIZE ACTIVITY */
 
 drawGrid();
 
@@ -1858,4 +1770,3 @@ next();
 
 </body>
 </html>
-
