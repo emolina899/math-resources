@@ -1,0 +1,2935 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solving Quadratic Equations by Factoring</title>
+
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['\\(', '\\)']]
+  },
+  loader: {
+    load: ['a11y/assistive-mml']
+  },
+  startup: {
+    typeset: false
+  }
+};
+</script>
+
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathlive@0.101.0/dist/mathlive.min.js"></script>
+
+<style>
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 8px;
+  font: 16px/1.45 Arial, sans-serif;
+}
+
+/* ==================================
+   Dark mode
+================================== */
+
+#lab {
+  --bg: #111827;
+  --fg: #f8fafc;
+  --panel: #202d43;
+  --border: #94a3b8;
+  --good: #86efac;
+  --bad: #fda4af;
+  --focus: #93c5fd;
+
+  --table-bg: #202d43;
+  --table-header: #111827;
+  --table-text: #f8fafc;
+  --match-bg: #14532d;
+  --match-text: #bbf7d0;
+
+  max-width: 720px;
+  margin: auto;
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--bg);
+  color: var(--fg);
+  color-scheme: dark;
+}
+
+/* ==================================
+   Light mode
+================================== */
+
+#lab.light {
+  --bg: #ffffff;
+  --fg: #172033;
+  --panel: #edf2fa;
+  --border: #64748b;
+  --good: #08683c;
+  --bad: #a11b30;
+  --focus: #1d4ed8;
+
+  --table-bg: #ffffff;
+  --table-header: #dce5f2;
+  --table-text: #172033;
+  --match-bg: #dcfce7;
+  --match-text: #14532d;
+
+  color-scheme: light;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.top p {
+  margin: 4px 0;
+}
+
+/* ==================================
+   Buttons
+================================== */
+
+button {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 7px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: #35547e;
+  color: #ffffff;
+  font: 600 15px Arial, sans-serif;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #1746a2;
+  color: #ffffff;
+}
+
+button:focus-visible,
+input:focus-visible,
+math-field:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+/* ==================================
+   Panels and problem display
+================================== */
+
+.panel {
+  background: var(--panel);
+  color: var(--fg);
+  padding: 12px;
+  border-radius: 8px;
+  margin: 8px 0;
+}
+
+#problem {
+  font-size: 26px;
+  min-height: 58px;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  overflow: visible;
+}
+
+/* ==================================
+   Answer fields
+================================== */
+
+.answers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.answer-box {
+  min-width: 0;
+}
+
+.answer-label {
+  display: block;
+  font-weight: bold;
+  margin: 4px 0 6px;
+}
+
+.answer-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.variable {
+  font-size: 23px;
+  flex-shrink: 0;
+}
+
+math-field,
+input[type="text"] {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 58px;
+  padding: 8px;
+  border: 2px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--fg);
+  font-size: 25px;
+
+  --caret-color: #60a5fa;
+  --selection-background-color: #2563eb;
+  --selection-color: #ffffff;
+  --contains-highlight-background-color: #2563eb;
+}
+
+#lab.light math-field {
+  --caret-color: #1d4ed8;
+}
+
+math-field.active,
+input.active {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: #2563eb;
+  color: #ffffff;
+}
+
+math-field::part(virtual-keyboard-toggle),
+math-field::part(menu-toggle) {
+  display: none;
+}
+
+.note {
+  font-size: 14px;
+  margin: 7px 0 2px;
+}
+
+/* ==================================
+   Plain-text entry
+================================== */
+
+.mode-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.mode-label input {
+  width: 20px;
+  height: 20px;
+  accent-color: #2563eb;
+}
+
+#hint {
+  font-size: 14px;
+  margin: 4px 0;
+}
+
+/* ==================================
+   Mathematical keyboard
+================================== */
+
+.keyboard {
+  max-width: 440px;
+  margin: 6px auto;
+  padding: 8px;
+}
+
+.keys {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.keys button {
+  min-width: 0;
+  min-height: 44px;
+  background: var(--bg);
+  color: var(--fg);
+  font-size: 19px;
+  padding: 4px;
+}
+
+.keys button:hover {
+  background: #1746a2;
+  color: #ffffff;
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+  margin-top: 5px;
+}
+
+/* ==================================
+   Activity buttons
+================================== */
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 10px;
+}
+
+.actions button {
+  flex: 1 1 100px;
+}
+
+.submit {
+  background: #5940b5;
+}
+
+/* ==================================
+   Feedback
+================================== */
+
+#feedback {
+  font-weight: bold;
+  margin: 8px 0;
+}
+
+#feedback:empty {
+  margin: 0;
+}
+
+.good {
+  color: var(--good);
+}
+
+.bad {
+  color: var(--bad);
+}
+
+.correct {
+  border-color: var(--good) !important;
+}
+
+.incorrect {
+  border-color: var(--bad) !important;
+}
+
+/* ==================================
+   Solution panel
+================================== */
+
+#solution {
+  background: var(--panel);
+  color: var(--fg);
+}
+
+#solution p,
+#solution h3,
+#solution h4 {
+  color: var(--fg);
+}
+
+#solution p {
+  margin: 7px 0;
+}
+
+#solution h3 {
+  font-size: 17px;
+  margin: 14px 0 7px;
+}
+
+#solution h4 {
+  font-size: 15px;
+  margin: 0 0 8px;
+}
+
+.solution-step {
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+}
+
+.solution-step:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+  margin-bottom: 0;
+}
+
+/* ==================================
+   Grouping and linear solution panels
+================================== */
+
+.root-grid,
+.group-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 10px 0;
+}
+
+.root-panel,
+.group-panel {
+  background: var(--bg);
+  color: var(--fg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px;
+  min-width: 0;
+}
+
+.group-panel p,
+.root-panel p {
+  color: var(--fg) !important;
+}
+
+.common-binomial {
+  background: var(--match-bg);
+  color: var(--match-text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px;
+  margin: 10px 0;
+}
+
+#solution .common-binomial p,
+#solution .common-binomial mjx-container {
+  color: var(--match-text) !important;
+}
+
+.final-answer {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px;
+  margin-top: 8px;
+  font-size: 19px;
+}
+
+/* ==================================
+   Factor pair table
+================================== */
+
+#lab .factor-table {
+  border-collapse: collapse;
+  width: 100%;
+  max-width: 420px;
+  margin: 8px 0;
+  background: var(--table-bg);
+  color: var(--table-text) !important;
+}
+
+#lab .factor-table caption {
+  background: var(--panel);
+  color: var(--table-text) !important;
+  font-weight: bold;
+  padding: 6px;
+  caption-side: top;
+}
+
+#lab .factor-table th,
+#lab .factor-table td {
+  border: 1px solid var(--border);
+  padding: 6px;
+  text-align: center;
+  color: var(--table-text) !important;
+  background: var(--table-bg) !important;
+}
+
+#lab .factor-table th {
+  background: var(--table-header) !important;
+  color: var(--table-text) !important;
+}
+
+#lab .factor-table tr.match td {
+  background: var(--match-bg) !important;
+  color: var(--match-text) !important;
+  font-weight: bold;
+}
+
+/* ==================================
+   MathJax
+================================== */
+
+mjx-container {
+  max-width: 100%;
+  overflow: visible !important;
+}
+
+#problem mjx-container,
+#solution mjx-container {
+  color: var(--fg) !important;
+  overflow: visible !important;
+}
+
+#problem mjx-container {
+  margin: 0 !important;
+}
+
+.keys mjx-container,
+.controls mjx-container,
+.variable mjx-container {
+  margin: 0 !important;
+  overflow: visible !important;
+}
+
+/* ==================================
+   Mobile layout
+================================== */
+
+@media (max-width: 420px) {
+
+  #lab {
+    padding: 10px;
+  }
+
+  #problem {
+    font-size: 22px;
+  }
+
+  math-field,
+  input[type="text"] {
+    font-size: 21px;
+  }
+
+  .variable {
+    font-size: 19px;
+  }
+
+  .keys button {
+    font-size: 17px;
+  }
+
+  .actions button {
+    font-size: 14px;
+  }
+
+  #solution {
+    font-size: 14px;
+  }
+
+  #solution h3 {
+    font-size: 16px;
+  }
+
+  #lab .factor-table th,
+  #lab .factor-table td {
+    padding: 5px;
+    font-size: 14px;
+  }
+
+  .group-panel,
+  .root-panel {
+    padding: 8px;
+  }
+}
+
+@media (max-width: 340px) {
+
+  .answers,
+  .root-grid,
+  .group-grid {
+    grid-template-columns: 1fr;
+  }
+
+  #problem {
+    font-size: 19px;
+  }
+}
+
+</style>
+</head>
+
+<body>
+
+<main id="lab">
+
+  <div class="top">
+
+    <p>
+      Solve the following quadratic equation by factoring.
+      Enter all solutions as integers or simplified fractions.
+    </p>
+
+    <button
+      id="theme"
+      aria-label="Switch to light mode">
+      ☾
+    </button>
+
+  </div>
+
+  <div
+    id="problem"
+    class="panel"
+    aria-live="polite">
+  </div>
+
+  <!-- Answer fields -->
+
+  <div class="answers">
+
+    <div class="answer-box">
+
+      <span class="answer-label" id="label1">
+        First solution
+      </span>
+
+      <div class="answer-row">
+
+        <span class="variable">\(x=\)</span>
+
+        <math-field
+          id="answer1"
+          aria-labelledby="label1"
+          aria-describedby="feedback"
+          math-virtual-keyboard-policy="manual">
+        </math-field>
+
+        <input
+          id="plain1"
+          type="text"
+          aria-labelledby="label1"
+          aria-describedby="feedback"
+          autocomplete="off"
+          hidden>
+
+      </div>
+
+    </div>
+
+    <div class="answer-box">
+
+      <span class="answer-label" id="label2">
+        Second solution
+      </span>
+
+      <div class="answer-row">
+
+        <span class="variable">\(x=\)</span>
+
+        <math-field
+          id="answer2"
+          aria-labelledby="label2"
+          aria-describedby="feedback"
+          math-virtual-keyboard-policy="manual">
+        </math-field>
+
+        <input
+          id="plain2"
+          type="text"
+          aria-labelledby="label2"
+          aria-describedby="feedback"
+          autocomplete="off"
+          hidden>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <p class="note">
+    Solutions may be entered in either order.
+    If there is only one distinct solution,
+    leave one field blank.
+  </p>
+
+  <label class="mode-label">
+
+    <input type="checkbox" id="mode">
+
+    Use plain-text entry
+
+  </label>
+
+  <p id="hint" hidden>
+    Enter integers or simplified fractions,
+    such as -3/4. Do not enter decimals.
+  </p>
+
+  <!-- Mathematical keyboard -->
+
+  <div
+    class="panel keyboard"
+    role="group"
+    aria-label="Mathematical keyboard">
+
+    <div class="keys" id="keys"></div>
+
+    <div class="controls">
+
+      <button
+        data-cmd="moveToPreviousChar"
+        aria-label="Move cursor left">
+        ←
+      </button>
+
+      <button
+        data-cmd="moveToNextChar"
+        aria-label="Move cursor right">
+        →
+      </button>
+
+      <button
+        data-cmd="deleteBackward"
+        aria-label="Backspace">
+        ⌫
+      </button>
+
+      <button id="clear">
+        Clear
+      </button>
+
+    </div>
+
+  </div>
+
+  <!-- Activity controls -->
+
+  <div class="actions">
+
+    <button class="submit" id="submit">
+      Submit
+    </button>
+
+    <button id="next">
+      Try Similar
+    </button>
+
+    <button
+      id="show"
+      aria-expanded="false"
+      aria-controls="solution">
+      Show Solution
+    </button>
+
+  </div>
+
+  <p
+    id="feedback"
+    role="status"
+    aria-live="polite">
+  </p>
+
+  <div
+    id="solution"
+    class="panel"
+    role="region"
+    aria-label="Step-by-step solution"
+    hidden>
+  </div>
+
+</main>
+
+<script>
+
+document.addEventListener('DOMContentLoaded', () => {
+
+  const $ = id => document.getElementById(id);
+
+  const fields = [
+    $('answer1'),
+    $('answer2')
+  ];
+
+  const plains = [
+    $('plain1'),
+    $('plain2')
+  ];
+
+  let textMode = false;
+  let active = 0;
+  let bank = [];
+  let p;
+  let queue = Promise.resolve();
+
+  /* ==================================
+     Randomization
+  ================================== */
+
+  const rand = (a,b) =>
+    a + Math.floor(Math.random() * (b-a+1));
+
+  function shuffle(array) {
+
+    for (let i = array.length-1; i > 0; i--) {
+
+      let j = rand(0,i);
+
+      [array[i],array[j]] =
+        [array[j],array[i]];
+    }
+
+    return array;
+  }
+
+  /* ==================================
+     Greatest common factor
+  ================================== */
+
+  function gcd(a,b) {
+
+    a = Math.abs(a);
+    b = Math.abs(b);
+
+    while (b !== 0) {
+
+      [a,b] = [b,a%b];
+    }
+
+    return a;
+  }
+
+  function gcd3(a,b,c) {
+
+    return gcd(gcd(a,b),c);
+  }
+
+  /* ==================================
+     Exact rational arithmetic
+  ================================== */
+
+  function rational(n,d=1) {
+
+    if (d === 0) return null;
+
+    if (d < 0) {
+
+      n = -n;
+      d = -d;
+    }
+
+    let g = gcd(n,d);
+
+    return {
+      n: n/g,
+      d: d/g
+    };
+  }
+
+  function same(a,b) {
+
+    return !!a &&
+      !!b &&
+      a.n === b.n &&
+      a.d === b.d;
+  }
+
+  function fractionTex(r) {
+
+    if (r.d === 1) {
+
+      return String(r.n);
+    }
+
+    return (r.n < 0 ? '-' : '') +
+      '\\frac{' +
+      Math.abs(r.n) +
+      '}{' +
+      r.d +
+      '}';
+  }
+
+  /* ==================================
+     Mathematical formatting
+  ================================== */
+
+  const tex = s => '\\(' + s + '\\)';
+
+  const sign = n =>
+    n > 0 ? '+' + n :
+    n < 0 ? String(n) : '';
+
+  function xTerm(n) {
+
+    if (n === 1) return 'x';
+    if (n === -1) return '-x';
+    if (n === 0) return '0';
+
+    return n + 'x';
+  }
+
+  function squareTerm(n) {
+
+    if (n === 1) return 'x^2';
+    if (n === -1) return '-x^2';
+    if (n === 0) return '0';
+
+    return n + 'x^2';
+  }
+
+  function signedX(n) {
+
+    if (n === 0) return '';
+
+    return n > 0
+      ? '+' + xTerm(n)
+      : xTerm(n);
+  }
+
+  function polynomial(a,b,c) {
+
+    let result = '';
+
+    if (a !== 0) {
+
+      result += squareTerm(a);
+    }
+
+    if (b !== 0) {
+
+      result += result
+        ? signedX(b)
+        : xTerm(b);
+    }
+
+    if (c !== 0) {
+
+      result += result
+        ? sign(c)
+        : String(c);
+    }
+
+    return result || '0';
+  }
+
+  function factor(u,v) {
+
+    return '(' +
+      xTerm(u) +
+      sign(v) +
+      ')';
+  }
+
+  function outside(g) {
+
+    if (g === 1) return '';
+    if (g === -1) return '-';
+
+    return String(g);
+  }
+
+  function scalarFactor(g,binomial) {
+
+    return outside(g) + binomial;
+  }
+
+  /* ==================================
+     MathJax rendering
+  ================================== */
+
+  function typeset(nodes) {
+
+    queue = queue
+      .catch(() => {})
+      .then(async () => {
+
+        if (window.MathJax?.startup?.promise) {
+
+          await MathJax.startup.promise;
+
+          await MathJax.typesetPromise(nodes);
+        }
+
+      }).catch(() => {});
+  }
+
+  /* ==================================
+     Construct factorable equations
+
+     g(ux + v)(wx + z) = 0
+  ================================== */
+
+  function makeProblem(
+    u,v,w,z,
+    g=1,
+    category='',
+    rearrange=false
+  ) {
+
+    let a = u*w;
+    let b = u*z + v*w;
+    let c = v*z;
+
+    let A = g*a;
+    let B = g*b;
+    let C = g*c;
+
+    let standard =
+      polynomial(A,B,C) + '=0';
+
+    let equation = standard;
+
+    if (rearrange) {
+
+      if (rand(0,1) === 0) {
+
+        equation =
+          polynomial(A,B,0) +
+          '=' + (-C);
+
+      } else {
+
+        equation =
+          polynomial(A,0,C) +
+          '=' + xTerm(-B);
+      }
+    }
+
+    let r1 = rational(-v,u);
+    let r2 = rational(-z,w);
+
+    let roots = same(r1,r2)
+      ? [r1]
+      : [r1,r2];
+
+    return {
+      u,v,w,z,
+      g,
+      a,b,c,
+      A,B,C,
+      category,
+      rearrange,
+      equation,
+      standard,
+      roots,
+      m: u*z,
+      n: v*w
+    };
+  }
+
+  /* ==================================
+     Factorable trinomial pool
+  ================================== */
+
+  function createPool() {
+
+    let pool = [];
+    let seen = new Set();
+
+    for (let u=1; u<=4; u++) {
+
+      for (let w=1; w<=4; w++) {
+
+        if (u*w > 12) continue;
+
+        for (let v=-7; v<=7; v++) {
+
+          if (
+            v === 0 ||
+            gcd(u,v) !== 1
+          ) continue;
+
+          for (let z=-7; z<=7; z++) {
+
+            if (
+              z === 0 ||
+              gcd(w,z) !== 1
+            ) continue;
+
+            let a = u*w;
+            let b = u*z + v*w;
+            let c = v*z;
+
+            if (
+              b === 0 ||
+              Math.abs(b) > 35 ||
+              Math.abs(c) > 42 ||
+              gcd3(a,b,c) !== 1
+            ) continue;
+
+            let key = [a,b,c].join('|');
+
+            if (seen.has(key)) continue;
+
+            seen.add(key);
+
+            pool.push({
+              u,v,w,z,a,b,c,
+              square: u===w && v===z
+            });
+          }
+        }
+      }
+    }
+
+    return pool;
+  }
+
+  /* ==================================
+     Build 60 unique equations
+  ================================== */
+
+  function build() {
+
+    let problems = [];
+    let seen = new Set();
+
+    const pool = createPool();
+
+    function add(q) {
+
+      let key = [q.A,q.B,q.C].join('|');
+
+      if (seen.has(key)) return false;
+
+      seen.add(key);
+      problems.push(q);
+
+      return true;
+    }
+
+    function fill(
+      count,
+      predicate,
+      getGCF,
+      category,
+      rearrange=false
+    ) {
+
+      let candidates = shuffle(
+        pool.filter(predicate)
+      );
+
+      let added = 0;
+
+      for (let q of candidates) {
+
+        let problem = makeProblem(
+          q.u,
+          q.v,
+          q.w,
+          q.z,
+          getGCF(),
+          category,
+          rearrange
+        );
+
+        if (add(problem)) added++;
+
+        if (added === count) break;
+      }
+
+      if (added !== count) {
+
+        throw new Error(
+          'Unable to generate enough problems.'
+        );
+      }
+    }
+
+    /* 12 monic trinomials */
+
+    fill(
+      12,
+      q => q.a===1 && !q.square,
+      () => 1,
+      'monic'
+    );
+
+    /* 12 nonmonic trinomials */
+
+    fill(
+      12,
+      q => q.a>1 && !q.square,
+      () => 1,
+      'nonmonic'
+    );
+
+    /* 8 positive GCF problems */
+
+    fill(
+      8,
+      q => !q.square,
+      () => rand(2,5),
+      'positive-gcf'
+    );
+
+    /* 8 negative common factor problems */
+
+    fill(
+      8,
+      q => !q.square,
+      () => -rand(1,4),
+      'negative-gcf'
+    );
+
+    /* 8 equations not in standard form */
+
+    fill(
+      8,
+      q => !q.square,
+      () => 1,
+      'rearrange',
+      true
+    );
+
+    /* 6 repeated roots */
+
+    fill(
+      6,
+      q => q.square,
+      () => 1,
+      'repeated'
+    );
+
+    /* 6 missing constant term problems */
+
+    let zeroPool = [];
+
+    for (let w=1; w<=6; w++) {
+
+      for (let z=-12; z<=12; z++) {
+
+        if (
+          z===0 ||
+          gcd(w,z)!==1
+        ) continue;
+
+        zeroPool.push({w,z});
+      }
+    }
+
+    shuffle(zeroPool);
+
+    let added = 0;
+
+    for (let q of zeroPool) {
+
+      let problem = makeProblem(
+        1,0,
+        q.w,q.z,
+        rand(1,4),
+        'zero-root'
+      );
+
+      if (add(problem)) added++;
+
+      if (added===6) break;
+    }
+
+    if (problems.length!==60) {
+
+      throw new Error(
+        'Problem bank must contain 60 equations.'
+      );
+    }
+
+    return shuffle(problems);
+  }
+
+  /* ==================================
+     Active answer field
+  ================================== */
+
+  function currentField(index=active) {
+
+    return textMode
+      ? plains[index]
+      : fields[index];
+  }
+
+  function setActive(index) {
+
+    active = index;
+
+    for (let el of [...fields,...plains]) {
+
+      el.classList.remove('active');
+    }
+
+    currentField().classList.add('active');
+  }
+
+  /* ==================================
+     Feedback and reset
+  ================================== */
+
+  function clearFeedback() {
+
+    $('feedback').textContent = '';
+    $('feedback').className = '';
+
+    for (let el of [...fields,...plains]) {
+
+      el.classList.remove(
+        'correct',
+        'incorrect'
+      );
+
+      el.removeAttribute('aria-invalid');
+    }
+  }
+
+  function clearAnswers() {
+
+    for (let i=0; i<2; i++) {
+
+      if (fields[i].setValue) {
+
+        fields[i].setValue('');
+      }
+
+      plains[i].value = '';
+    }
+
+    clearFeedback();
+    setActive(0);
+  }
+
+  function hide() {
+
+    $('solution').hidden = true;
+
+    $('show').textContent =
+      'Show Solution';
+
+    $('show').setAttribute(
+      'aria-expanded',
+      'false'
+    );
+  }
+
+  /* ==================================
+     New equation
+  ================================== */
+
+  function next() {
+
+    if (!bank.length) {
+
+      bank = build();
+    }
+
+    p = bank.pop();
+
+    let el = $('problem');
+
+    window.MathJax?.typesetClear?.([el]);
+
+    el.textContent = tex(p.equation);
+
+    clearAnswers();
+    hide();
+
+    typeset([el]);
+  }
+
+  /* ==================================
+     Normalize mathematical input
+  ================================== */
+
+  function normalize(s) {
+
+    return String(s)
+      .replace(/\\mleft/g,'')
+      .replace(/\\mright/g,'')
+      .replace(/\\left/g,'')
+      .replace(/\\right/g,'')
+      .replace(/\\,/g,'')
+      .replace(/\\!/g,'')
+      .replace(/\\dfrac/g,'\\frac')
+      .replace(/\\tfrac/g,'\\frac')
+      .replace(/−/g,'-')
+      .replace(/\s/g,'');
+  }
+
+  /* ==================================
+     Validate exact simplified answers
+  ================================== */
+
+  function parseAnswer(value) {
+
+    let s = normalize(value);
+
+    if (!s) {
+
+      return {
+        empty:true,
+        valid:false
+      };
+    }
+
+    let n,d;
+
+    if (/^[+-]?\d+$/.test(s)) {
+
+      n = Number(s);
+      d = 1;
+
+    } else {
+
+      let latex = s.match(
+        /^([+-]?)\\frac\{([+-]?\d+)\}\{([+-]?\d+)\}$/
+      );
+
+      let plain = s.match(
+        /^([+-]?\d+)\/([+-]?\d+)$/
+      );
+
+      if (latex) {
+
+        n = Number(latex[2]);
+
+        if (latex[1]==='-') {
+
+          n = -n;
+        }
+
+        d = Number(latex[3]);
+
+      } else if (plain) {
+
+        n = Number(plain[1]);
+        d = Number(plain[2]);
+
+      } else {
+
+        return {
+          empty:false,
+          valid:false
+        };
+      }
+
+      if (
+        !Number.isSafeInteger(n) ||
+        !Number.isSafeInteger(d) ||
+        Math.abs(n)>1000000 ||
+        Math.abs(d)>1000000 ||
+        d<=1 ||
+        gcd(n,d)!==1
+      ) {
+
+        return {
+          empty:false,
+          valid:false
+        };
+      }
+    }
+
+    if (
+      !Number.isSafeInteger(n) ||
+      !Number.isSafeInteger(d) ||
+      Math.abs(n)>1000000 ||
+      d>1000000
+    ) {
+
+      return {
+        empty:false,
+        valid:false
+      };
+    }
+
+    return {
+      empty:false,
+      valid:true,
+      value:rational(n,d)
+    };
+  }
+
+  function getAnswer(index) {
+
+    return textMode
+      ? plains[index].value.trim()
+      : fields[index].getValue('latex');
+  }
+
+  function mark(index,correct) {
+
+    let el = currentField(index);
+
+    el.classList.remove(
+      'correct',
+      'incorrect'
+    );
+
+    el.classList.add(
+      correct ? 'correct' : 'incorrect'
+    );
+
+    el.setAttribute(
+      'aria-invalid',
+      String(!correct)
+    );
+  }
+
+  /* ==================================
+     Submit solutions
+  ================================== */
+
+  function submit() {
+
+    clearFeedback();
+
+    let answers = [
+      parseAnswer(getAnswer(0)),
+      parseAnswer(getAnswer(1))
+    ];
+
+    let entered = answers
+      .map((a,i) => ({...a,index:i}))
+      .filter(a => !a.empty);
+
+    let feedback = $('feedback');
+
+    if (!entered.length) {
+
+      feedback.className = 'bad';
+
+      feedback.textContent =
+        'Enter the solution or solutions.';
+
+      return;
+    }
+
+    if (entered.some(a => !a.valid)) {
+
+      for (let a of entered) {
+
+        mark(
+          a.index,
+          a.valid &&
+          p.roots.some(r => same(r,a.value))
+        );
+      }
+
+      feedback.className = 'bad';
+
+      feedback.textContent =
+        'Enter integers or simplified fractions. Decimals are not accepted.';
+
+      return;
+    }
+
+    let correctCount = 0;
+
+    for (let a of entered) {
+
+      let correct = p.roots.some(
+        r => same(r,a.value)
+      );
+
+      mark(a.index,correct);
+
+      if (correct) correctCount++;
+    }
+
+    /* Repeated root */
+
+    if (p.roots.length===1) {
+
+      let ok =
+        entered.length>=1 &&
+        correctCount===entered.length;
+
+      feedback.className =
+        ok ? 'good' : 'bad';
+
+      feedback.textContent = ok
+        ? 'Correct! This equation has one distinct solution.'
+        : 'Not quite. Check the solution obtained from the repeated factor.';
+
+      return;
+    }
+
+    /* Duplicate roots */
+
+    let duplicate =
+      entered.length===2 &&
+      same(
+        entered[0].value,
+        entered[1].value
+      );
+
+    if (duplicate && correctCount===2) {
+
+      mark(entered[1].index,false);
+
+      feedback.className = 'bad';
+
+      feedback.textContent =
+        'You found one solution. Enter the other distinct solution.';
+
+      return;
+    }
+
+    /* Two distinct roots */
+
+    if (
+      entered.length===2 &&
+      correctCount===2 &&
+      !duplicate
+    ) {
+
+      feedback.className = 'good';
+
+      feedback.textContent =
+        'Correct! Both solutions are correct.';
+
+    } else if (correctCount===1) {
+
+      feedback.className = 'bad';
+
+      feedback.textContent =
+        'One solution is correct. Check the other factor using the zero-product property.';
+
+    } else {
+
+      feedback.className = 'bad';
+
+      feedback.textContent =
+        'Not quite. Factor the quadratic expression and set each variable factor equal to zero.';
+    }
+  }
+
+  /* ==================================
+     Integer factor pairs
+  ================================== */
+
+  function factorPairs(value) {
+
+    let pairs = [];
+
+    let absolute = Math.abs(value);
+
+    for (
+      let i=1;
+      i<=Math.sqrt(absolute);
+      i++
+    ) {
+
+      if (absolute%i!==0) continue;
+
+      let j = absolute/i;
+
+      if (value>0) {
+
+        pairs.push([i,j]);
+        pairs.push([-i,-j]);
+
+      } else {
+
+        pairs.push([i,-j]);
+
+        if (i!==j) {
+
+          pairs.push([-i,j]);
+        }
+      }
+    }
+
+    return pairs;
+  }
+
+  /* ==================================
+     Accessible factor pair table
+  ================================== */
+
+  function createTable(product,sumTarget) {
+
+    let table = document.createElement('table');
+
+    table.className = 'factor-table';
+
+    let caption = document.createElement('caption');
+
+    caption.textContent =
+      'Integer factor pairs of ' + product;
+
+    table.appendChild(caption);
+
+    let head = document.createElement('thead');
+    let header = document.createElement('tr');
+
+    for (let label of [
+      'First factor',
+      'Second factor',
+      'Sum'
+    ]) {
+
+      let th = document.createElement('th');
+
+      th.scope = 'col';
+      th.textContent = label;
+
+      header.appendChild(th);
+    }
+
+    head.appendChild(header);
+    table.appendChild(head);
+
+    let body = document.createElement('tbody');
+
+    for (let [m,n] of factorPairs(product)) {
+
+      let row = document.createElement('tr');
+
+      let sum = m+n;
+
+      for (let value of [m,n,sum]) {
+
+        let td = document.createElement('td');
+
+        td.textContent = String(value);
+
+        row.appendChild(td);
+      }
+
+      if (sum===sumTarget) {
+
+        row.className = 'match';
+
+        row.lastChild.textContent =
+          sum + ' (Match)';
+      }
+
+      body.appendChild(row);
+    }
+
+    table.appendChild(body);
+
+    return table;
+  }
+
+  /* ==================================
+     Create text or math paragraphs
+  ================================== */
+
+  function addParagraph(parent,s) {
+
+    let node = document.createElement('p');
+
+    node.textContent = s;
+
+    parent.appendChild(node);
+
+    return node;
+  }
+
+  function addMath(parent,s) {
+
+    return addParagraph(parent,tex(s));
+  }
+
+  /* ==================================
+     NEW: Detailed factoring by grouping
+
+     First group:
+       ax² + mx
+
+     Second group:
+       nx + c
+
+     Given:
+       a = uw
+       m = uz
+       n = vw
+       c = vz
+
+     First group GCF:
+       ux
+
+     Second group signed GCF:
+       v
+
+     Common binomial:
+       wx + z
+  ================================== */
+
+  function createGroupingPanels(problem) {
+
+    let {
+      a,c,u,v,w,z,m,n
+    } = problem;
+
+    let grid = document.createElement('div');
+
+    grid.className = 'group-grid';
+
+    let common = factor(w,z);
+
+    /* First group */
+
+    let first = document.createElement('div');
+
+    first.className = 'group-panel';
+
+    let firstTitle =
+      document.createElement('h4');
+
+    firstTitle.textContent =
+      'First group';
+
+    first.appendChild(firstTitle);
+
+    addMath(
+      first,
+      squareTerm(a) +
+      signedX(m)
+    );
+
+    addMath(
+      first,
+      '\\text{GCF}=' + xTerm(u)
+    );
+
+    addParagraph(
+      first,
+      'Divide each term by the common factor.'
+    );
+
+    addMath(
+      first,
+      '\\frac{' +
+      squareTerm(a) +
+      '}{' +
+      xTerm(u) +
+      '}=' +
+      xTerm(w)
+    );
+
+    addMath(
+      first,
+      '\\frac{' +
+      xTerm(m) +
+      '}{' +
+      xTerm(u) +
+      '}=' +
+      z
+    );
+
+    addMath(
+      first,
+      '\\boxed{' +
+      xTerm(u) +
+      common +
+      '}'
+    );
+
+    /* Second group */
+
+    let second = document.createElement('div');
+
+    second.className = 'group-panel';
+
+    let secondTitle =
+      document.createElement('h4');
+
+    secondTitle.textContent =
+      'Second group';
+
+    second.appendChild(secondTitle);
+
+    addMath(
+      second,
+      xTerm(n) +
+      sign(c)
+    );
+
+    if (v<0) {
+
+      addMath(
+        second,
+        '\\text{GCF}=' +
+        Math.abs(v)
+      );
+
+      addParagraph(
+        second,
+        'Factor out ' + v +
+        ' so that both groups have the same binomial.'
+      );
+
+    } else {
+
+      addMath(
+        second,
+        '\\text{GCF}=' + v
+      );
+
+      addParagraph(
+        second,
+        'Divide each term by the common factor.'
+      );
+    }
+
+    addMath(
+      second,
+      '\\frac{' +
+      xTerm(n) +
+      '}{' +
+      v +
+      '}=' +
+      xTerm(w)
+    );
+
+    addMath(
+      second,
+      '\\frac{' +
+      c +
+      '}{' +
+      v +
+      '}=' +
+      z
+    );
+
+    addMath(
+      second,
+      '\\boxed{' +
+      scalarFactor(v,common) +
+      '}'
+    );
+
+    grid.appendChild(first);
+    grid.appendChild(second);
+
+    return grid;
+  }
+
+  /* ==================================
+     Solve an individual linear factor
+  ================================== */
+
+  function linearSolution(u,v) {
+
+    let panel = document.createElement('div');
+
+    panel.className = 'root-panel';
+
+    addMath(
+      panel,
+      xTerm(u) + sign(v) + '=0'
+    );
+
+    if (v!==0 && u!==1) {
+
+      addMath(
+        panel,
+        xTerm(u) + '=' + (-v)
+      );
+    }
+
+    if (u!==1) {
+
+      addMath(
+        panel,
+        'x=\\frac{' +
+        (-v) +
+        '}{' +
+        u +
+        '}'
+      );
+    }
+
+    addMath(
+      panel,
+      '\\boxed{x=' +
+      fractionTex(rational(-v,u)) +
+      '}'
+    );
+
+    return panel;
+  }
+
+  /* ==================================
+     UPDATED SHOW SOLUTION
+
+     Detailed factoring explanation
+  ================================== */
+
+  function show() {
+
+    if (!$('solution').hidden) {
+
+      hide();
+      return;
+    }
+
+    let el = $('solution');
+
+    window.MathJax?.typesetClear?.([el]);
+
+    el.replaceChildren();
+
+    let step = 1;
+    let section = el;
+
+    function heading(s) {
+
+      section = document.createElement('div');
+
+      section.className = 'solution-step';
+
+      let h = document.createElement('h3');
+
+      h.textContent =
+        'Step ' + step++ + ': ' + s;
+
+      section.appendChild(h);
+
+      el.appendChild(section);
+    }
+
+    function add(s) {
+
+      addParagraph(section,s);
+    }
+
+    function math(s) {
+
+      addMath(section,s);
+    }
+
+    let {
+      a,b,c,
+      A,B,C,
+      u,v,w,z,
+      g,m,n
+    } = p;
+
+    /* ==================================
+       Standard form
+    ================================== */
+
+    heading(
+      'Write the equation in standard form.'
+    );
+
+    math(p.equation);
+
+    if (p.rearrange) {
+
+      add(
+        'Move all terms to one side so that the equation is equal to zero.'
+      );
+
+      math(p.standard);
+
+    } else {
+
+      add(
+        'The equation is already equal to zero.'
+      );
+    }
+
+    /* ==================================
+       Extract numerical common factor
+    ================================== */
+
+    if (g!==1) {
+
+      heading(
+        'Factor out the common numerical factor.'
+      );
+
+      math(
+        '\\operatorname{GCF}(' +
+        Math.abs(A) + ',' +
+        Math.abs(B) + ',' +
+        Math.abs(C) + ')=' +
+        Math.abs(g)
+      );
+
+      if (g<0) {
+
+        add(
+          'The leading coefficient is negative. Factor out ' +
+          g +
+          ' so that the remaining quadratic expression has a positive leading coefficient.'
+        );
+
+      } else {
+
+        add(
+          'The greatest common factor of the coefficients is ' +
+          g + '.'
+        );
+      }
+
+      math(
+        '\\frac{' + A + '}{' + g + '}=' + a +
+        ',\\quad' +
+        '\\frac{' + B + '}{' + g + '}=' + b
+      );
+
+      math(
+        '\\frac{' + C + '}{' + g + '}=' + c
+      );
+
+      math(
+        outside(g) +
+        '\\left(' +
+        polynomial(a,b,c) +
+        '\\right)=0'
+      );
+
+      add(
+        'Divide both sides by the nonzero common factor.'
+      );
+
+      math(
+        polynomial(a,b,c) + '=0'
+      );
+
+    } else {
+
+      add(
+        'There is no common numerical factor greater than 1.'
+      );
+    }
+
+    /* ==================================
+       Missing constant term
+    ================================== */
+
+    if (c===0) {
+
+      heading(
+        'Factor out the common variable.'
+      );
+
+      math(
+        polynomial(a,b,c) + '=0'
+      );
+
+      add(
+        'Both terms contain the variable x.'
+      );
+
+      math(
+        '\\text{GCF}=x'
+      );
+
+      add(
+        'Divide each term by x to determine the remaining factor.'
+      );
+
+      math(
+        '\\frac{' +
+        squareTerm(a) +
+        '}{x}=' +
+        xTerm(a)
+      );
+
+      math(
+        '\\frac{' +
+        xTerm(b) +
+        '}{x}=' +
+        b
+      );
+
+      math(
+        'x(' +
+        xTerm(a) +
+        sign(b) +
+        ')=0'
+      );
+
+      add(
+        'Do not divide both sides of the equation by x. Doing so could eliminate the solution x = 0.'
+      );
+
+    /* ==================================
+       Factor when a = 1
+    ================================== */
+
+    } else if (a===1) {
+
+      heading(
+        'Identify the two integers needed to factor.'
+      );
+
+      math(
+        'a=1,\\quad b=' +
+        b +
+        ',\\quad c=' +
+        c
+      );
+
+      add(
+        'Since the leading coefficient is 1, find two integers whose product is ' +
+        c +
+        ' and whose sum is ' +
+        b + '.'
+      );
+
+      math('mn=' + c);
+
+      math('m+n=' + b);
+
+      section.appendChild(
+        createTable(c,b)
+      );
+
+      add(
+        'The two integers are ' +
+        v +
+        ' and ' +
+        z + '.'
+      );
+
+      math(
+        '(' + v + ')(' +
+        z + ')=' + c
+      );
+
+      math(
+        '(' + v + ')+(' +
+        z + ')=' + b
+      );
+
+      heading(
+        'Write the factored equation.'
+      );
+
+      add(
+        'Use the two integers as the constant terms of the binomial factors.'
+      );
+
+      math(
+        polynomial(a,b,c) +
+        '=' +
+        factor(u,v) +
+        factor(w,z)
+      );
+
+      math(
+        factor(u,v) +
+        factor(w,z) +
+        '=0'
+      );
+
+    /* ==================================
+       Factor when a > 1
+       Expanded AC method
+    ================================== */
+
+    } else {
+
+      /* Identify coefficients */
+
+      heading(
+        'Identify the coefficients and multiply a and c.'
+      );
+
+      math('ax^2+bx+c=0');
+
+      math(
+        'a=' + a +
+        ',\\quad b=' + b +
+        ',\\quad c=' + c
+      );
+
+      add(
+        'Since the leading coefficient is greater than 1, use the AC method to factor the trinomial.'
+      );
+
+      math(
+        'ac=(' + a + ')(' +
+        c + ')=' + (a*c)
+      );
+
+      /* Find matching factor pair */
+
+      heading(
+        'Find two integers whose product is ac and whose sum is b.'
+      );
+
+      math('mn=' + (a*c));
+
+      math('m+n=' + b);
+
+      section.appendChild(
+        createTable(a*c,b)
+      );
+
+      add(
+        'The two integers are ' +
+        m +
+        ' and ' +
+        n + '.'
+      );
+
+      math(
+        '(' + m + ')(' +
+        n + ')=' + (a*c)
+      );
+
+      math(
+        '(' + m + ')+(' +
+        n + ')=' + b
+      );
+
+      /* Rewrite the middle term */
+
+      heading(
+        'Rewrite the middle term.'
+      );
+
+      add(
+        'Replace the middle term with two terms using the integers identified in the previous step.'
+      );
+
+      let middleSplit =
+        xTerm(m) + signedX(n);
+
+      math(
+        xTerm(b) +
+        '=' +
+        middleSplit
+      );
+
+      math(
+        polynomial(a,b,c) + '=0'
+      );
+
+      math(
+        squareTerm(a) +
+        signedX(m) +
+        signedX(n) +
+        sign(c) +
+        '=0'
+      );
+
+      /* Group terms */
+
+      heading(
+        'Group the first two terms and the last two terms.'
+      );
+
+      let firstGroup =
+        squareTerm(a) +
+        signedX(m);
+
+      let secondGroup =
+        xTerm(n) +
+        sign(c);
+
+      math(
+        '(' +
+        firstGroup +
+        ')+(' +
+        secondGroup +
+        ')=0'
+      );
+
+      /* NEW: Explain each GCF */
+
+      heading(
+        'Factor out the greatest common factor from each group.'
+      );
+
+      add(
+        'Factor each group separately. The goal is to obtain the same binomial expression in both groups.'
+      );
+
+      section.appendChild(
+        createGroupingPanels(p)
+      );
+
+      let common = factor(w,z);
+
+      let secondFactored;
+
+      if (v===1) {
+
+        secondFactored =
+          '+' + common;
+
+      } else if (v===-1) {
+
+        secondFactored =
+          '-' + common;
+
+      } else {
+
+        secondFactored =
+          sign(v) + common;
+      }
+
+      add(
+        'Combine the two factored groups.'
+      );
+
+      math(
+        xTerm(u) +
+        common +
+        secondFactored +
+        '=0'
+      );
+
+      /* NEW: Extract common binomial */
+
+      heading(
+        'Factor out the common binomial.'
+      );
+
+      let highlight =
+        document.createElement('div');
+
+      highlight.className =
+        'common-binomial';
+
+      addParagraph(
+        highlight,
+        'Both groups contain the following common binomial:'
+      );
+
+      addMath(
+        highlight,
+        xTerm(w) + sign(z)
+      );
+
+      section.appendChild(highlight);
+
+      add(
+        'Factor out the common binomial. The remaining factor is formed by combining the expressions that were outside the parentheses.'
+      );
+
+      math(
+        xTerm(u) +
+        common +
+        secondFactored +
+        '=0'
+      );
+
+      math(
+        common +
+        '\\left[' +
+        xTerm(u) +
+        sign(v) +
+        '\\right]=0'
+      );
+
+      math(
+        factor(w,z) +
+        factor(u,v) +
+        '=0'
+      );
+    }
+
+    /* ==================================
+       Zero-product property
+    ================================== */
+
+    heading(
+      'Apply the zero-product property.'
+    );
+
+    add(
+      'If the product of two factors is zero, at least one of the factors must equal zero.'
+    );
+
+    if (p.roots.length===1) {
+
+      math(
+        factor(u,v) +
+        '^2=0'
+      );
+
+      add(
+        'The two binomial factors are identical. Set the repeated factor equal to zero.'
+      );
+
+      math(
+        xTerm(u) +
+        sign(v) +
+        '=0'
+      );
+
+      add(
+        'This equation has one distinct solution.'
+      );
+
+    } else {
+
+      math(
+        xTerm(u) +
+        sign(v) +
+        '=0'
+      );
+
+      add('or');
+
+      math(
+        xTerm(w) +
+        sign(z) +
+        '=0'
+      );
+    }
+
+    /* ==================================
+       Solve each linear equation
+    ================================== */
+
+    heading(
+      'Solve each linear equation.'
+    );
+
+    let rootGrid =
+      document.createElement('div');
+
+    rootGrid.className =
+      'root-grid';
+
+    if (p.roots.length===1) {
+
+      rootGrid.style.gridTemplateColumns =
+        '1fr';
+    }
+
+    rootGrid.appendChild(
+      linearSolution(u,v)
+    );
+
+    if (p.roots.length===2) {
+
+      rootGrid.appendChild(
+        linearSolution(w,z)
+      );
+    }
+
+    section.appendChild(rootGrid);
+
+    /* ==================================
+       State solution set
+    ================================== */
+
+    heading(
+      'State the solution set.'
+    );
+
+    let finalAnswer = p.roots
+      .slice()
+      .sort((r,s) => r.n/r.d-s.n/s.d)
+      .map(fractionTex)
+      .join(',\\;');
+
+    let finalBox =
+      document.createElement('div');
+
+    finalBox.className =
+      'final-answer';
+
+    addMath(
+      finalBox,
+      '\\boxed{\\left\\{' +
+      finalAnswer +
+      '\\right\\}}'
+    );
+
+    section.appendChild(finalBox);
+
+    el.hidden = false;
+
+    $('show').textContent =
+      'Hide Solution';
+
+    $('show').setAttribute(
+      'aria-expanded',
+      'true'
+    );
+
+    typeset([el]);
+  }
+
+  /* ==================================
+     Mathematical keyboard
+  ================================== */
+
+  function insert(value) {
+
+    let el = currentField();
+
+    if (textMode) {
+
+      let a = el.selectionStart;
+      let z = el.selectionEnd;
+
+      el.setRangeText(
+        value,a,z,'end'
+      );
+
+      el.focus();
+
+    } else {
+
+      el.focus();
+      el.insert(value);
+    }
+
+    clearFeedback();
+  }
+
+  const keys = [
+
+    ...[
+      '1','2','3','4','5',
+      '6','7','8','9','0'
+    ].map(v => [v,v,v]),
+
+    ['+','+','Plus'],
+
+    ['-','-','Minus'],
+
+    ['(','(','Open parenthesis'],
+
+    [')',')','Close parenthesis'],
+
+    [
+      '\\frac{\\square}{\\square}',
+      'fraction',
+      'Insert fraction'
+    ]
+  ];
+
+  for (let [display,value,name] of keys) {
+
+    let button =
+      document.createElement('button');
+
+    button.type = 'button';
+
+    button.textContent =
+      tex(display);
+
+    button.setAttribute(
+      'aria-label',
+      name
+    );
+
+    button.onpointerdown = e => {
+
+      e.preventDefault();
+    };
+
+    button.onclick = () => {
+
+      if (value==='fraction') {
+
+        if (textMode) {
+
+          insert('/');
+
+        } else {
+
+          let el = currentField();
+
+          el.focus();
+
+          el.insert(
+            '\\frac{#0}{#?}'
+          );
+
+          clearFeedback();
+        }
+
+      } else {
+
+        insert(value);
+      }
+    };
+
+    $('keys').appendChild(button);
+  }
+
+  /* ==================================
+     Cursor controls
+  ================================== */
+
+  document.querySelectorAll('[data-cmd]')
+    .forEach(button => {
+
+      button.onpointerdown = e => {
+
+        e.preventDefault();
+      };
+
+      button.onclick = () => {
+
+        let el = currentField();
+
+        let command =
+          button.dataset.cmd;
+
+        if (!textMode) {
+
+          el.focus();
+
+          el.executeCommand(command);
+
+        } else {
+
+          let a = el.selectionStart;
+          let z = el.selectionEnd;
+
+          if (command==='deleteBackward') {
+
+            el.setRangeText(
+              '',
+              a===z
+                ? Math.max(0,a-1)
+                : a,
+              z,
+              'end'
+            );
+
+          } else {
+
+            let position;
+
+            if (
+              command==='moveToPreviousChar'
+            ) {
+
+              position = a!==z
+                ? a
+                : Math.max(0,a-1);
+
+            } else {
+
+              position = a!==z
+                ? z
+                : Math.min(
+                    el.value.length,
+                    z+1
+                  );
+            }
+
+            el.setSelectionRange(
+              position,
+              position
+            );
+          }
+
+          el.focus();
+        }
+
+        clearFeedback();
+      };
+    });
+
+  /* ==================================
+     Clear active answer
+  ================================== */
+
+  $('clear').onclick = () => {
+
+    let el = currentField();
+
+    if (textMode) {
+
+      el.value = '';
+
+    } else {
+
+      el.setValue('');
+    }
+
+    el.focus();
+
+    clearFeedback();
+  };
+
+  /* ==================================
+     Plain-text conversion
+  ================================== */
+
+  function toPlain(s) {
+
+    return normalize(s).replace(
+      /\\frac\{([^{}]*)\}\{([^{}]*)\}/g,
+      '$1/$2'
+    );
+  }
+
+  function toLatex(s) {
+
+    let match = s.trim().match(
+      /^([+-]?\d+)\/([+-]?\d+)$/
+    );
+
+    if (match) {
+
+      return '\\frac{' +
+        match[1] +
+        '}{' +
+        match[2] +
+        '}';
+    }
+
+    return s;
+  }
+
+  function mode(v) {
+
+    if (v===textMode) return;
+
+    for (let i=0; i<2; i++) {
+
+      if (v) {
+
+        plains[i].value = fields[i].getValue
+
+          ? toPlain(
+              fields[i].getValue('latex')
+            )
+
+          : '';
+
+      } else if (fields[i].setValue) {
+
+        fields[i].setValue(
+          toLatex(plains[i].value)
+        );
+      }
+
+      fields[i].hidden = v;
+      plains[i].hidden = !v;
+    }
+
+    textMode = v;
+
+    $('mode').checked = v;
+
+    $('hint').hidden = !v;
+
+    setActive(active);
+
+    clearFeedback();
+  }
+
+  $('mode').onchange = e => {
+
+    mode(e.target.checked);
+  };
+
+  /* ==================================
+     Answer field events
+  ================================== */
+
+  for (let i=0; i<2; i++) {
+
+    for (let el of [fields[i],plains[i]]) {
+
+      el.addEventListener('focus',() => {
+
+        setActive(i);
+      });
+
+      el.addEventListener(
+        'input',
+        clearFeedback
+      );
+
+      el.addEventListener('keydown',e => {
+
+        if (e.key==='Enter') {
+
+          e.preventDefault();
+
+          submit();
+        }
+      });
+    }
+  }
+
+  /* ==================================
+     Activity buttons
+  ================================== */
+
+  $('submit').onclick = submit;
+
+  $('next').onclick = next;
+
+  $('show').onclick = show;
+
+  /* ==================================
+     Dark and light mode
+  ================================== */
+
+  $('theme').onclick = () => {
+
+    let light =
+      $('lab').classList.toggle('light');
+
+    $('theme').textContent =
+      light ? '☀' : '☾';
+
+    $('theme').setAttribute(
+      'aria-label',
+      light
+        ? 'Switch to dark mode'
+        : 'Switch to light mode'
+    );
+  };
+
+  /* ==================================
+     Initialize MathLive
+  ================================== */
+
+  if (!customElements.get('math-field')) {
+
+    mode(true);
+
+    $('mode').disabled = true;
+
+  } else {
+
+    for (let field of fields) {
+
+      field.mathVirtualKeyboardPolicy =
+        'manual';
+
+      field.smartFence = true;
+    }
+  }
+
+  /* ==================================
+     Initialize activity
+  ================================== */
+
+  try {
+
+    next();
+
+    typeset([
+      $('keys'),
+      ...document.querySelectorAll('.variable')
+    ]);
+
+  } catch (error) {
+
+    $('feedback').className = 'bad';
+
+    $('feedback').textContent =
+      'The activity could not initialize. Please reload the page.';
+
+    console.error(error);
+  }
+
+});
+
+</script>
+
+</body>
+</html>
