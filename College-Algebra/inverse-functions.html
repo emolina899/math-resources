@@ -2,13 +2,10 @@
 <!doctype html>
 <html lang="en">
 <head>
-
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 
 <title>Inverse Functions Practice</title>
-
-<!-- MathJax configuration -->
 
 <script>
 window.MathJax = {
@@ -24,23 +21,11 @@ window.MathJax = {
 };
 </script>
 
-<!-- MathJax -->
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
 
-<script defer
-src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js">
-</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathlive@0.101.0/dist/mathlive.min.js"></script>
 
-<!-- MathLive -->
-
-<script defer
-src="https://cdn.jsdelivr.net/npm/mathlive@0.101.0/dist/mathlive.min.js">
-</script>
-
-<!-- Math.js -->
-
-<script defer
-src="https://cdn.jsdelivr.net/npm/mathjs@13.2.0/lib/browser/math.js">
-</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjs@13.2.0/lib/browser/math.js"></script>
 
 <style>
 
@@ -50,11 +35,11 @@ src="https://cdn.jsdelivr.net/npm/mathjs@13.2.0/lib/browser/math.js">
 
 body {
   margin:0;
-  padding:8px;
-  font:16px/1.45 Arial,sans-serif;
+  padding:4px;
+  font:16px/1.35 Arial,sans-serif;
 }
 
-/* Default dark mode */
+/* DARK MODE */
 
 #lab {
   --bg:#111827;
@@ -65,18 +50,18 @@ body {
   --bad:#fda4af;
 
   max-width:760px;
-  margin:auto;
-  padding:14px;
+  margin:0 auto 0 0;
+  padding:10px;
   border-radius:12px;
   background:var(--bg);
   color:var(--fg);
   color-scheme:dark;
 }
 
-/* Light mode */
+/* LIGHT MODE */
 
 #lab.light {
-  --bg:#fff;
+  --bg:#ffffff;
   --fg:#172033;
   --panel:#edf2fa;
   --border:#64748b;
@@ -90,16 +75,16 @@ body {
   display:none!important;
 }
 
-/* General buttons */
+/* BUTTONS */
 
 button {
-  font:600 15px Arial;
+  font:600 15px Arial,sans-serif;
   min-height:44px;
   min-width:44px;
   border:1px solid var(--border);
   border-radius:7px;
   background:#35547e;
-  color:white;
+  color:#ffffff;
   cursor:pointer;
   padding:7px;
 }
@@ -108,8 +93,6 @@ button:hover {
   background:#1746a2;
 }
 
-/* Accessible focus indicator */
-
 button:focus-visible,
 input:focus-visible,
 math-field:focus-visible {
@@ -117,7 +100,7 @@ math-field:focus-visible {
   outline-offset:2px;
 }
 
-/* General layout */
+/* GENERAL LAYOUT */
 
 .row {
   display:flex;
@@ -128,105 +111,157 @@ math-field:focus-visible {
 
 .top {
   display:flex;
+  align-items:center;
   justify-content:space-between;
   gap:10px;
+  margin-bottom:6px;
 }
 
 .top p {
-  margin:4px 0;
+  margin:0;
+  text-align:left;
+}
+
+.top button {
+  flex-shrink:0;
+}
+
+/* COMPACT SIDE-BY-SIDE LAYOUT */
+
+.activity-layout {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  gap:10px;
+  align-items:start;
+}
+
+.entry-column,
+.keyboard-column {
+  min-width:0;
 }
 
 .panel {
   background:var(--panel);
-  padding:12px;
+  color:var(--fg);
+  padding:8px;
   border-radius:8px;
-  margin:10px 0;
+  margin:5px 0;
 }
+
+/* FUNCTION AND DOMAIN RESTRICTION */
 
 .problem {
-  font-size:24px;
+  font-size:22px;
+  min-height:52px;
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;
+  flex-wrap:wrap;
+  text-align:left;
+  column-gap:24px;
+  row-gap:6px;
 }
+
+#problem > span {
+  flex:0 0 auto;
+  max-width:100%;
+}
+
+/* ANSWER FIELD */
+
+/* Increased vertical spacing to 36 pixels */
 
 .answer {
-  font-size:24px;
-  margin:12px 0;
+  font-size:21px;
+  margin:36px 0 6px;
+  flex-wrap:nowrap;
+  gap:5px;
 }
 
-/* Mathematical answer field */
+.answer span {
+  flex-shrink:0;
+}
 
 math-field,
 input[type=text] {
-  flex:1 1 200px;
+  flex:1 1 0;
   min-width:0;
   width:100%;
-  min-height:65px;
+  min-height:52px;
   background:var(--bg);
   color:var(--fg);
   border:2px solid var(--border);
   border-radius:8px;
-  padding:10px;
-  font-size:28px;
+  padding:5px;
+  font-size:23px;
 
   --caret-color:#60a5fa;
-
-  /* Updated lighter blue highlight */
-
   --selection-background-color:#2563eb;
   --selection-color:#ffffff;
   --contains-highlight-background-color:#2563eb;
 }
 
-/* Plain-text selection highlight */
+#lab.light math-field {
+  --caret-color:#1d4ed8;
+}
 
 #lab input[type="text"]::selection {
   background-color:#2563eb;
   color:#ffffff;
 }
 
-/* Hide default MathLive controls */
-
 math-field::part(virtual-keyboard-toggle),
 math-field::part(menu-toggle) {
   display:none;
 }
 
-/* Mathematical keyboard */
+/* MATHEMATICAL KEYBOARD */
 
 .keyboard {
-  max-width:500px;
-  margin:10px auto;
-  padding:8px;
+  margin:5px 0;
+  padding:6px;
+  max-width:none;
 }
 
 .keys {
   display:grid;
   grid-template-columns:repeat(6,minmax(0,1fr));
-  gap:5px;
+  gap:4px;
 }
 
 .keys button {
   min-width:0;
-  font-size:19px;
+  font-size:17px;
   background:var(--bg);
   color:var(--fg);
-  padding:3px;
+  padding:2px;
 }
 
 .keys button:hover {
   background:#1746a2;
-  color:white;
+  color:#ffffff;
 }
 
-/* Cursor controls */
+/* CURSOR CONTROLS */
 
 .controls {
   display:grid;
-  grid-template-columns:repeat(4,1fr);
-  gap:5px;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:4px;
   margin-top:5px;
 }
 
-/* Activity controls */
+.controls button {
+  min-width:0;
+  padding:3px;
+}
+
+/* ACTIVITY CONTROLS */
+
+.actions {
+  gap:5px;
+  margin-top:5px;
+}
 
 .actions button {
   flex:1 1 110px;
@@ -236,7 +271,7 @@ math-field::part(menu-toggle) {
   background:#5940b5;
 }
 
-/* Feedback */
+/* FEEDBACK */
 
 .good {
   color:var(--good);
@@ -254,7 +289,16 @@ math-field::part(menu-toggle) {
   border-color:var(--bad)!important;
 }
 
-/* Alternative text entry */
+#feedback {
+  font-weight:bold;
+  margin:5px 0;
+}
+
+#feedback:empty {
+  margin:0;
+}
+
+/* ALTERNATIVE TEXT ENTRY */
 
 label {
   display:flex;
@@ -266,39 +310,67 @@ label {
 label input {
   width:20px;
   height:20px;
+  accent-color:#2563eb;
 }
 
-#feedback {
-  font-weight:bold;
+#hint {
+  font-size:14px;
+  margin:3px 0;
 }
 
-/* Solution display */
+/* SOLUTION DISPLAY */
+
+#solution {
+  font-size:15px;
+  text-align:left;
+}
 
 .solution p {
-  margin:8px 0;
+  margin:4px 0;
+  color:var(--fg);
 }
 
-/* MathJax display */
+/* MATHJAX DISPLAY */
 
 mjx-container {
   max-width:100%;
-  overflow-x:auto;
+  overflow:visible!important;
 }
 
+#problem mjx-container,
+#label mjx-container,
 .keys mjx-container {
   margin:0!important;
 }
 
-/* Responsive mobile layout */
+#problem mjx-container,
+#solution mjx-container {
+  color:var(--fg)!important;
+}
+
+/* RESPONSIVE LAYOUT */
+
+@media(max-width:620px) {
+
+  .activity-layout {
+    grid-template-columns:minmax(0,1fr);
+    gap:0;
+  }
+
+  .keyboard {
+    max-width:440px;
+    margin:4px auto 4px 0;
+  }
+
+  .keys {
+    grid-template-columns:repeat(6,minmax(0,1fr));
+  }
+}
 
 @media(max-width:420px) {
 
   #lab {
-    padding:10px;
-  }
-
-  .keys {
-    grid-template-columns:repeat(4,minmax(0,1fr));
+    padding:8px;
   }
 
   .problem,
@@ -306,6 +378,31 @@ mjx-container {
     font-size:21px;
   }
 
+  math-field,
+  input[type=text] {
+    font-size:21px;
+  }
+}
+
+@media(max-width:360px) {
+
+  .keys {
+    grid-template-columns:repeat(4,minmax(0,1fr));
+  }
+
+  .problem,
+  .answer {
+    font-size:19px;
+  }
+
+  .answer {
+    flex-wrap:wrap;
+  }
+
+  .answer math-field,
+  .answer input[type=text] {
+    flex:1 1 100%;
+  }
 }
 
 </style>
@@ -315,7 +412,7 @@ mjx-container {
 
 <main id="lab">
 
-  <!-- Instructions and theme toggle -->
+  <!-- INSTRUCTIONS -->
 
   <div class="top">
 
@@ -333,94 +430,111 @@ mjx-container {
 
   </div>
 
-  <!-- Given function -->
+  <!-- COMPACT ACTIVITY LAYOUT -->
 
-  <div
-    class="panel problem"
-    id="problem">
-  </div>
+  <div class="activity-layout">
 
-  <!-- Student answer -->
+    <!-- LEFT COLUMN -->
 
-  <div class="row answer">
+    <div class="entry-column">
 
-    <span id="label">
-      \(f^{-1}(x)=\)
-    </span>
+      <!-- GIVEN FUNCTION -->
 
-    <math-field
-      id="answer"
-      aria-label="Inverse function expression"
-      math-virtual-keyboard-policy="manual">
-    </math-field>
+      <div
+        class="panel problem"
+        id="problem"
+        aria-live="polite">
+      </div>
 
-    <input
-      id="plain"
-      type="text"
-      aria-label="Inverse function expression in plain text"
-      autocomplete="off"
-      hidden>
+      <!-- STUDENT ANSWER -->
 
-  </div>
+      <div class="row answer">
 
-  <!-- Alternative text entry -->
+        <span id="label">
+          \(f^{-1}(x)=\)
+        </span>
 
-  <label>
+        <math-field
+          id="answer"
+          aria-label="Inverse function expression"
+          math-virtual-keyboard-policy="manual">
+        </math-field>
 
-    <input
-      type="checkbox"
-      id="mode">
+        <input
+          id="plain"
+          type="text"
+          aria-label="Inverse function expression in plain text"
+          autocomplete="off"
+          hidden>
 
-    Use plain-text entry
+      </div>
 
-  </label>
+      <!-- ALTERNATIVE TEXT ENTRY -->
 
-  <p id="hint" hidden>
-    Use / for fractions, ^ for powers,
-    sqrt(x) and cbrt(x) for radicals.
-  </p>
+      <label>
 
-  <!-- Mathematical keyboard -->
+        <input
+          type="checkbox"
+          id="mode">
 
-  <div
-    class="panel keyboard"
-    role="group"
-    aria-label="Mathematical keyboard">
+        Use plain-text entry
 
-    <div
-      class="keys"
-      id="keys">
-    </div>
+      </label>
 
-    <div class="controls">
-
-      <button
-        data-cmd="moveToPreviousChar"
-        aria-label="Move cursor left">
-        ←
-      </button>
-
-      <button
-        data-cmd="moveToNextChar"
-        aria-label="Move cursor right">
-        →
-      </button>
-
-      <button
-        data-cmd="deleteBackward"
-        aria-label="Backspace">
-        ⌫
-      </button>
-
-      <button id="clear">
-        Clear
-      </button>
+      <p id="hint" hidden>
+        Use / for fractions, ^ for powers,
+        sqrt(x) and cbrt(x) for radicals.
+      </p>
 
     </div>
 
+    <!-- RIGHT COLUMN -->
+
+    <div class="keyboard-column">
+
+      <div
+        class="panel keyboard"
+        role="group"
+        aria-label="Mathematical keyboard">
+
+        <div
+          class="keys"
+          id="keys">
+        </div>
+
+        <div class="controls">
+
+          <button
+            data-cmd="moveToPreviousChar"
+            aria-label="Move cursor left">
+            ←
+          </button>
+
+          <button
+            data-cmd="moveToNextChar"
+            aria-label="Move cursor right">
+            →
+          </button>
+
+          <button
+            data-cmd="deleteBackward"
+            aria-label="Backspace">
+            ⌫
+          </button>
+
+          <button id="clear">
+            Clear
+          </button>
+
+        </div>
+
+      </div>
+
+    </div>
+
   </div>
 
-  <!-- Activity controls -->
+  <!-- ACTIVITY CONTROLS -->
 
   <div class="row actions">
 
@@ -436,13 +550,14 @@ mjx-container {
 
     <button
       id="show"
-      aria-expanded="false">
+      aria-expanded="false"
+      aria-controls="solution">
       Show Solution
     </button>
 
   </div>
 
-  <!-- Feedback -->
+  <!-- FEEDBACK -->
 
   <p
     id="feedback"
@@ -450,11 +565,13 @@ mjx-container {
     aria-live="polite">
   </p>
 
-  <!-- Step-by-step solution -->
+  <!-- STEP-BY-STEP SOLUTION -->
 
   <div
     id="solution"
     class="panel solution"
+    role="region"
+    aria-label="Step-by-step solution"
     hidden>
   </div>
 
@@ -474,9 +591,7 @@ let bank=[];
 let p;
 let queue=Promise.resolve();
 
-/* ====================================
-   Randomization utilities
-==================================== */
+/* RANDOMIZATION UTILITIES */
 
 const rand=(a,b)=>
   a+Math.floor(Math.random()*(b-a+1));
@@ -486,15 +601,15 @@ const nz=()=>{
   let n;
 
   do {
+
     n=rand(-8,8);
+
   }while(!n);
 
   return n;
 };
 
-/* ====================================
-   Mathematical formatting
-==================================== */
+/* MATHEMATICAL FORMATTING */
 
 const sg=n=>
   n>0?'+'+n:n<0?String(n):'';
@@ -514,9 +629,7 @@ const co=(a,v)=>
 const tex=s=>
   '\\('+s+'\\)';
 
-/* ====================================
-   MathJax rendering
-==================================== */
+/* MATHJAX RENDERING */
 
 function typeset(nodes){
 
@@ -531,11 +644,14 @@ function typeset(nodes){
         await MathJax.typesetPromise(nodes);
       }
 
-    }).catch(()=>{});
+    }).catch(error=>{
+
+      console.warn(error);
+    });
 }
 
 /* ====================================
-   Generate inverse function problems
+   GENERATE INVERSE FUNCTION PROBLEMS
 ==================================== */
 
 function make(t){
@@ -556,27 +672,32 @@ function make(t){
   let valid=x=>true;
   let ev;
 
-  /* ----------------------------------
-     Type 1: Linear functions
-
-     f(x) = (ax + k)/d
-  ---------------------------------- */
+  /* TYPE 1: LINEAR FUNCTIONS */
 
   if(t===0){
 
     f=d===1
+
       ?co(a,'x')+sg(k)
+
       :fr(co(a,'x')+sg(k),d);
 
     sw=d===1
+
       ?co(a,'y')+sg(k)
+
       :fr(co(a,'y')+sg(k),d);
 
     inv=
+
       (a<0?'-':'')+
+
       fr(
+
         co(d,'x')+sg(-k),
+
         Math.abs(a)
+
       );
 
     steps=[
@@ -592,11 +713,7 @@ function make(t){
     ev=x=>(d*x-k)/a;
   }
 
-  /* ----------------------------------
-     Type 2: Rational functions
-
-     f(x) = a/(x-h) + k
-  ---------------------------------- */
+  /* TYPE 2: RATIONAL FUNCTIONS */
 
   else if(t===1){
 
@@ -631,11 +748,7 @@ function make(t){
     ev=x=>a/(x-k)+h;
   }
 
-  /* ----------------------------------
-     Type 3: Cubic functions
-
-     f(x) = (x-h)^3 + k
-  ---------------------------------- */
+  /* TYPE 3: CUBIC FUNCTIONS */
 
   else if(t===2){
 
@@ -661,11 +774,7 @@ function make(t){
     ev=x=>Math.cbrt(x-k)+h;
   }
 
-  /* ----------------------------------
-     Type 4: Cube root functions
-
-     f(x) = cube root(x-h) + k
-  ---------------------------------- */
+  /* TYPE 4: CUBE ROOT FUNCTIONS */
 
   else if(t===3){
 
@@ -691,14 +800,7 @@ function make(t){
     ev=x=>(x-k)**3+h;
   }
 
-  /* ----------------------------------
-     Type 5: Restricted quadratics
-
-     f(x) = (x-h)^2 + k
-
-     Includes both restrictions:
-     x >= h and x <= h
-  ---------------------------------- */
+  /* TYPE 5: RESTRICTED QUADRATICS */
 
   else {
 
@@ -711,13 +813,17 @@ function make(t){
       '('+sh('y',h)+')^2'+sg(k);
 
     inv=
+
       (s<0?'-':'')+
+
       rt(sh('x',k))+sg(h);
 
     domain=
+
       'x'+(s>0?'\\ge ':'\\le ')+h;
 
     idomain=
+
       'x\\ge '+k;
 
     steps=[
@@ -753,9 +859,9 @@ function make(t){
 }
 
 /* ====================================
-   Build 60 randomized problems
+   BUILD 60 RANDOMIZED PROBLEMS
 
-   12 problems from each category.
+   12 PROBLEMS FROM EACH CATEGORY
 ==================================== */
 
 function build(){
@@ -774,6 +880,7 @@ function build(){
       let key=q.f+'|'+q.domain;
 
       if(seen.has(key)){
+
         continue;
       }
 
@@ -785,7 +892,7 @@ function build(){
     }
   }
 
-  /* Shuffle problem bank */
+  /* SHUFFLE PROBLEM BANK */
 
   for(let i=b.length-1;i>0;i--){
 
@@ -797,32 +904,32 @@ function build(){
   return b;
 }
 
-/* ====================================
-   Clear feedback
-==================================== */
+/* CLEAR FEEDBACK */
 
 function clearFeedback(){
 
   $('feedback').textContent='';
+  $('feedback').className='';
 
   for(let e of [field,plain]){
 
     e.classList.remove(
+
       'correct',
       'incorrect'
+
     );
 
     e.removeAttribute('aria-invalid');
   }
 }
 
-/* ====================================
-   Clear answer field
-==================================== */
+/* CLEAR ANSWER FIELD */
 
 function clear(){
 
   if(field.setValue){
+
     field.setValue('');
   }
 
@@ -831,9 +938,7 @@ function clear(){
   clearFeedback();
 }
 
-/* ====================================
-   Hide solution
-==================================== */
+/* HIDE SOLUTION */
 
 function hide(){
 
@@ -843,21 +948,21 @@ function hide(){
     'Show Solution';
 
   $('show').setAttribute(
+
     'aria-expanded',
     'false'
+
   );
 }
 
 /* ====================================
-   Generate new problem
-
-   Includes spacing between the
-   function and domain restriction.
+   GENERATE NEW PROBLEM
 ==================================== */
 
 function next(){
 
   if(!bank.length){
+
     bank=build();
   }
 
@@ -867,10 +972,26 @@ function next(){
 
   window.MathJax?.typesetClear?.([el]);
 
-  el.textContent=tex(
-    'f(x)='+p.f+
-    (p.domain?',\\qquad '+p.domain:'')
-  );
+  el.replaceChildren();
+
+  /* FUNCTION DISPLAY */
+
+  const formula=document.createElement('span');
+
+  formula.textContent=tex('f(x)='+p.f);
+
+  el.append(formula);
+
+  /* DOMAIN RESTRICTION */
+
+  if(p.domain){
+
+    const restriction=document.createElement('span');
+
+    restriction.textContent=tex(p.domain);
+
+    el.append(restriction);
+  }
 
   hide();
 
@@ -880,8 +1001,8 @@ function next(){
 }
 
 /* ====================================
-   Convert MathLive LaTeX to an
-   evaluable algebraic expression
+   CONVERT MATHLIVE LATEX TO AN
+   EVALUABLE ALGEBRAIC EXPRESSION
 ==================================== */
 
 function convert(s){
@@ -903,12 +1024,14 @@ function convert(s){
   function group(){
 
     if(s[i++]!=='{'){
+
       throw Error();
     }
 
     let v=parse('}');
 
     if(s[i++]!=='}'){
+
       throw Error();
     }
 
@@ -921,7 +1044,7 @@ function convert(s){
 
     while(i<s.length&&s[i]!==stop){
 
-      /* Fractions */
+      /* FRACTIONS */
 
       if(s.startsWith('\\frac',i)){
 
@@ -934,7 +1057,7 @@ function convert(s){
         out+='(('+a+')/('+b+'))';
       }
 
-      /* Square and cube roots */
+      /* SQUARE AND CUBE ROOTS */
 
       else if(s.startsWith('\\sqrt',i)){
 
@@ -952,14 +1075,14 @@ function convert(s){
         out+=fn+'('+group()+')';
       }
 
-      /* Exponents and grouped expressions */
+      /* EXPONENTS AND GROUPED EXPRESSIONS */
 
       else if(s[i]==='{'){
 
         out+='('+group()+')';
       }
 
-      /* Unsupported symbols */
+      /* UNSUPPORTED SYMBOLS */
 
       else if(s[i]==='\\'||s[i]==='}'){
 
@@ -978,16 +1101,12 @@ function convert(s){
   return parse(null);
 }
 
-/* ====================================
-   Mathematical expression validation
-
-   Allows numbers, x, arithmetic,
-   exponents, square roots and cube roots.
-==================================== */
+/* MATHEMATICAL EXPRESSION VALIDATION */
 
 function compile(s){
 
   if(s.length>300){
+
     throw Error();
   }
 
@@ -996,43 +1115,62 @@ function compile(s){
   node.traverse((n,path,parent)=>{
 
     if(
+
       n.type==='ConstantNode'&&
       typeof n.value==='number'&&
       Number.isFinite(n.value)
+
     ){
+
       return;
     }
 
     if(n.type==='ParenthesisNode'){
+
       return;
     }
 
     if(
+
       n.type==='OperatorNode'&&
       ['+','-','*','/','^'].includes(n.op)
+
     ){
+
       return;
     }
 
     if(
+
       n.type==='SymbolNode'&&
+
       (
+
         n.name==='x'||
+
         (
+
           parent?.type==='FunctionNode'&&
           parent.fn===n&&
           ['sqrt','cbrt'].includes(n.name)
+
         )
+
       )
+
     ){
+
       return;
     }
 
     if(
+
       n.type==='FunctionNode'&&
       ['sqrt','cbrt'].includes(n.fn.name)&&
       n.args.length===1
+
     ){
+
       return;
     }
 
@@ -1044,7 +1182,7 @@ function compile(s){
 }
 
 /* ====================================
-   Submit and check answer
+   SUBMIT AND CHECK ANSWER
 ==================================== */
 
 function submit(){
@@ -1057,7 +1195,9 @@ function submit(){
   try {
 
     let s=textMode
+
       ?plain.value.trim()
+
       :convert(field.getValue('latex'));
 
     if(!s){
@@ -1075,13 +1215,16 @@ function submit(){
 
       let c=compile(s);
 
-      /* Integer and noninteger test values */
+      /* INTEGER AND NONINTEGER TEST VALUES */
 
       let points=[
 
         ...Array.from(
+
           {length:61},
+
           (_,i)=>i-30
+
         ),
 
         p.k,
@@ -1091,14 +1234,16 @@ function submit(){
         p.k-.001,
 
         ...Array.from(
+
           {length:25},
+
           ()=>Math.random()*100-50
+
         )
 
       ];
 
-      /* Evaluate only within the
-         expected inverse domain */
+      /* EVALUATE WITHIN EXPECTED DOMAIN */
 
       ok=points.filter(p.valid).every(x=>{
 
@@ -1107,16 +1252,23 @@ function submit(){
         let z=p.ev(x);
 
         return (
+
           typeof y==='number'&&
+
           Number.isFinite(y)&&
+
           Math.abs(y-z)<=
+
           1e-8*Math.max(1,Math.abs(z))
+
         );
 
       });
 
       msg=ok
+
         ?'Correct!'
+
         :'Not quite. Interchange x and y, then solve for y.';
     }
 
@@ -1129,22 +1281,28 @@ function submit(){
   let el=textMode?plain:field;
 
   el.classList.add(
+
     ok?'correct':'incorrect'
+
   );
 
   el.setAttribute(
+
     'aria-invalid',
+
     String(!ok)
+
   );
 
   $('feedback').className=
+
     ok?'good':'bad';
 
   $('feedback').textContent=msg;
 }
 
 /* ====================================
-   Step-by-step solution
+   STEP-BY-STEP SOLUTION
 ==================================== */
 
 function show(){
@@ -1171,26 +1329,28 @@ function show(){
     el.append(q);
   }
 
-  /* Step 1 */
+  /* STEP 1 */
 
   add('Step 1: Replace f(x) with y.');
 
   add(tex('y='+p.f));
 
-  /* Step 2 */
+  /* STEP 2 */
 
   add('Step 2: Interchange x and y.');
 
   add(tex('x='+p.sw));
 
-  /* Step 3 */
+  /* STEP 3 */
 
   add('Step 3: Solve for y.');
 
   if(p.t===4){
 
     add(
+
       'Choose the square root branch that matches the original domain restriction.'
+
     );
   }
 
@@ -1198,41 +1358,40 @@ function show(){
 
   add(tex('y='+p.inv));
 
-  /* Step 4 */
+  /* STEP 4 */
 
   add('Step 4: Write the inverse.');
 
   add(tex('f^{-1}(x)='+p.inv));
 
-  /* Inverse domain */
+  /* INVERSE DOMAIN */
 
   if(p.idomain){
 
     add(
+
       'Inverse domain: '+tex(p.idomain)
+
     );
   }
 
   el.hidden=false;
 
-  $('show').textContent='Hide Solution';
+  $('show').textContent=
+    'Hide Solution';
 
   $('show').setAttribute(
+
     'aria-expanded',
     'true'
+
   );
 
   typeset([el]);
 }
 
 /* ====================================
-   Mathematical keyboard
-
-   Each key contains:
-   Display notation
-   MathLive insertion
-   Plain-text insertion
-   Accessible label
+   MATHEMATICAL KEYBOARD
 ==================================== */
 
 const keys=[
@@ -1280,9 +1439,11 @@ const keys=[
   ],
 
   ...[
+
     '7','8','9',
     '+','-','(',
     '4','5','6'
+
   ].map(v=>[v,v,v,v]),
 
   [
@@ -1300,7 +1461,9 @@ const keys=[
   ],
 
   ...[
+
     ')','1','2','3','0','.'
+
   ].map(v=>[v,v,v,v]),
 
   [
@@ -1312,9 +1475,7 @@ const keys=[
 
 ];
 
-/* ====================================
-   Generate keyboard buttons
-==================================== */
+/* GENERATE KEYBOARD BUTTONS */
 
 for(let [l,v,t,name] of keys){
 
@@ -1326,7 +1487,7 @@ for(let [l,v,t,name] of keys){
 
   b.setAttribute('aria-label',name);
 
-  /* Preserve cursor position */
+  /* PRESERVE CURSOR POSITION */
 
   b.onpointerdown=e=>e.preventDefault();
 
@@ -1339,17 +1500,23 @@ for(let [l,v,t,name] of keys){
       let z=plain.selectionEnd;
 
       plain.setRangeText(
+
         t,a,z,'end'
+
       );
 
-      /* Move cursor into templates */
+      /* MOVE CURSOR INTO TEMPLATES */
 
       if(
+
         ['()/()','sqrt()','cbrt()','^()']
+
           .includes(t)
+
       ){
 
         let pos=
+
           a+t.indexOf('(')+1;
 
         plain.setSelectionRange(pos,pos);
@@ -1363,7 +1530,9 @@ for(let [l,v,t,name] of keys){
       field.focus();
 
       field.insert(v,{
+
         selectionMode:'placeholder'
+
       });
     }
 
@@ -1373,15 +1542,14 @@ for(let [l,v,t,name] of keys){
   $('keys').append(b);
 }
 
-/* ====================================
-   Cursor navigation and backspace
-==================================== */
+/* CURSOR NAVIGATION AND BACKSPACE */
 
 document.querySelectorAll('[data-cmd]')
 
   .forEach(b=>{
 
     b.onpointerdown=
+
       e=>e.preventDefault();
 
     b.onclick=()=>{
@@ -1404,21 +1572,32 @@ document.querySelectorAll('[data-cmd]')
         if(c==='deleteBackward'){
 
           plain.setRangeText(
+
             '',
+
             a===z?Math.max(0,a-1):a,
+
             z,
+
             'end'
+
           );
         }
 
         else {
 
           let n=
+
             c==='moveToPreviousChar'
+
               ?Math.max(0,a-1)
+
               :Math.min(
+
                 plain.value.length,
+
                 z+1
+
               );
 
           plain.setSelectionRange(n,n);
@@ -1431,9 +1610,7 @@ document.querySelectorAll('[data-cmd]')
     };
   });
 
-/* ====================================
-   Alternative plain-text entry
-==================================== */
+/* ALTERNATIVE PLAIN-TEXT ENTRY */
 
 function mode(v){
 
@@ -1455,9 +1632,7 @@ $('mode').onchange=e=>{
   mode(e.target.checked);
 };
 
-/* ====================================
-   Activity button events
-==================================== */
+/* ACTIVITY BUTTON EVENTS */
 
 $('clear').onclick=()=>{
 
@@ -1472,13 +1647,16 @@ $('submit').onclick=submit;
 
 $('show').onclick=show;
 
-/* Submit using Enter */
+/* SUBMIT USING ENTER */
 
 for(let e of [field,plain]){
 
   e.addEventListener(
+
     'input',
+
     clearFeedback
+
   );
 
   e.addEventListener('keydown',e=>{
@@ -1492,31 +1670,36 @@ for(let e of [field,plain]){
   });
 }
 
-/* ====================================
-   Light and dark mode
-==================================== */
+/* LIGHT AND DARK MODE */
 
 $('theme').onclick=()=>{
 
   let l=
+
     $('lab').classList.toggle('light');
 
   $('theme').textContent=
+
     l?'☀':'☾';
 
   $('theme').setAttribute(
+
     'aria-label',
+
     l
+
       ?'Switch to dark mode'
+
       :'Switch to light mode'
+
   );
 };
 
 /* ====================================
-   Initialize MathLive
+   INITIALIZE MATHLIVE
 
-   If MathLive fails to load,
-   enable plain-text entry.
+   ENABLE PLAIN-TEXT ENTRY IF
+   MATHLIVE FAILS TO LOAD
 ==================================== */
 
 if(!customElements.get('math-field')){
@@ -1529,20 +1712,22 @@ if(!customElements.get('math-field')){
 else {
 
   field.mathVirtualKeyboardPolicy=
+
     'manual';
 
   field.smartFence=true;
 }
 
-/* ====================================
-   Initialize activity
-==================================== */
+/* INITIALIZE ACTIVITY */
 
 next();
 
 typeset([
+
   $('label'),
+
   $('keys')
+
 ]);
 
 });
