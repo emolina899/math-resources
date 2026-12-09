@@ -1,0 +1,1687 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Adding Complex Numbers</title>
+
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['\\(', '\\)']]
+  },
+  options: {
+    skipHtmlTags: [
+      'script', 'noscript', 'style',
+      'textarea', 'pre', 'code', 'math-field'
+    ]
+  }
+};
+</script>
+
+<script defer
+  src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js">
+</script>
+
+<script defer
+  src="https://cdn.jsdelivr.net/npm/mathlive@0.101.0/dist/mathlive.min.js">
+</script>
+
+<style>
+
+/* =====================================
+   COLORS AND THEMES
+===================================== */
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font: 16px Arial, sans-serif;
+  background: #262522;
+  color: #f5f0e8;
+  color-scheme: dark;
+
+  --panel: #35332f;
+  --text: #f5f0e8;
+  --border: #a69b8e;
+  --accent: #d99070;
+  --button: #262522;
+
+  --good: #a6d6ae;
+  --bad: #ffb4a9;
+
+  --real-bg: #365c46;
+  --real-text: #ffffff;
+  --real-border: #a6d6ae;
+
+  --imaginary-bg: #76501f;
+  --imaginary-text: #ffffff;
+  --imaginary-border: #f5ca80;
+}
+
+body.light {
+  background: #f5f2eb;
+  color: #292524;
+  color-scheme: light;
+
+  --panel: #ffffff;
+  --text: #292524;
+  --border: #827970;
+  --accent: #a4472d;
+  --button: #ffffff;
+
+  --good: #28613d;
+  --bad: #a12626;
+
+  --real-bg: #dcebdd;
+  --real-text: #214b32;
+  --real-border: #39734c;
+
+  --imaginary-bg: #fce8bd;
+  --imaginary-text: #65410c;
+  --imaginary-border: #936018;
+}
+
+/* =====================================
+   GENERAL LAYOUT
+===================================== */
+
+main {
+  max-width: 720px;
+  padding: 14px;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0;
+}
+
+.panel {
+  background: var(--panel);
+  border-radius: 10px;
+  padding: 14px;
+  margin: 10px 0;
+}
+
+p {
+  line-height: 1.5;
+  margin: 8px 0;
+}
+
+label {
+  display: block;
+  margin: 10px 0 8px;
+}
+
+#problem {
+  font-size: 1.45em;
+  min-height: 60px;
+  display: flex;
+  align-items: center;
+}
+
+#feedback {
+  min-height: 24px;
+  line-height: 1.5;
+}
+
+#solution {
+  overflow-wrap: anywhere;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* =====================================
+   BUTTONS
+===================================== */
+
+button,
+input {
+  font: inherit;
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 8px 12px;
+  min-height: 44px;
+}
+
+button {
+  cursor: pointer;
+  min-width: 44px;
+}
+
+button:hover {
+  border-color: var(--accent);
+}
+
+button.primary {
+  background: var(--accent);
+  color: var(--button);
+  border-color: var(--accent);
+  font-weight: bold;
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+input {
+  width: 100%;
+}
+
+svg {
+  vertical-align: middle;
+}
+
+/* =====================================
+   MATHLIVE ANSWER FIELD
+===================================== */
+
+math-field {
+  display: block;
+  width: 100%;
+  min-height: 58px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--panel);
+  color: var(--text);
+  font-size: 24px;
+
+  --caret-color: var(--text);
+}
+
+math-field:focus-within {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+math-field::part(virtual-keyboard-toggle),
+math-field::part(menu-toggle) {
+  display: none;
+}
+
+/* =====================================
+   BLUE SELECTION HIGHLIGHTING
+===================================== */
+
+body:not(.light) math-field {
+  --selection-background-color: #285a9e;
+  --selection-color: #ffffff;
+  --contains-highlight-background-color: #285a9e;
+  --placeholder-color: #bfdbfe;
+}
+
+body.light math-field {
+  --selection-background-color: #bfdbfe;
+  --selection-color: #172554;
+  --contains-highlight-background-color: #bfdbfe;
+  --placeholder-color: #172554;
+}
+
+body:not(.light) input::selection {
+  background: #285a9e;
+  color: #ffffff;
+}
+
+body.light input::selection {
+  background: #bfdbfe;
+  color: #172554;
+}
+
+/* =====================================
+   MATHJAX MATHEMATICAL KEYBOARD
+===================================== */
+
+.keyboard {
+  gap: 6px;
+}
+
+.keyboard button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-width: 44px;
+  min-height: 46px;
+  padding: 8px;
+  font-size: 18px;
+}
+
+.keyboard mjx-container {
+  margin: 0 !important;
+  font-size: 115% !important;
+  pointer-events: none;
+}
+
+.keyboard svg {
+  pointer-events: none;
+}
+
+#toggleInput,
+#hint {
+  font-size: 14px;
+}
+
+/* =====================================
+   WORKED SOLUTIONS
+===================================== */
+
+.step {
+  margin: 14px 0;
+}
+
+.step-heading {
+  font-weight: bold;
+  margin-bottom: 8px;
+}
+
+.equation {
+  font-size: 1.1em;
+  padding: 5px 0;
+}
+
+.term-groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 12px 0;
+}
+
+.term-group {
+  flex: 1 1 160px;
+  border: 2px solid;
+  border-radius: 8px;
+  padding: 12px;
+}
+
+.term-group.real {
+  background: var(--real-bg);
+  color: var(--real-text);
+  border-color: var(--real-border);
+}
+
+.term-group.imaginary {
+  background: var(--imaginary-bg);
+  color: var(--imaginary-text);
+  border-color: var(--imaginary-border);
+}
+
+.term-label {
+  font-size: 14px;
+  font-weight: bold;
+  margin-bottom: 8px;
+}
+
+.term-math {
+  font-size: 1.15em;
+}
+
+.final-answer {
+  border: 2px solid var(--accent);
+  border-radius: 8px;
+  padding: 12px;
+  margin-top: 12px;
+  font-size: 1.2em;
+}
+
+/* =====================================
+   MOBILE RESPONSIVENESS
+===================================== */
+
+@media (max-width: 480px) {
+
+  main {
+    padding: 12px;
+  }
+
+  .row {
+    gap: 6px;
+  }
+
+  button {
+    padding: 8px 10px;
+  }
+
+  math-field {
+    font-size: 22px;
+  }
+
+  #problem {
+    font-size: 1.25em;
+  }
+}
+
+</style>
+</head>
+
+<body>
+
+<main>
+
+  <div class="top">
+
+    <strong>Add the complex numbers.</strong>
+
+    <button
+      id="theme"
+      aria-label="Switch to light mode">
+    </button>
+
+  </div>
+
+  <p>
+    Express your answer in standard form
+    <span class="math-label">\(a+bi\)</span>.
+  </p>
+
+  <div
+    id="problem"
+    class="panel"
+    aria-live="polite">
+  </div>
+
+  <label
+    id="answerLabel"
+    for="fallback">
+    Your answer
+  </label>
+
+  <!-- MATHLIVE ANSWER FIELD -->
+
+  <math-field
+    id="answer"
+    class="mathjax_ignore"
+    aria-labelledby="answerLabel"
+    math-virtual-keyboard-policy="manual"
+    hidden>
+  </math-field>
+
+  <!-- PLAIN TEXT ALTERNATIVE -->
+
+  <input
+    id="fallback"
+    aria-labelledby="answerLabel"
+    autocomplete="off"
+    autocapitalize="off"
+    spellcheck="false">
+
+  <!-- =================================
+       MATHJAX KEYBOARD
+
+       MathJax renders the button labels.
+       MathLive inserts the symbols.
+  ================================== -->
+
+  <div
+    id="keyboard"
+    class="row keyboard"
+    role="group"
+    aria-label="Mathematical keyboard">
+
+    <button
+      data-in="i"
+      aria-label="Imaginary unit i">
+
+      <span aria-hidden="true">\(i\)</span>
+
+    </button>
+
+    <button
+      data-in="+"
+      aria-label="Plus">
+
+      <span aria-hidden="true">\(+\)</span>
+
+    </button>
+
+    <button
+      data-in="-"
+      aria-label="Minus">
+
+      <span aria-hidden="true">\(-\)</span>
+
+    </button>
+
+    <button
+      data-in="("
+      aria-label="Left parenthesis">
+
+      <span aria-hidden="true">\((\)</span>
+
+    </button>
+
+    <button
+      data-in=")"
+      aria-label="Right parenthesis">
+
+      <span aria-hidden="true">\()\)</span>
+
+    </button>
+
+    <button
+      id="left"
+      aria-label="Move cursor left">
+
+      <span aria-hidden="true">
+        \(\leftarrow\)
+      </span>
+
+    </button>
+
+    <button
+      id="right"
+      aria-label="Move cursor right">
+
+      <span aria-hidden="true">
+        \(\rightarrow\)
+      </span>
+
+    </button>
+
+    <button
+      id="erase"
+      aria-label="Delete previous character">
+
+      <svg
+        width="22"
+        height="22"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true">
+
+        <path d="M9 4H21V20H9L2 12Z"/>
+
+        <path d="M12 9L18 15"/>
+
+        <path d="M18 9L12 15"/>
+
+      </svg>
+
+    </button>
+
+  </div>
+
+  <p id="hint">
+    Use i for the imaginary unit.
+    Example: 5-3i
+  </p>
+
+  <button
+    id="toggleInput"
+    hidden>
+
+    Mathematical input
+
+  </button>
+
+  <!-- ACTION BUTTONS -->
+
+  <div class="row">
+
+    <button
+      id="submit"
+      class="primary">
+
+      Submit
+
+    </button>
+
+    <button id="next">
+      Try Similar
+    </button>
+
+    <button
+      id="show"
+      aria-controls="solution"
+      aria-expanded="false">
+
+      Show Solution
+
+    </button>
+
+  </div>
+
+  <div
+    id="feedback"
+    role="status"
+    aria-live="polite">
+  </div>
+
+  <div
+    id="solution"
+    class="panel"
+    aria-label="Worked solution"
+    hidden>
+  </div>
+
+</main>
+
+<script>
+
+"use strict";
+
+const $ = id => document.getElementById(id);
+
+/* =====================================
+   COMPLEX NUMBER FORMATTING
+
+   Standard form: a + bi
+===================================== */
+
+function complex(a, b) {
+
+  if (a === 0 && b === 0) {
+    return "0";
+  }
+
+  if (b === 0) {
+    return String(a);
+  }
+
+  const imaginary =
+    (Math.abs(b) === 1
+      ? ""
+      : String(Math.abs(b))) + "i";
+
+  if (a === 0) {
+    return (b < 0 ? "-" : "") + imaginary;
+  }
+
+  return String(a) +
+    (b < 0 ? "-" : "+") +
+    imaginary;
+}
+
+function signedTerm(n) {
+
+  return n < 0
+    ? "(" + n + ")"
+    : String(n);
+}
+
+function signedImaginary(n) {
+
+  return (n < 0 ? "-" : "+") +
+    (Math.abs(n) === 1
+      ? ""
+      : Math.abs(n)) +
+    "i";
+}
+
+/* =====================================
+   PROBLEM BANK
+
+   60 distinct problems
+
+   40 mixed complex answers
+    8 purely imaginary answers
+    8 purely real answers
+    4 zero answers
+===================================== */
+
+const bank = [];
+
+const used = new Set();
+
+function addProblem(a, b, c, d) {
+
+  if ([a,b,c,d].some(v => v === 0)) {
+    return false;
+  }
+
+  /* Avoid duplicates, including
+     reversed addition expressions. */
+
+  const key = [
+    a + "," + b,
+    c + "," + d
+  ].sort().join("|");
+
+  if (used.has(key)) {
+    return false;
+  }
+
+  used.add(key);
+
+  bank.push({
+    a,
+    b,
+    c,
+    d,
+    real: a + c,
+    imaginary: b + d
+  });
+
+  return true;
+}
+
+/* =====================================
+   CATEGORY 1
+
+   Mixed complex answers
+===================================== */
+
+let mixedCount = 0;
+
+for (
+  let k = 0;
+  mixedCount < 40 && k < 500;
+  k++
+) {
+
+  let a = 2 + k % 11;
+  let b = 1 + (k * 3 + 2) % 10;
+  let c = 1 + (k * 5 + 3) % 12;
+  let d = 1 + (k * 7 + 1) % 11;
+
+  if (k & 1) a = -a;
+  if (k & 2) b = -b;
+  if (k & 4) c = -c;
+  if (k & 8) d = -d;
+
+  if (a + c === 0 || b + d === 0) {
+    continue;
+  }
+
+  if (addProblem(a,b,c,d)) {
+    mixedCount++;
+  }
+}
+
+/* =====================================
+   CATEGORY 2
+
+   Purely imaginary answers
+===================================== */
+
+[
+  [5, 3, -5, 4],
+  [-7, 6, 7, -2],
+  [9, -4, -9, -3],
+  [-4, -5, 4, 2],
+  [8, 7, -8, -6],
+  [-6, 3, 6, -4],
+  [3, -8, -3, 2],
+  [-10, 4, 10, 5]
+
+].forEach(p => addProblem(...p));
+
+/* =====================================
+   CATEGORY 3
+
+   Purely real answers
+===================================== */
+
+[
+  [5, 4, 3, -4],
+  [-6, 7, 2, -7],
+  [8, -3, -2, 3],
+  [-4, -5, -3, 5],
+  [9, 2, -8, -2],
+  [-7, 6, 6, -6],
+  [4, -8, 5, 8],
+  [-10, -2, 3, 2]
+
+].forEach(p => addProblem(...p));
+
+/* =====================================
+   CATEGORY 4
+
+   Zero answers
+===================================== */
+
+[
+  [4, 3, -4, -3],
+  [-6, 5, 6, -5],
+  [8, -7, -8, 7],
+  [-9, -2, 9, 2]
+
+].forEach(p => addProblem(...p));
+
+/* =====================================
+   PROBLEM BANK VALIDATION
+===================================== */
+
+if (bank.length !== 60) {
+
+  throw new Error(
+    "The problem bank must contain 60 distinct problems."
+  );
+}
+
+/* =====================================
+   RANDOMIZATION
+===================================== */
+
+let order = [];
+let previousIndex = -1;
+let q;
+
+function shuffle() {
+
+  order = bank.map((_, i) => i);
+
+  for (let i = order.length - 1; i > 0; i--) {
+
+    const j = Math.floor(
+      Math.random() * (i + 1)
+    );
+
+    [order[i], order[j]] =
+      [order[j], order[i]];
+  }
+
+  /* Avoid immediate repetition
+     between problem cycles. */
+
+  if (
+    order.length > 1 &&
+    order[order.length - 1] === previousIndex
+  ) {
+
+    const last = order.length - 1;
+
+    [order[0], order[last]] =
+      [order[last], order[0]];
+  }
+}
+
+/* =====================================
+   MATHJAX RENDERING
+
+   Rendering is restricted to the
+   problem, keyboard and solutions.
+
+   The MathLive field is not typeset
+   by MathJax.
+===================================== */
+
+let renderQueue = Promise.resolve();
+
+function renderMath(el, update) {
+
+  renderQueue = renderQueue
+
+    .catch(() => {})
+
+    .then(async () => {
+
+      if (window.MathJax?.startup?.promise) {
+        await MathJax.startup.promise;
+      }
+
+      if (window.MathJax?.typesetClear) {
+        MathJax.typesetClear([el]);
+      }
+
+      if (update) {
+        update();
+      }
+
+      if (window.MathJax?.typesetPromise) {
+        await MathJax.typesetPromise([el]);
+      }
+
+    })
+
+    .catch(error => {
+
+      console.error(
+        "Mathematical rendering error:",
+        error
+      );
+    });
+
+  return renderQueue;
+}
+
+/* =====================================
+   PROBLEM DISPLAY
+===================================== */
+
+function problemLatex(p) {
+
+  return "\\left(" +
+    complex(p.a, p.b) +
+    "\\right)+\\left(" +
+    complex(p.c, p.d) +
+    "\\right)";
+}
+
+/* =====================================
+   NEW PROBLEM
+===================================== */
+
+function next() {
+
+  if (!order.length) {
+    shuffle();
+  }
+
+  previousIndex = order.pop();
+
+  q = bank[previousIndex];
+
+  const current = q;
+
+  renderMath($("problem"), () => {
+
+    $("problem").textContent =
+      "\\(" + problemLatex(current) + "\\)";
+  });
+
+  if (customElements.get("math-field")) {
+    $("answer").value = "";
+  }
+
+  $("fallback").value = "";
+
+  $("feedback").textContent = "";
+
+  $("solution").hidden = true;
+
+  renderMath($("solution"), () => {
+    $("solution").replaceChildren();
+  });
+
+  $("show").textContent = "Show Solution";
+
+  $("show").setAttribute(
+    "aria-expanded",
+    "false"
+  );
+}
+
+/* =====================================
+   ANSWER NORMALIZATION
+===================================== */
+
+function normalize(s) {
+
+  return String(s)
+
+    .replace(/\s+/g, "")
+
+    .replace(/−/g, "-")
+
+    .replace(/\\left|\\right/g, "")
+
+    .replace(/\\(?:,|!|;|quad)/g, "")
+
+    .replace(/\\mathrm\{i\}/g, "i")
+
+    .replace(/\\mathit\{i\}/g, "i")
+
+    .replace(/\\imaginaryI/g, "i")
+
+    .replace(/ⅈ/g, "i");
+}
+
+/* =====================================
+   STANDARD FORM VALIDATION
+
+   Accepted:
+   5+3i
+   5-3i
+   -5+i
+   -5-i
+   i
+   -i
+   7i
+   -7
+   0
+
+   Rejected:
+   3i+5
+   5+i+2i
+   5+0i
+   0+7i
+   5+1i
+===================================== */
+
+function parseComplex(raw) {
+
+  const s = normalize(raw);
+
+  /* Purely real answer */
+
+  if (/^-?(0|[1-9]\d*)$/.test(s)) {
+
+    const a = Number(s);
+
+    if (!Number.isSafeInteger(a)) {
+      return null;
+    }
+
+    if (s !== complex(a,0)) {
+      return null;
+    }
+
+    return { a, b: 0 };
+  }
+
+  /* Purely imaginary answer */
+
+  const imaginary =
+    /^(-?)([1-9]\d*)?i$/.exec(s);
+
+  if (imaginary) {
+
+    const b =
+      (imaginary[1] === "-" ? -1 : 1) *
+      Number(imaginary[2] || 1);
+
+    if (!Number.isSafeInteger(b)) {
+      return null;
+    }
+
+    if (s !== complex(0,b)) {
+      return null;
+    }
+
+    return { a: 0, b };
+  }
+
+  /* Standard form a + bi */
+
+  const mixed =
+    /^(-?[1-9]\d*)([+-])([1-9]\d*)?i$/
+      .exec(s);
+
+  if (mixed) {
+
+    const a = Number(mixed[1]);
+
+    const b =
+      (mixed[2] === "-" ? -1 : 1) *
+      Number(mixed[3] || 1);
+
+    if (
+      !Number.isSafeInteger(a) ||
+      !Number.isSafeInteger(b)
+    ) {
+      return null;
+    }
+
+    if (s !== complex(a,b)) {
+      return null;
+    }
+
+    return { a,b };
+  }
+
+  return null;
+}
+
+/* =====================================
+   SUBMIT ANSWER
+===================================== */
+
+function submit() {
+
+  const raw = readAnswer();
+
+  const feedback = $("feedback");
+
+  if (!raw.trim()) {
+
+    feedback.textContent =
+      "Enter an answer before submitting.";
+
+    feedback.style.color = "var(--bad)";
+
+    return;
+  }
+
+  const student = parseComplex(raw);
+
+  if (!student) {
+
+    feedback.textContent =
+      "Write your answer in fully simplified " +
+      "standard form a + bi.";
+
+    feedback.style.color = "var(--bad)";
+
+    return;
+  }
+
+  const realCorrect =
+    student.a === q.real;
+
+  const imaginaryCorrect =
+    student.b === q.imaginary;
+
+  if (realCorrect && imaginaryCorrect) {
+
+    feedback.textContent = "Correct.";
+
+    feedback.style.color = "var(--good)";
+
+  } else if (realCorrect) {
+
+    feedback.textContent =
+      "The real part is correct. " +
+      "Check the imaginary part.";
+
+    feedback.style.color = "var(--bad)";
+
+  } else if (imaginaryCorrect) {
+
+    feedback.textContent =
+      "The imaginary part is correct. " +
+      "Check the real part.";
+
+    feedback.style.color = "var(--bad)";
+
+  } else {
+
+    feedback.textContent =
+      "Not quite. Combine the real terms " +
+      "and imaginary terms separately.";
+
+    feedback.style.color = "var(--bad)";
+  }
+}
+
+/* =====================================
+   WORKED SOLUTIONS
+===================================== */
+
+function showSolution() {
+
+  const p = q;
+
+  const el = $("solution");
+
+  el.hidden = false;
+
+  $("show").textContent = "Hide Solution";
+
+  $("show").setAttribute(
+    "aria-expanded",
+    "true"
+  );
+
+  renderMath(el, () => {
+
+    el.replaceChildren();
+
+    function step(title, expression, explanation) {
+
+      const section =
+        document.createElement("div");
+
+      section.className = "step";
+
+      const heading =
+        document.createElement("div");
+
+      heading.className = "step-heading";
+
+      heading.textContent = title;
+
+      section.append(heading);
+
+      if (expression) {
+
+        const equation =
+          document.createElement("div");
+
+        equation.className = "equation";
+
+        equation.textContent =
+          "\\(" + expression + "\\)";
+
+        section.append(equation);
+      }
+
+      if (explanation) {
+
+        const note =
+          document.createElement("p");
+
+        note.textContent = explanation;
+
+        section.append(note);
+      }
+
+      el.append(section);
+    }
+
+    /* =================================
+       STEP 1 — REMOVE PARENTHESES
+    ================================= */
+
+    const expanded =
+      complex(p.a,p.b) +
+      (p.c < 0 ? "-" : "+") +
+      Math.abs(p.c) +
+      signedImaginary(p.d);
+
+    step(
+
+      "1. Remove the parentheses.",
+
+      expanded,
+
+      "Because the expressions are being added, " +
+      "the signs of the terms do not change."
+    );
+
+    /* =================================
+       STEP 2 — GROUP LIKE TERMS
+    ================================= */
+
+    const realExpression =
+      p.a + "+" + signedTerm(p.c);
+
+    const imaginaryExpression =
+      p.b + "+" + signedTerm(p.d);
+
+    step(
+
+      "2. Group the real and imaginary terms.",
+
+      "\\left(" + realExpression +
+      "\\right)+\\left(" +
+      imaginaryExpression +
+      "\\right)i"
+    );
+
+    /* =================================
+       COLOR-CODED REAL AND IMAGINARY
+       COMPONENTS
+    ================================= */
+
+    const groups =
+      document.createElement("div");
+
+    groups.className = "term-groups";
+
+    function group(type,title,expression) {
+
+      const box =
+        document.createElement("div");
+
+      box.className = "term-group " + type;
+
+      const label =
+        document.createElement("div");
+
+      label.className = "term-label";
+
+      label.textContent = title;
+
+      box.append(label);
+
+      const equation =
+        document.createElement("div");
+
+      equation.className = "term-math";
+
+      equation.textContent =
+        "\\(" + expression + "\\)";
+
+      box.append(equation);
+
+      groups.append(box);
+    }
+
+    group(
+
+      "real",
+
+      "Real terms",
+
+      realExpression + "=" + p.real
+    );
+
+    group(
+
+      "imaginary",
+
+      "Imaginary coefficients",
+
+      imaginaryExpression + "=" + p.imaginary
+    );
+
+    el.append(groups);
+
+    /* =================================
+       STEP 3 — COMBINE LIKE TERMS
+    ================================= */
+
+    const combined =
+      String(p.real) +
+      (p.imaginary < 0 ? "-" : "+") +
+      Math.abs(p.imaginary) +
+      "i";
+
+    step(
+
+      "3. Combine like terms.",
+
+      combined
+    );
+
+    /* =================================
+       SPECIAL CASES
+    ================================= */
+
+    let explanation;
+
+    if (p.real === 0 && p.imaginary === 0) {
+
+      explanation =
+        "Both the real and imaginary terms " +
+        "cancel. The result is zero.";
+
+    } else if (p.real === 0) {
+
+      explanation =
+        "The real terms cancel. " +
+        "The result is purely imaginary.";
+
+    } else if (p.imaginary === 0) {
+
+      explanation =
+        "The imaginary terms cancel. " +
+        "The result is purely real.";
+
+    } else {
+
+      explanation =
+        "Write the real part first, followed " +
+        "by the imaginary part. Omit any " +
+        "coefficient of 1 on the imaginary unit.";
+    }
+
+    /* =================================
+       STEP 4 — FINAL ANSWER
+    ================================= */
+
+    step(
+
+      "4. Express the answer in standard form.",
+
+      null,
+
+      explanation
+    );
+
+    const final =
+      document.createElement("div");
+
+    final.className = "final-answer";
+
+    final.textContent =
+      "\\(\\boxed{" +
+      complex(p.real,p.imaginary) +
+      "}\\)";
+
+    el.append(final);
+  });
+}
+
+/* =====================================
+   MATHLIVE AND PLAIN TEXT INPUT
+===================================== */
+
+let usePlain = true;
+
+function readAnswer() {
+
+  return usePlain
+
+    ? $("fallback").value
+
+    : $("answer").value || "";
+}
+
+function setPlain(value) {
+
+  usePlain = value;
+
+  $("answer").hidden = value;
+
+  $("fallback").hidden = !value;
+
+  $("hint").hidden = !value;
+
+  $("answerLabel").htmlFor =
+    value ? "fallback" : "answer";
+
+  $("toggleInput").textContent =
+    value
+      ? "Mathematical input"
+      : "Plain text input";
+}
+
+$("toggleInput").onclick = () => {
+
+  if (!usePlain) {
+
+    $("fallback").value =
+      normalize(readAnswer());
+
+    setPlain(true);
+
+    $("fallback").focus();
+
+  } else if (customElements.get("math-field")) {
+
+    $("answer").value =
+      $("fallback").value;
+
+    setPlain(false);
+
+    $("answer").focus();
+  }
+};
+
+/* =====================================
+   MATHEMATICAL KEYBOARD INSERTION
+
+   MathJax renders each button.
+   MathLive inserts the corresponding
+   mathematical expression.
+===================================== */
+
+function insert(symbol) {
+
+  if (usePlain) {
+
+    const field = $("fallback");
+
+    field.setRangeText(
+      symbol,
+      field.selectionStart,
+      field.selectionEnd,
+      "end"
+    );
+
+    field.focus();
+
+  } else {
+
+    const field = $("answer");
+
+    field.focus();
+
+    field.insert?.(symbol);
+  }
+
+  $("feedback").textContent = "";
+}
+
+document.querySelectorAll("[data-in]")
+
+  .forEach(button => {
+
+    button.onpointerdown = event => {
+      event.preventDefault();
+    };
+
+    button.onclick = () => {
+      insert(button.dataset.in);
+    };
+  });
+
+/* =====================================
+   CURSOR MOVEMENT AND DELETE
+===================================== */
+
+function move(command) {
+
+  const field = usePlain
+
+    ? $("fallback")
+
+    : $("answer");
+
+  field.focus();
+
+  if (!usePlain) {
+
+    field.executeCommand?.(command);
+
+    if (command === "deleteBackward") {
+      $("feedback").textContent = "";
+    }
+
+    return;
+  }
+
+  const start = field.selectionStart;
+  const end = field.selectionEnd;
+
+  if (command === "deleteBackward") {
+
+    field.setRangeText(
+
+      "",
+
+      start === end
+        ? Math.max(0,start - 1)
+        : start,
+
+      end,
+
+      "end"
+    );
+
+    $("feedback").textContent = "";
+
+  } else {
+
+    let position;
+
+    if (command === "moveToPreviousChar") {
+
+      position = start !== end
+        ? start
+        : Math.max(0,start - 1);
+
+    } else {
+
+      position = start !== end
+        ? end
+        : Math.min(field.value.length,end + 1);
+    }
+
+    field.setSelectionRange(position,position);
+  }
+}
+
+$("left").onclick = () =>
+  move("moveToPreviousChar");
+
+$("right").onclick = () =>
+  move("moveToNextChar");
+
+$("erase").onclick = () =>
+  move("deleteBackward");
+
+["left","right","erase"].forEach(id => {
+
+  $(id).onpointerdown = event => {
+    event.preventDefault();
+  };
+});
+
+/* =====================================
+   BUTTON CONTROLS
+===================================== */
+
+$("submit").onclick = submit;
+
+$("next").onclick = next;
+
+$("show").onclick = () => {
+
+  if (!$("solution").hidden) {
+
+    $("solution").hidden = true;
+
+    $("show").textContent = "Show Solution";
+
+    $("show").setAttribute(
+      "aria-expanded",
+      "false"
+    );
+
+  } else {
+
+    showSolution();
+  }
+};
+
+["fallback","answer"].forEach(id => {
+
+  $(id).addEventListener("keydown",event => {
+
+    if (event.key === "Enter") {
+
+      event.preventDefault();
+
+      submit();
+    }
+  });
+
+  $(id).addEventListener("input",() => {
+
+    $("feedback").textContent = "";
+  });
+});
+
+/* =====================================
+   LIGHT AND DARK MODE
+===================================== */
+
+function theme() {
+
+  const light =
+    document.body.classList.contains("light");
+
+  $("theme").innerHTML = light
+
+    ? `
+      <svg
+        width="22"
+        height="22"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        aria-hidden="true">
+
+        <circle cx="12" cy="12" r="4"/>
+
+        <path d="
+          M12 1v3
+          m0 16v3
+          M1 12h3
+          m16 0h3
+          M4 4l2 2
+          m12 12 2 2
+          M4 20l2-2
+          M18 6l2-2"/>
+
+      </svg>
+    `
+
+    : `
+      <svg
+        width="22"
+        height="22"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        aria-hidden="true">
+
+        <path d="
+          M20 15
+          A9 9 0 0 1 9 4
+          a9 9 0 1 0 11 11Z"/>
+
+      </svg>
+    `;
+
+  $("theme").setAttribute(
+
+    "aria-label",
+
+    light
+      ? "Switch to dark mode"
+      : "Switch to light mode"
+  );
+}
+
+$("theme").onclick = () => {
+
+  document.body.classList.toggle("light");
+
+  theme();
+};
+
+/* =====================================
+   INITIALIZATION
+
+   Wait until the external libraries
+   have loaded before activating
+   MathLive and rendering the keyboard.
+===================================== */
+
+window.addEventListener("load",async () => {
+
+  if (customElements.get("math-field")) {
+
+    $("answer").value =
+      $("fallback").value;
+
+    $("toggleInput").hidden = false;
+
+    setPlain(false);
+
+  } else {
+
+    setPlain(true);
+  }
+
+  await renderMath($("keyboard"));
+
+  next();
+});
+
+theme();
+
+</script>
+
+</body>
+</html>
