@@ -1,0 +1,1448 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>Radical Simplification Practice</title>
+
+<script defer
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
+
+<script defer
+  src="https://cdn.jsdelivr.net/npm/mathlive@0.101.0/dist/mathlive.min.js">
+</script>
+
+<style>
+
+* {
+  box-sizing: border-box;
+}
+
+/* DARK MODE */
+
+body {
+  margin: 0;
+  font: 16px Arial, sans-serif;
+  background: #262522;
+  color: #f5f0e8;
+}
+
+main {
+  max-width: 700px;
+  padding: 16px;
+
+  --panel: #35332f;
+  --text: #f5f0e8;
+  --border: #a69b8e;
+  --accent: #d99070;
+  --button: #262522;
+  --good: #a6d6ae;
+  --bad: #ffb4a9;
+}
+
+/* LIGHT MODE */
+
+body.light {
+  background: #f5f2eb;
+  color: #292524;
+}
+
+body.light main {
+  --panel: #ffffff;
+  --text: #292524;
+  --border: #827970;
+  --accent: #a4472d;
+  --button: #ffffff;
+  --good: #28613d;
+  --bad: #a12626;
+}
+
+/* BUTTONS AND INPUTS */
+
+button,
+input {
+  font: inherit;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--panel);
+  color: var(--text);
+  min-height: 44px;
+  padding: 8px 12px;
+}
+
+button {
+  cursor: pointer;
+}
+
+button.primary {
+  background: var(--accent);
+  color: var(--button);
+  border-color: var(--accent);
+  font-weight: bold;
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 12px 0;
+}
+
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.panel {
+  background: var(--panel);
+  padding: 14px;
+  border-radius: 10px;
+  margin: 12px 0;
+}
+
+#problem {
+  font-size: 1.35em;
+  min-height: 60px;
+}
+
+label {
+  display: block;
+  margin: 12px 0 9px;
+}
+
+input {
+  width: 100%;
+}
+
+#feedback {
+  min-height: 24px;
+}
+
+p {
+  line-height: 1.5;
+  margin: 8px 0;
+}
+
+#solution {
+  overflow-wrap: anywhere;
+}
+
+svg {
+  vertical-align: middle;
+}
+
+/* MATHLIVE ANSWER FIELD */
+
+math-field {
+  display: block;
+  width: 100%;
+  min-height: 56px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--panel);
+  color: var(--text);
+  font-size: 24px;
+
+  --caret-color: var(--text);
+}
+
+/* DARK MODE MATHLIVE HIGHLIGHT */
+
+body:not(.light) math-field {
+
+  --selection-background-color: #285A9E;
+
+  --selection-color: #FFFFFF;
+
+  --contains-highlight-background-color: #285A9E;
+
+  --placeholder-color: #BFDBFE;
+}
+
+/* LIGHT MODE MATHLIVE HIGHLIGHT */
+
+body.light math-field {
+
+  --selection-background-color: #BFDBFE;
+
+  --selection-color: #172554;
+
+  --contains-highlight-background-color: #BFDBFE;
+
+  --placeholder-color: #172554;
+}
+
+/* PLAIN TEXT SELECTION COLORS */
+
+body:not(.light) input::selection {
+  background: #285A9E;
+  color: #FFFFFF;
+}
+
+body.light input::selection {
+  background: #BFDBFE;
+  color: #172554;
+}
+
+/* MATHLIVE FOCUS */
+
+math-field:focus-within {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+math-field::part(virtual-keyboard-toggle),
+math-field::part(menu-toggle) {
+  display: none;
+}
+
+/* MATHJAX KEYBOARD */
+
+[data-in] {
+  min-width: 44px;
+  min-height: 48px;
+}
+
+[data-in] mjx-container {
+  margin: 0 !important;
+  font-size: 120% !important;
+  pointer-events: none;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+</style>
+</head>
+
+<body>
+
+<main>
+
+  <div class="top">
+
+    <strong>Simplify the radical.</strong>
+
+    <button
+      id="theme"
+      aria-label="Switch to light mode">
+    </button>
+
+  </div>
+
+  <p>
+    Assume all variables are positive.
+    Give an exact, fully simplified answer.
+  </p>
+
+  <div
+    class="panel"
+    id="problem"
+    aria-live="polite">
+  </div>
+
+  <label for="answer">Your answer</label>
+
+  <math-field
+    id="answer"
+    aria-label="Your answer"
+    math-virtual-keyboard-policy="manual">
+  </math-field>
+
+  <input
+    id="fallback"
+    aria-label="Plain text answer"
+    autocomplete="off"
+    hidden>
+
+  <p id="loadnote" role="status">
+    Loading mathematical input…
+  </p>
+
+  <!-- MATHEMATICAL KEYBOARD -->
+
+  <div
+    class="row"
+    role="group"
+    aria-label="Mathematical keyboard">
+
+    <button
+      data-in="sqrt("
+      aria-label="Square root">
+
+      <span aria-hidden="true">
+        \(\sqrt{\Box}\)
+      </span>
+
+    </button>
+
+    <button
+      data-in="root3("
+      aria-label="Cube root">
+
+      <span aria-hidden="true">
+        \(\sqrt[3]{\Box}\)
+      </span>
+
+    </button>
+
+    <button
+      data-in="root4("
+      aria-label="Fourth root">
+
+      <span aria-hidden="true">
+        \(\sqrt[4]{\Box}\)
+      </span>
+
+    </button>
+
+    <button
+      data-in="^"
+      aria-label="Exponent">
+
+      <span aria-hidden="true">
+        \(x^{\Box}\)
+      </span>
+
+    </button>
+
+    <button
+      data-in="x"
+      aria-label="Variable x">
+      \(x\)
+    </button>
+
+    <button
+      data-in="y"
+      aria-label="Variable y">
+      \(y\)
+    </button>
+
+    <button
+      data-in="("
+      aria-label="Left parenthesis">
+      (
+    </button>
+
+    <button
+      data-in=")"
+      aria-label="Right parenthesis">
+      )
+    </button>
+
+    <button
+      data-in="-"
+      aria-label="Minus">
+      −
+    </button>
+
+    <button
+      id="left"
+      aria-label="Move cursor left">
+      ←
+    </button>
+
+    <button
+      id="right"
+      aria-label="Move cursor right">
+      →
+    </button>
+
+    <button
+      id="erase"
+      aria-label="Delete previous character">
+      ⌫
+    </button>
+
+  </div>
+
+  <p id="hint" hidden>
+    Plain text alternative: use sqrt(...),
+    root3(...), root4(...) and ^ for powers.
+  </p>
+
+  <button
+    id="toggleInput"
+    type="button"
+    aria-pressed="false">
+    Plain text input
+  </button>
+
+  <div class="row">
+
+    <button class="primary" id="submit">
+      Submit
+    </button>
+
+    <button id="next">
+      Try Similar
+    </button>
+
+    <button id="show">
+      Show Solution
+    </button>
+
+  </div>
+
+  <div id="feedback" role="status"></div>
+
+  <div
+    id="solution"
+    class="panel"
+    hidden>
+  </div>
+
+</main>
+
+<script>
+
+/* =========================================
+   ACTIVITY SETTINGS
+
+   true  = Perfect radicals
+   false = Non-perfect radicals
+========================================= */
+
+const perfect = true;
+
+const $ = id => document.getElementById(id);
+
+
+/* =========================================
+   MATHEMATICAL FORMATTING
+========================================= */
+
+function root(n, s) {
+
+  return n === 2
+
+    ? '\\sqrt{' + s + '}'
+
+    : '\\sqrt[' + n + ']{' + s + '}';
+}
+
+function mono(c, x, y) {
+
+  let v =
+
+    (x ? 'x' + (x === 1 ? '' : '^{' + x + '}') : '') +
+
+    (y ? 'y' + (y === 1 ? '' : '^{' + y + '}') : '');
+
+  return (
+
+    c === 1 && v ? '' :
+
+    c === -1 && v ? '-' :
+
+    String(c)
+
+  ) + v;
+}
+
+function plain(c, x, y) {
+
+  let v =
+
+    (x ? 'x' + (x === 1 ? '' : '^' + x) : '') +
+
+    (y ? 'y' + (y === 1 ? '' : '^' + y) : '');
+
+  return (
+
+    c === 1 && v ? '' :
+
+    c === -1 && v ? '-' :
+
+    String(c)
+
+  ) + v;
+}
+
+
+/* =========================================
+   PROBLEM GENERATION
+
+   20 square roots
+   20 cube roots
+   20 fourth roots
+========================================= */
+
+const bank = [];
+
+for (let n = 2; n <= 4; n++) {
+
+  for (let i = 0; i < 20; i++) {
+
+    let a = 2 + i % 7;
+
+    let sign =
+
+      n === 3 && i % 5 === 0 ? -1 : 1;
+
+    let x =
+
+      i % 3 === 0 ? 0 : 1 + i % 4;
+
+    let y =
+
+      i % 3 === 2 ? 1 + i % 3 : 0;
+
+    let b =
+
+      perfect ? 1 : [2, 3, 5, 6, 7][i % 5];
+
+    let rx =
+
+      perfect || !x ? 0 : i % n;
+
+    let ry =
+
+      perfect || !y ? 0 : (i + 1) % n;
+
+    bank.push({
+
+      n: n,
+
+      a: sign * a,
+
+      x: x,
+
+      y: y,
+
+      b: b,
+
+      rx: rx,
+
+      ry: ry,
+
+      c: sign * a ** n * b,
+
+      X: n * x + rx,
+
+      Y: n * y + ry
+
+    });
+  }
+}
+
+let order = [];
+
+let q;
+
+
+/* =========================================
+   RANDOMIZATION
+========================================= */
+
+function shuffle() {
+
+  order = bank.map((_, i) => i);
+
+  for (let i = order.length - 1; i > 0; i--) {
+
+    let j = Math.floor(Math.random() * (i + 1));
+
+    [order[i], order[j]] =
+
+      [order[j], order[i]];
+  }
+}
+
+
+/* =========================================
+   MATHJAX RENDERING
+========================================= */
+
+function typeset(el) {
+
+  if (window.MathJax?.typesetPromise) {
+
+    MathJax.typesetPromise([el])
+
+      .catch(() => {});
+  }
+}
+
+function math(el, s) {
+
+  if (window.MathJax?.typesetClear) {
+
+    MathJax.typesetClear([el]);
+  }
+
+  el.textContent = '\\(' + s + '\\)';
+
+  typeset(el);
+}
+
+
+/* =========================================
+   CORRECT ANSWER
+========================================= */
+
+function answer(p) {
+
+  let outside = plain(p.a, p.x, p.y);
+
+  let inside = plain(p.b, p.rx, p.ry);
+
+  if (perfect) {
+
+    return outside;
+  }
+
+  let radical =
+
+    p.n === 2 ? 'sqrt' :
+
+    p.n === 3 ? 'root3' :
+
+    'root4';
+
+  return outside + radical + '(' + inside + ')';
+}
+
+
+/* =========================================
+   NEW PROBLEM
+========================================= */
+
+function next() {
+
+  if (!order.length) {
+
+    shuffle();
+  }
+
+  q = bank[order.pop()];
+
+  math(
+
+    $('problem'),
+
+    root(q.n, mono(q.c, q.X, q.Y))
+
+  );
+
+  $('answer').value = '';
+
+  $('fallback').value = '';
+
+  $('feedback').textContent = '';
+
+  $('solution').hidden = true;
+}
+
+
+/* =========================================
+   ANSWER NORMALIZATION
+========================================= */
+
+function normalize(s) {
+
+  return s
+
+    .toLowerCase()
+
+    .replace(/\s+/g, '')
+
+    .replace(/−/g, '-')
+
+    .replace(/√/g, 'sqrt')
+
+    .replace(/∛/g, 'root3')
+
+    .replace(/∜/g, 'root4')
+
+    .replace(/\^\{(\d+)\}/g, '^$1');
+}
+
+
+/* =========================================
+   MONOMIAL PARSER
+========================================= */
+
+function parseMono(s) {
+
+  let m =
+
+    /^(-?)(\d*)(?:(x|y)(?:\^(\d+))?)?(?:(x|y)(?:\^(\d+))?)?$/
+
+      .exec(s);
+
+  if (
+
+    !m ||
+
+    !s ||
+
+    (m[3] && m[3] === m[5]) ||
+
+    (!m[2] && !m[3])
+
+  ) {
+
+    return null;
+  }
+
+  let c =
+
+    (m[1] ? -1 : 1) * Number(m[2] || 1);
+
+  let x = 0;
+
+  let y = 0;
+
+  for (let i of [3, 5]) {
+
+    if (m[i]) {
+
+      let e = Number(m[i + 1] || 1);
+
+      if (e < 1 || m[i + 1] === '1') {
+
+        return null;
+      }
+
+      if (m[i] === 'x') {
+
+        x = e;
+
+      } else {
+
+        y = e;
+      }
+    }
+  }
+
+  return [c, x, y].join(',');
+}
+
+
+/* =========================================
+   RADICAL ANSWER PARSER
+========================================= */
+
+function canonical(s) {
+
+  s = normalize(s);
+
+  let m =
+
+    /^(.*?)(sqrt|root3|root4)\(([^()]+)\)$/
+
+      .exec(s);
+
+  if (!m) {
+
+    return parseMono(s);
+  }
+
+  let a = parseMono(
+
+    m[1] === '-' ? '-1' : m[1] || '1'
+
+  );
+
+  let b = parseMono(m[3]);
+
+  return a && b
+
+    ? a + '|' + m[2] + '|' + b
+
+    : null;
+}
+
+
+/* =========================================
+   SUBMIT ANSWER
+========================================= */
+
+function submit() {
+
+  let a = canonical(readAnswer());
+
+  let ok =
+
+    a !== null &&
+
+    a === canonical(answer(q));
+
+  $('feedback').textContent = ok
+
+    ? 'Correct.'
+
+    : 'Not quite. Check the perfect factors and remaining exponents.';
+
+  $('feedback').style.color =
+
+    ok ? 'var(--good)' : 'var(--bad)';
+}
+
+
+/* =========================================
+   PRIME FACTORIZATION
+========================================= */
+
+function factors(n) {
+
+  let a = [];
+
+  for (let d = 2; d * d <= n; d++) {
+
+    while (n % d === 0) {
+
+      a.push(d);
+
+      n /= d;
+    }
+  }
+
+  if (n > 1) {
+
+    a.push(n);
+  }
+
+  return a;
+}
+
+
+/* =========================================
+   PRIME FACTORIZATION TREE
+========================================= */
+
+function tree(n) {
+
+  let nodes = [];
+
+  let edges = [];
+
+  let leaf = 0;
+
+  function walk(v, depth) {
+
+    let d = factors(v)[0];
+
+    let node = {
+
+      v,
+
+      depth,
+
+      prime: d === v
+
+    };
+
+    nodes.push(node);
+
+    if (d === v) {
+
+      node.x = leaf++ * 46 + 30;
+
+    } else {
+
+      let a = walk(d, depth + 1);
+
+      let b = walk(v / d, depth + 1);
+
+      node.x = (a.x + b.x) / 2;
+
+      edges.push([node, a], [node, b]);
+    }
+
+    return node;
+  }
+
+  walk(n, 0);
+
+  let w = Math.max(leaf * 46 + 14, 100);
+
+  let h =
+
+    Math.max(...nodes.map(n => n.depth)) * 48 + 44;
+
+  let y = n => 22 + n.depth * 48;
+
+  return `
+
+    <svg
+      role="img"
+      aria-label="Prime factorization of ${n}: ${factors(n).join(' times ')}"
+      viewBox="0 0 ${w} ${h}"
+      style="width:100%;max-width:${w}px;height:auto">
+
+      <g
+        stroke="currentColor"
+        stroke-width="1.5">
+
+        ${edges.map(([a, b]) => `
+
+          <line
+            x1="${a.x}"
+            y1="${y(a)}"
+            x2="${b.x}"
+            y2="${y(b)}"/>
+
+        `).join('')}
+
+      </g>
+
+      ${nodes.map(a => `
+
+        <rect
+          x="${a.x - 22}"
+          y="${y(a) - 15}"
+          width="44"
+          height="30"
+          rx="6"
+          fill="var(--panel)"
+          stroke="${a.prime ? 'var(--accent)' : 'var(--border)'}"
+          stroke-width="${a.prime ? 2 : 1}"/>
+
+        <text
+          x="${a.x}"
+          y="${y(a) + 5}"
+          text-anchor="middle"
+          font-size="12"
+          fill="currentColor">
+
+          ${a.v}
+
+        </text>
+
+      `).join('')}
+
+    </svg>
+  `;
+}
+
+
+/* =========================================
+   SHOW SOLUTION
+========================================= */
+
+function show() {
+
+  let p = q;
+
+  let el = $('solution');
+
+  if (window.MathJax?.typesetClear) {
+
+    MathJax.typesetClear([el]);
+  }
+
+  el.replaceChildren();
+
+  el.hidden = false;
+
+  let out = mono(p.a, p.x, p.y);
+
+  let inside = mono(p.b, p.rx, p.ry);
+
+
+  /* PERFECT RADICAL SOLUTION */
+
+  if (perfect) {
+
+    math(
+
+      el,
+
+      root(p.n, mono(p.c, p.X, p.Y))
+
+      + '=' +
+
+      root(p.n, '(' + out + ')^{' + p.n + '}')
+
+      + '=' +
+
+      out
+
+    );
+
+    return;
+  }
+
+
+  /* NON-PERFECT RADICAL SOLUTION */
+
+  let fs = factors(Math.abs(p.c));
+
+  let counts = {};
+
+  fs.forEach(f => {
+
+    counts[f] = (counts[f] || 0) + 1;
+
+  });
+
+  let prime = Object.entries(counts)
+
+    .map(([f, e]) =>
+
+      f + (e === 1 ? '' : '^{' + e + '}')
+
+    )
+
+    .join('\\cdot ');
+
+
+  function step(t, m) {
+
+    let a = document.createElement('p');
+
+    a.textContent = t;
+
+    el.append(a);
+
+    if (m) {
+
+      let b = document.createElement('p');
+
+      b.textContent = '\\(' + m + '\\)';
+
+      el.append(b);
+    }
+  }
+
+
+  step(
+
+    '1. Prime factorize the absolute value of the numerical coefficient.'
+
+  );
+
+  let diagram = document.createElement('div');
+
+  diagram.innerHTML = tree(Math.abs(p.c));
+
+  el.append(diagram);
+
+  step('Prime factors: ' + fs.join(' × '));
+
+
+  step(
+
+    '2. Rewrite the radicand using prime factors.',
+
+    root(
+
+      p.n,
+
+      (p.c < 0 ? '-' : '')
+
+      + prime
+
+      + (
+
+          p.X || p.Y
+
+          ? '\\cdot ' + mono(1, p.X, p.Y)
+
+          : ''
+
+        )
+    )
+  );
+
+
+  step(
+
+    '3. Separate groups of ' + p.n +
+
+    ' identical factors. Divide variable exponents by '
+
+    + p.n +
+
+    ' and keep the remainders inside.',
+
+    root(
+
+      p.n,
+
+      '(' + out + ')^{' + p.n + '}'
+
+      + '\\cdot ' + inside
+    )
+  );
+
+
+  step(
+
+    '4. Extract the perfect factors.',
+
+    out + root(p.n, inside)
+
+  );
+
+  typeset(el);
+}
+
+
+/* =========================================
+   MATHLIVE INPUT
+========================================= */
+
+let usePlain = false;
+
+function latexToPlain(s) {
+
+  return s
+
+    .replace(/\\left|\\right/g, '')
+
+    .replace(/\\(?:,|!|;|quad)/g, '')
+
+    .replace(
+
+      /\\sqrt(?:\[([234])\])?\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}/g,
+
+      (_, n, b) =>
+
+        (!n || n === '2' ? 'sqrt' : 'root' + n)
+
+        + '(' + b + ')'
+
+    );
+}
+
+function readAnswer() {
+
+  return usePlain
+
+    ? $('fallback').value
+
+    : latexToPlain($('answer').value || '');
+}
+
+
+/* =========================================
+   PLAIN TEXT ALTERNATIVE
+========================================= */
+
+function setPlain(v) {
+
+  usePlain = v;
+
+  $('answer').hidden = v;
+
+  $('fallback').hidden = !v;
+
+  $('hint').hidden = !v;
+
+  $('toggleInput').textContent =
+
+    v ? 'Mathematical input' : 'Plain text input';
+
+  $('toggleInput').setAttribute(
+
+    'aria-pressed',
+
+    String(v)
+
+  );
+}
+
+$('toggleInput').onclick = () => {
+
+  if (!usePlain) {
+
+    $('fallback').value = readAnswer();
+
+    setPlain(true);
+
+  } else if (customElements.get('math-field')) {
+
+    setPlain(false);
+
+    $('answer').value = '';
+  }
+};
+
+
+/* =========================================
+   MATHEMATICAL KEYBOARD
+========================================= */
+
+function insert(t) {
+
+  if (usePlain) {
+
+    let a = $('fallback');
+
+    a.setRangeText(
+
+      t,
+
+      a.selectionStart,
+
+      a.selectionEnd,
+
+      'end'
+
+    );
+
+    a.focus();
+
+    return;
+  }
+
+  let a = $('answer');
+
+  if (!a.insert) {
+
+    return;
+  }
+
+  a.focus();
+
+  let templates = {
+
+    'sqrt(': '\\sqrt{#0}',
+
+    'root3(': '\\sqrt[3]{#0}',
+
+    'root4(': '\\sqrt[4]{#0}',
+
+    '^': '^{#0}'
+
+  };
+
+  a.insert(templates[t] || t);
+}
+
+document.querySelectorAll('[data-in]')
+
+  .forEach(b => {
+
+    b.onpointerdown = e => e.preventDefault();
+
+    b.onclick = () => insert(b.dataset.in);
+
+  });
+
+
+/* =========================================
+   CURSOR NAVIGATION
+========================================= */
+
+function move(cmd) {
+
+  let a = usePlain
+
+    ? $('fallback')
+
+    : $('answer');
+
+  a.focus();
+
+  if (!usePlain) {
+
+    a.executeCommand?.(cmd);
+
+    return;
+  }
+
+  let p = a.selectionStart;
+
+  if (cmd === 'deleteBackward') {
+
+    a.setRangeText(
+
+      '',
+
+      p === a.selectionEnd
+
+        ? Math.max(0, p - 1)
+
+        : p,
+
+      a.selectionEnd,
+
+      'end'
+
+    );
+
+  } else {
+
+    p = Math.max(
+
+      0,
+
+      Math.min(
+
+        a.value.length,
+
+        p + (
+
+          cmd === 'moveToPreviousChar' ? -1 : 1
+
+        )
+      )
+    );
+
+    a.setSelectionRange(p, p);
+  }
+}
+
+$('erase').onclick =
+
+  () => move('deleteBackward');
+
+$('left').onclick =
+
+  () => move('moveToPreviousChar');
+
+$('right').onclick =
+
+  () => move('moveToNextChar');
+
+
+/* =========================================
+   LIBRARY LOADING
+========================================= */
+
+window.addEventListener('load', () => {
+
+  if (customElements.get('math-field')) {
+
+    $('loadnote').hidden = true;
+
+  } else {
+
+    setPlain(true);
+
+    $('loadnote').textContent =
+
+      'Mathematical input could not load. Plain text input is available.';
+  }
+});
+
+
+/* =========================================
+   BUTTON CONTROLS
+========================================= */
+
+$('fallback').onkeydown = e => {
+
+  if (e.key === 'Enter') {
+
+    submit();
+  }
+};
+
+$('answer').onkeydown = e => {
+
+  if (e.key === 'Enter') {
+
+    submit();
+  }
+};
+
+$('submit').onclick = submit;
+
+$('next').onclick = next;
+
+$('show').onclick = show;
+
+
+/* =========================================
+   LIGHT / DARK MODE
+========================================= */
+
+function theme() {
+
+  let l =
+
+    document.body.classList.contains('light');
+
+  $('theme').innerHTML = l
+
+    ? `
+      <svg
+        width="22"
+        height="22"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        aria-hidden="true">
+
+        <circle cx="12" cy="12" r="4"/>
+
+        <path d="
+          M12 1v3
+          m0 16v3
+          M1 12h3
+          m16 0h3
+          M4 4l2 2
+          m12 12 2 2
+          M4 20l2-2
+          M18 6l2-2"/>
+
+      </svg>
+    `
+
+    : `
+      <svg
+        width="22"
+        height="22"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        aria-hidden="true">
+
+        <path d="
+          M20 15
+          A9 9 0 0 1 9 4
+          a9 9 0 1 0 11 11Z"/>
+
+      </svg>
+    `;
+
+  $('theme').setAttribute(
+
+    'aria-label',
+
+    l ? 'Switch to dark mode' : 'Switch to light mode'
+
+  );
+}
+
+$('theme').onclick = () => {
+
+  document.body.classList.toggle('light');
+
+  theme();
+};
+
+
+/* =========================================
+   INITIALIZE
+========================================= */
+
+theme();
+
+next();
+
+</script>
+
+</body>
+</html>
