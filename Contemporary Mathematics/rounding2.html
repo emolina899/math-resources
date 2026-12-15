@@ -1,0 +1,363 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+      content="width=device-width, initial-scale=1">
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 12px;
+  font-family: Arial, sans-serif;
+  background: transparent;
+}
+
+#decimalRounding {
+  --bg: #141b29;
+  --panel: #1e293b;
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --border: #475569;
+  --accent: #6366f1;
+
+  max-width: 650px;
+  margin: auto;
+  padding: 22px;
+  border-radius: 14px;
+  background: var(--bg);
+  color: var(--text);
+}
+
+#decimalRounding.light {
+  --bg: #ffffff;
+  --panel: #f1f5f9;
+  --text: #172033;
+  --muted: #475569;
+  --border: #cbd5e1;
+  --accent: #4f46e5;
+}
+
+.toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 15px;
+}
+
+button {
+  font: inherit;
+  font-size: 14px;
+  padding: 10px 15px;
+  border-radius: 8px;
+  cursor: pointer;
+  border: none;
+}
+
+.theme, .similar, .solutionBtn {
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+
+.submit {
+  background: var(--accent);
+  color: white;
+}
+
+.question {
+  margin-bottom: 22px;
+  font-size: 17px;
+  line-height: 1.6;
+}
+
+.question label {
+  display: block;
+  margin-bottom: 9px;
+}
+
+.inputWrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.currency {
+  font-size: 18px;
+  font-weight: bold;
+}
+
+.answer {
+  width: 115px;
+  padding: 10px;
+  font-size: 17px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--text);
+  outline: none;
+}
+
+.answer:focus {
+  border-color: var(--accent);
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.feedback {
+  margin-top: 16px;
+  line-height: 1.8;
+  font-size: 14px;
+}
+
+.correct { color: #22c55e; }
+.incorrect { color: #f87171; }
+
+.solution {
+  margin-top: 16px;
+  padding: 16px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  line-height: 1.8;
+  font-size: 14px;
+}
+
+.hidden { display: none; }
+</style>
+</head>
+
+<body>
+
+<div id="decimalRounding">
+
+  <div class="toolbar">
+    <button class="theme" id="themeBtn"
+            onclick="toggleTheme()">
+      ☀ Light Mode
+    </button>
+  </div>
+
+  <div class="question">
+    <label for="dollarAnswer" id="dollarPrompt"></label>
+    <div class="inputWrap">
+      <span class="currency">$</span>
+      <input class="answer" id="dollarAnswer"
+             type="text" inputmode="decimal"
+             autocomplete="off">
+    </div>
+  </div>
+
+  <div class="question">
+    <label for="centAnswer" id="centPrompt"></label>
+    <div class="inputWrap">
+      <span class="currency">$</span>
+      <input class="answer" id="centAnswer"
+             type="text" inputmode="decimal"
+             autocomplete="off">
+    </div>
+  </div>
+
+  <div class="buttons">
+    <button class="submit" onclick="checkAnswers()">
+      Submit
+    </button>
+
+    <button class="similar" onclick="newQuestion()">
+      Try a Similar Question
+    </button>
+
+    <button class="solutionBtn hidden"
+            id="solutionBtn"
+            onclick="showSolution()">
+      Show Solution
+    </button>
+  </div>
+
+  <div class="feedback" id="feedback"
+       aria-live="polite"></div>
+
+  <div class="solution hidden"
+       id="solution"></div>
+
+</div>
+
+<script>
+let numberUnits;
+let numberText;
+let dollarAnswer;
+let centAnswer;
+
+function randomInt(min, max) {
+  return Math.floor(Math.random() * (max - min + 1))
+         + min;
+}
+
+function newQuestion() {
+  // Store amount as an integer representing
+  // hundred-thousandths of a dollar.
+  numberUnits = randomInt(100000, 9999999);
+
+  numberText = (numberUnits / 100000).toFixed(5);
+
+  // Exact integer arithmetic avoids
+  // floating-point rounding errors.
+  dollarAnswer =
+    Math.floor((numberUnits + 50000) / 100000);
+
+  centAnswer =
+    Math.floor((numberUnits + 500) / 1000) / 100;
+
+  document.getElementById("dollarPrompt")
+    .textContent =
+    "Round $" + numberText +
+    " to the nearest dollar:";
+
+  document.getElementById("centPrompt")
+    .textContent =
+    "Round $" + numberText +
+    " to the nearest cent:";
+
+  document.getElementById("dollarAnswer").value = "";
+  document.getElementById("centAnswer").value = "";
+
+  document.getElementById("feedback").innerHTML = "";
+  document.getElementById("solution").innerHTML = "";
+
+  document.getElementById("solution")
+    .classList.add("hidden");
+
+  document.getElementById("solutionBtn")
+    .classList.add("hidden");
+}
+
+function parseMoney(text) {
+  const cleaned = text.trim().replace(/,/g, "");
+
+  if (!/^(?:\d+)(?:\.\d+)?$/.test(cleaned)) {
+    return null;
+  }
+
+  const n = Number(cleaned);
+
+  return Number.isFinite(n) ? n : null;
+}
+
+function checkAnswers() {
+  const dollarInput =
+    parseMoney(document.getElementById("dollarAnswer").value);
+
+  const centInput =
+    parseMoney(document.getElementById("centAnswer").value);
+
+  const feedback = document.getElementById("feedback");
+  feedback.innerHTML = "";
+
+  if (dollarInput === null || centInput === null) {
+    feedback.textContent =
+      "Enter a valid number for both answers.";
+    feedback.className = "feedback incorrect";
+    return;
+  }
+
+  const dollarCorrect =
+    Math.abs(dollarInput - dollarAnswer) < 0.0000001;
+
+  const centCorrect =
+    Math.abs(centInput - centAnswer) < 0.0000001;
+
+  const line1 = document.createElement("div");
+  line1.className = dollarCorrect ? "correct" : "incorrect";
+  line1.textContent =
+    "Nearest dollar: " +
+    (dollarCorrect ? "Correct!" : "Incorrect.");
+
+  const line2 = document.createElement("div");
+  line2.className = centCorrect ? "correct" : "incorrect";
+  line2.textContent =
+    "Nearest cent: " +
+    (centCorrect ? "Correct!" : "Incorrect.");
+
+  feedback.appendChild(line1);
+  feedback.appendChild(line2);
+
+  document.getElementById("solutionBtn")
+    .classList.remove("hidden");
+}
+
+function showSolution() {
+  const solution = document.getElementById("solution");
+
+  const decimalPart = numberText.split(".")[1];
+  const tenthsDigit = Number(decimalPart[0]);
+  const hundredthsDigit = Number(decimalPart[1]);
+  const thousandthsDigit = Number(decimalPart[2]);
+
+  const dollarRule = tenthsDigit >= 5
+    ? "Since the tenths digit is 5 or greater, round up."
+    : "Since the tenths digit is less than 5, round down.";
+
+  const centRule = thousandthsDigit >= 5
+    ? "Since the thousandths digit is 5 or greater, round the hundredths digit up."
+    : "Since the thousandths digit is less than 5, keep the hundredths digit unchanged.";
+
+  solution.innerHTML = `
+    <strong>Nearest Dollar</strong><br>
+    Look at the tenths digit:
+    <strong>${tenthsDigit}</strong>.<br>
+    ${dollarRule}<br>
+    Answer: <strong>$${dollarAnswer}</strong>
+
+    <br><br>
+
+    <strong>Nearest Cent</strong><br>
+    Look at the thousandths digit:
+    <strong>${thousandthsDigit}</strong>.<br>
+    ${centRule}<br>
+    Answer:
+    <strong>$${centAnswer.toFixed(2)}</strong>
+  `;
+
+  solution.classList.remove("hidden");
+}
+
+function toggleTheme() {
+  const activity =
+    document.getElementById("decimalRounding");
+
+  const button =
+    document.getElementById("themeBtn");
+
+  activity.classList.toggle("light");
+
+  const light = activity.classList.contains("light");
+
+  button.textContent =
+    light ? "☾ Dark Mode" : "☀ Light Mode";
+
+  try {
+    localStorage.setItem(
+      "decimalRoundingTheme",
+      light ? "light" : "dark"
+    );
+  } catch (e) {}
+}
+
+try {
+  if (localStorage.getItem("decimalRoundingTheme") === "light") {
+    toggleTheme();
+  }
+} catch (e) {}
+
+newQuestion();
+</script>
+
+</body>
+</html>
