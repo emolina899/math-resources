@@ -1,0 +1,379 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 10px;
+  font-family: Arial, sans-serif;
+  background: transparent;
+}
+
+#roundingActivity {
+  --bg: #141b29;
+  --panel: #1e293b;
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --border: #475569;
+  --accent: #6366f1;
+  --correct: #4ade80;
+  --incorrect: #f87171;
+
+  max-width: 660px;
+  margin: auto;
+  padding: 22px;
+  border-radius: 14px;
+  background: var(--bg);
+  color: var(--text);
+}
+
+#roundingActivity.light {
+  --bg: #ffffff;
+  --panel: #f1f5f9;
+  --text: #172033;
+  --muted: #475569;
+  --border: #cbd5e1;
+  --accent: #4f46e5;
+  --correct: #15803d;
+  --incorrect: #dc2626;
+}
+
+.toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 12px;
+}
+
+button {
+  font: inherit;
+  font-size: 14px;
+  padding: 10px 15px;
+  border-radius: 8px;
+  cursor: pointer;
+  border: none;
+}
+
+.theme, .similar, .solutionBtn {
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+
+.submit {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.instructions {
+  font-size: 15px;
+  color: var(--muted);
+  margin-bottom: 20px;
+}
+
+.question {
+  padding: 15px;
+  margin-bottom: 12px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.prompt {
+  font-size: 17px;
+  line-height: 1.6;
+  margin-bottom: 12px;
+}
+
+.answer {
+  width: 165px;
+  max-width: 100%;
+  padding: 10px;
+  font-size: 17px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  outline: none;
+}
+
+.answer:focus {
+  border-color: var(--accent);
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.feedback {
+  margin-top: 16px;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.correct { color: var(--correct); }
+.incorrect { color: var(--incorrect); }
+
+.solution {
+  margin-top: 16px;
+  padding: 16px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  line-height: 1.9;
+  font-size: 14px;
+}
+
+.hidden { display: none; }
+</style>
+</head>
+
+<body>
+
+<div id="roundingActivity">
+
+  <div class="toolbar">
+    <button class="theme" id="themeBtn"
+            onclick="toggleTheme()">
+      ☀ Light Mode
+    </button>
+  </div>
+
+  <div class="instructions">
+    Round the given number to the indicated place values.
+  </div>
+
+  <div id="questions"></div>
+
+  <div class="buttons">
+    <button class="submit" onclick="checkAnswers()">
+      Submit
+    </button>
+
+    <button class="similar" onclick="newQuestion()">
+      Try a Similar Question
+    </button>
+
+    <button class="solutionBtn hidden"
+            id="solutionBtn"
+            onclick="showSolution()">
+      Show Solution
+    </button>
+  </div>
+
+  <div class="feedback" id="feedback"
+       aria-live="polite"></div>
+
+  <div class="solution hidden"
+       id="solution"></div>
+
+</div>
+
+<script>
+const places = [
+  { name: "tenth", digits: 1 },
+  { name: "hundredth", digits: 2 },
+  { name: "thousandth", digits: 3 }
+];
+
+let numberText;
+let numberUnits;
+let correctAnswers = [];
+
+function randomInt(min, max) {
+  return Math.floor(Math.random() * (max - min + 1))
+         + min;
+}
+
+function roundUnits(units, digits) {
+  const factor = 10 ** (5 - digits);
+  return Math.floor((units + factor / 2) / factor);
+}
+
+function newQuestion() {
+  // Generate a whole-number part and exactly
+  // five decimal places.
+  const wholePart = randomInt(10, 9999);
+  const decimalPart = randomInt(0, 99999);
+
+  numberUnits = wholePart * 100000 + decimalPart;
+
+  numberText =
+    wholePart + "." +
+    String(decimalPart).padStart(5, "0");
+
+  correctAnswers = places.map(place =>
+    roundUnits(numberUnits, place.digits)
+  );
+
+  const container = document.getElementById("questions");
+  container.innerHTML = "";
+
+  places.forEach((place, index) => {
+    const card = document.createElement("div");
+    card.className = "question";
+
+    const prompt = document.createElement("div");
+    prompt.className = "prompt";
+    prompt.textContent =
+      "Round " + numberText +
+      " to the nearest " + place.name + ".";
+
+    const input = document.createElement("input");
+    input.className = "answer";
+    input.type = "text";
+    input.inputMode = "decimal";
+    input.autocomplete = "off";
+    input.id = "answer" + index;
+    input.setAttribute("aria-label",
+      "Nearest " + place.name);
+
+    card.appendChild(prompt);
+    card.appendChild(input);
+    container.appendChild(card);
+  });
+
+  document.getElementById("feedback").innerHTML = "";
+  document.getElementById("solution").innerHTML = "";
+
+  document.getElementById("solution")
+    .classList.add("hidden");
+
+  document.getElementById("solutionBtn")
+    .classList.add("hidden");
+}
+
+function parseDecimal(value) {
+  const cleaned = value.trim().replace(/,/g, "");
+
+  if (!/^\d+(?:\.\d+)?$/.test(cleaned)) {
+    return null;
+  }
+
+  const number = Number(cleaned);
+
+  return Number.isFinite(number) ? number : null;
+}
+
+function checkAnswers() {
+  const feedback = document.getElementById("feedback");
+  feedback.innerHTML = "";
+
+  const studentAnswers = places.map((place, index) =>
+    parseDecimal(document.getElementById(
+      "answer" + index).value)
+  );
+
+  if (studentAnswers.some(answer => answer === null)) {
+    feedback.textContent =
+      "Please enter a valid number for all three answers.";
+    feedback.className = "feedback incorrect";
+    return;
+  }
+
+  places.forEach((place, index) => {
+    const expected =
+      correctAnswers[index] / (10 ** place.digits);
+
+    const correct =
+      Math.abs(studentAnswers[index] - expected) < 1e-8;
+
+    const line = document.createElement("div");
+    line.className = correct ? "correct" : "incorrect";
+
+    line.textContent =
+      "Nearest " + place.name + ": " +
+      (correct ? "Correct!" : "Incorrect.");
+
+    feedback.appendChild(line);
+  });
+
+  document.getElementById("solutionBtn")
+    .classList.remove("hidden");
+}
+
+function showSolution() {
+  const solution = document.getElementById("solution");
+  solution.innerHTML = "";
+
+  const decimalDigits = numberText.split(".")[1];
+
+  places.forEach((place, index) => {
+    const roundingDigit =
+      Number(decimalDigits[place.digits]);
+
+    const roundsUp = roundingDigit >= 5;
+
+    const answer =
+      (correctAnswers[index] /
+       (10 ** place.digits)).toFixed(place.digits);
+
+    const section = document.createElement("div");
+    section.style.marginBottom = "14px";
+
+    const heading = document.createElement("strong");
+    heading.textContent =
+      "Nearest " + place.name + ":";
+    section.appendChild(heading);
+
+    const explanation = document.createElement("div");
+
+    explanation.textContent =
+      "Look at the next digit: " + roundingDigit +
+      ". Since it is " +
+      (roundsUp ? "5 or greater, round up." :
+       "less than 5, keep the rounding digit unchanged.");
+
+    section.appendChild(explanation);
+
+    const result = document.createElement("div");
+    result.textContent = "Answer: " + answer;
+
+    section.appendChild(result);
+    solution.appendChild(section);
+  });
+
+  solution.classList.remove("hidden");
+}
+
+function toggleTheme() {
+  const activity =
+    document.getElementById("roundingActivity");
+
+  const button =
+    document.getElementById("themeBtn");
+
+  activity.classList.toggle("light");
+
+  const light = activity.classList.contains("light");
+
+  button.textContent =
+    light ? "☾ Dark Mode" : "☀ Light Mode";
+
+  try {
+    localStorage.setItem(
+      "roundingDecimalTheme",
+      light ? "light" : "dark"
+    );
+  } catch (e) {}
+}
+
+try {
+  if (localStorage.getItem("roundingDecimalTheme") === "light") {
+    toggleTheme();
+  }
+} catch (e) {}
+
+newQuestion();
+</script>
+
+</body>
+</html>
