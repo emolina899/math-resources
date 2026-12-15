@@ -1,0 +1,392 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+      content="width=device-width, initial-scale=1">
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 12px;
+  font-family: Arial, sans-serif;
+  background: transparent;
+}
+
+#placeValue {
+  --bg: #141b29;
+  --panel: #1e293b;
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --border: #475569;
+  --accent: #6366f1;
+
+  max-width: 680px;
+  margin: auto;
+  padding: 22px;
+  border-radius: 14px;
+  background: var(--bg);
+  color: var(--text);
+}
+
+#placeValue.light {
+  --bg: #ffffff;
+  --panel: #f1f5f9;
+  --text: #172033;
+  --muted: #475569;
+  --border: #cbd5e1;
+  --accent: #4f46e5;
+}
+
+.toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 14px;
+}
+
+button {
+  font: inherit;
+  font-size: 14px;
+  padding: 10px 15px;
+  border-radius: 8px;
+  cursor: pointer;
+  border: none;
+}
+
+.theme, .similar, .solutionBtn {
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+
+.submit {
+  background: var(--accent);
+  color: white;
+}
+
+.prompt {
+  font-size: 17px;
+  line-height: 1.6;
+  margin-bottom: 16px;
+}
+
+.instructions {
+  font-size: 15px;
+  margin-bottom: 20px;
+  line-height: 1.6;
+}
+
+.questionRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.questionRow label {
+  min-width: 150px;
+  font-size: 16px;
+}
+
+.questionRow input {
+  width: 110px;
+  padding: 10px;
+  font-size: 17px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--text);
+  outline: none;
+}
+
+.questionRow input:focus {
+  border-color: var(--accent);
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.feedback {
+  margin-top: 15px;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.correct { color: #22c55e; }
+.incorrect { color: #f87171; }
+
+.solution {
+  margin-top: 16px;
+  padding: 16px;
+  border-radius: 10px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  line-height: 1.9;
+  font-size: 14px;
+}
+
+.hidden { display: none; }
+
+@media (max-width: 450px) {
+  .questionRow label { min-width: 0; }
+  .questionRow { gap: 8px; }
+}
+</style>
+</head>
+
+<body>
+
+<div id="placeValue">
+
+  <div class="toolbar">
+    <button class="theme" id="themeBtn"
+            onclick="toggleTheme()">
+      ☀ Light Mode
+    </button>
+  </div>
+
+  <div class="prompt" id="numberPrompt"></div>
+
+  <div class="instructions">
+    Write the digit for the given place value
+    in the whole number above.
+  </div>
+
+  <div id="questions"></div>
+
+  <div class="buttons">
+    <button class="submit" onclick="checkAnswers()">
+      Submit
+    </button>
+
+    <button class="similar" onclick="newQuestion()">
+      Try a Similar Question
+    </button>
+
+    <button class="solutionBtn hidden"
+            id="solutionBtn"
+            onclick="showSolution()">
+      Show Solution
+    </button>
+  </div>
+
+  <div class="feedback" id="feedback"
+       aria-live="polite"></div>
+
+  <div class="solution hidden"
+       id="solution"></div>
+
+</div>
+
+<script>
+const placeValues = [
+  { name: "ones", value: 1 },
+  { name: "tens", value: 10 },
+  { name: "hundreds", value: 100 },
+  { name: "thousands", value: 1000 },
+  { name: "ten thousands", value: 10000 },
+  { name: "hundred thousands", value: 100000 }
+];
+
+let currentNumber;
+let selectedPlaces = [];
+
+function randomInt(min, max) {
+  return Math.floor(Math.random() * (max - min + 1))
+         + min;
+}
+
+function formatNumber(n) {
+  return n.toLocaleString("en-US");
+}
+
+function digitAt(number, value) {
+  return Math.floor(number / value) % 10;
+}
+
+function shuffle(array) {
+  const copy = [...array];
+
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = randomInt(0, i);
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+
+  return copy;
+}
+
+function newQuestion() {
+  currentNumber = randomInt(100000, 999999);
+
+  // Randomly choose three different place values.
+  selectedPlaces = shuffle(placeValues)
+    .slice(0, 3);
+
+  // Display from largest place value to smallest.
+  selectedPlaces.sort((a, b) => b.value - a.value);
+
+  document.getElementById("numberPrompt")
+    .textContent =
+    "Consider the number " +
+    formatNumber(currentNumber) + ".";
+
+  const container = document.getElementById("questions");
+  container.innerHTML = "";
+
+  selectedPlaces.forEach((place, index) => {
+    const row = document.createElement("div");
+    row.className = "questionRow";
+
+    const label = document.createElement("label");
+    label.htmlFor = "answer" + index;
+    label.textContent = place.name + ":";
+
+    const input = document.createElement("input");
+    input.type = "text";
+    input.inputMode = "numeric";
+    input.maxLength = 1;
+    input.id = "answer" + index;
+    input.autocomplete = "off";
+
+    row.appendChild(label);
+    row.appendChild(input);
+    container.appendChild(row);
+  });
+
+  document.getElementById("feedback").innerHTML = "";
+  document.getElementById("solution").innerHTML = "";
+
+  document.getElementById("solution")
+    .classList.add("hidden");
+
+  document.getElementById("solutionBtn")
+    .classList.add("hidden");
+}
+
+function checkAnswers() {
+  const feedback = document.getElementById("feedback");
+  feedback.innerHTML = "";
+
+  let allCorrect = true;
+  let allFilled = true;
+
+  const results = [];
+
+  selectedPlaces.forEach((place, index) => {
+    const input = document.getElementById("answer" + index);
+    const answer = input.value.trim();
+
+    if (!/^[0-9]$/.test(answer)) {
+      allFilled = false;
+      return;
+    }
+
+    const correct = digitAt(currentNumber, place.value);
+    const isCorrect = Number(answer) === correct;
+
+    if (!isCorrect) allCorrect = false;
+
+    results.push({
+      name: place.name,
+      correct: isCorrect
+    });
+  });
+
+  if (!allFilled) {
+    feedback.textContent =
+      "Enter one digit (0–9) for each place value.";
+    feedback.className = "feedback incorrect";
+    return;
+  }
+
+  results.forEach(result => {
+    const line = document.createElement("div");
+    line.className = result.correct
+      ? "correct"
+      : "incorrect";
+
+    line.textContent =
+      result.name + ": " +
+      (result.correct ? "Correct!" : "Incorrect.");
+
+    feedback.appendChild(line);
+  });
+
+  if (allCorrect) {
+    const message = document.createElement("div");
+    message.className = "correct";
+    message.textContent = "All answers are correct!";
+    feedback.appendChild(message);
+  }
+
+  document.getElementById("solutionBtn")
+    .classList.remove("hidden");
+}
+
+function showSolution() {
+  const solution = document.getElementById("solution");
+  solution.innerHTML = "";
+
+  const heading = document.createElement("strong");
+  heading.textContent =
+    "Place Value Explanation";
+  solution.appendChild(heading);
+
+  const intro = document.createElement("p");
+  intro.textContent =
+    "Starting from the right, the digits represent " +
+    "ones, tens, hundreds, thousands, ten thousands, " +
+    "and hundred thousands.";
+  solution.appendChild(intro);
+
+  selectedPlaces.forEach(place => {
+    const digit = digitAt(currentNumber, place.value);
+
+    const line = document.createElement("div");
+    line.textContent =
+      place.name + ": " + digit;
+
+    solution.appendChild(line);
+  });
+
+  solution.classList.remove("hidden");
+}
+
+function toggleTheme() {
+  const activity = document.getElementById("placeValue");
+  const button = document.getElementById("themeBtn");
+
+  activity.classList.toggle("light");
+
+  const light = activity.classList.contains("light");
+
+  button.textContent =
+    light ? "☾ Dark Mode" : "☀ Light Mode";
+
+  try {
+    localStorage.setItem(
+      "placeValueTheme",
+      light ? "light" : "dark"
+    );
+  } catch (e) {}
+}
+
+try {
+  if (localStorage.getItem("placeValueTheme") === "light") {
+    toggleTheme();
+  }
+} catch (e) {}
+
+newQuestion();
+</script>
+
+</body>
+</html>
