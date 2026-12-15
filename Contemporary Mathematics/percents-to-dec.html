@@ -1,0 +1,542 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+      content="width=device-width, initial-scale=1">
+
+<title>Converting Percentages to Decimals</title>
+
+<style>
+#percent-decimal-practice {
+  font: 16px Arial, sans-serif;
+  color: #182235;
+  background: #ffffff;
+  width: 100%;
+  max-width: 820px;
+  margin: 0;
+  padding: 16px;
+  box-sizing: border-box;
+}
+
+#percent-decimal-practice * {
+  box-sizing: border-box;
+}
+
+#percent-decimal-practice h2 {
+  font-size: 23px;
+  margin: 0 0 16px;
+}
+
+#percent-decimal-practice .directions {
+  background: #edf3ff;
+  border-radius: 9px;
+  padding: 17px;
+  line-height: 1.7;
+}
+
+#percent-decimal-practice .directions p {
+  margin-bottom: 0;
+}
+
+#percent-decimal-practice .question {
+  margin: 25px 4px 12px;
+  line-height: 1.6;
+}
+
+#percent-decimal-practice .expression {
+  font-size: 26px;
+  min-height: 75px;
+  margin: 15px 4px;
+  display: flex;
+  align-items: center;
+}
+
+#percent-decimal-practice .answer-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 18px 4px;
+}
+
+#percent-decimal-practice .answer-row label {
+  font-weight: 600;
+}
+
+#percent-decimal-practice input {
+  font: inherit;
+  width: 200px;
+  padding: 11px;
+  border: 2px solid #94a3b8;
+  border-radius: 7px;
+  background: #ffffff;
+  color: #182235;
+}
+
+#percent-decimal-practice input.correct {
+  background: #f0fdf4;
+  border-color: #16a34a;
+}
+
+#percent-decimal-practice input.incorrect {
+  background: #fef2f2;
+  border-color: #dc2626;
+}
+
+#percent-decimal-practice .help {
+  font-size: 14px;
+  color: #526079;
+  margin: 12px 4px;
+  line-height: 1.5;
+}
+
+#percent-decimal-practice .buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin: 23px 4px;
+}
+
+#percent-decimal-practice button {
+  font: 14px Arial, sans-serif;
+  border: none;
+  border-radius: 7px;
+  padding: 11px 14px;
+  background: #345cf0;
+  color: #ffffff;
+  cursor: pointer;
+}
+
+#percent-decimal-practice button.secondary {
+  background: #e2e8f0;
+  color: #182235;
+}
+
+#percent-decimal-practice button:hover {
+  filter: brightness(0.95);
+}
+
+#percent-decimal-practice .feedback {
+  margin: 15px 4px;
+  min-height: 22px;
+  font-weight: 600;
+}
+
+#percent-decimal-practice .solution {
+  background: #f1f5f9;
+  border-radius: 9px;
+  padding: 17px;
+  margin: 16px 4px;
+  line-height: 1.7;
+}
+
+#percent-decimal-practice .solution[hidden] {
+  display: none;
+}
+
+#percent-decimal-practice .solution h3 {
+  margin: 0 0 12px;
+  font-size: 18px;
+}
+
+#percent-decimal-practice .step {
+  background: #ffffff;
+  padding: 13px;
+  border-radius: 7px;
+  margin-top: 10px;
+  overflow-x: auto;
+}
+
+@media (max-width: 520px) {
+  #percent-decimal-practice {
+    padding: 10px;
+  }
+
+  #percent-decimal-practice .expression {
+    font-size: 23px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div id="percent-decimal-practice">
+
+<h2>Converting Percentages to Decimals</h2>
+
+<div class="directions">
+  <strong>Directions:</strong>
+  Convert the given percentage to a decimal.
+
+  <p>
+    Divide the percentage by 100 to determine
+    its decimal equivalent. Enter the exact
+    decimal value without the percent symbol.
+    Do not round your answer.
+  </p>
+</div>
+
+<div class="question">
+  Convert the following percentage to a decimal.
+</div>
+
+<div class="expression" aria-live="polite">
+  Loading question...
+</div>
+
+<div class="answer-row">
+  <label for="pd-answer">Answer:</label>
+
+  <input
+    id="pd-answer"
+    type="text"
+    inputmode="decimal"
+    autocomplete="off"
+    spellcheck="false"
+    placeholder="Enter decimal"
+  >
+</div>
+
+<div class="help">
+  Enter only the decimal value.
+  Do not include the percent symbol.
+</div>
+
+<div class="buttons">
+  <button type="button" class="check">
+    Submit
+  </button>
+
+  <button type="button" class="next secondary">
+    Try a Similar Question
+  </button>
+
+  <button type="button" class="show secondary">
+    Show Solution
+  </button>
+</div>
+
+<div class="feedback"
+     role="status"
+     aria-live="polite"></div>
+
+<div class="solution" hidden></div>
+
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  const root = document.getElementById(
+    "percent-decimal-practice"
+  );
+
+  if (!root || root.dataset.initialized) return;
+  root.dataset.initialized = "true";
+
+  const $ = selector => root.querySelector(selector);
+
+  function rnd(a, b) {
+    return Math.floor(
+      Math.random() * (b - a + 1)
+    ) + a;
+  }
+
+  function shuffle(array) {
+    for (let i = array.length - 1; i > 0; i--) {
+      const j = rnd(0, i);
+      [array[i], array[j]] = [array[j], array[i]];
+    }
+    return array;
+  }
+
+  function formatNumber(value) {
+    return Number(value.toFixed(10)).toString();
+  }
+
+  /* ---------------------------------
+     FOUR QUESTION VARIATIONS
+  --------------------------------- */
+
+  const variations = [
+    "whole",
+    "decimal",
+    "greater",
+    "small"
+  ];
+
+  function createProblem(type) {
+    let numerator;
+    let scale;
+
+    // VARIATION 1
+    // Whole-number percentages below 100%.
+    // Examples: 25%, 48%, 90%.
+
+    if (type === "whole") {
+      numerator = rnd(1, 99);
+      scale = 1;
+    }
+
+    // VARIATION 2
+    // Decimal percentages below 100%.
+    // Examples: 12.5%, 37.25%, 81.75%.
+
+    if (type === "decimal") {
+      const places = rnd(1, 2);
+
+      scale = Math.pow(10, places);
+
+      do {
+        numerator = rnd(1, 100 * scale - 1);
+      } while (numerator % 10 === 0);
+    }
+
+    // VARIATION 3
+    // Percentages greater than 100%.
+    // Examples: 125%, 175.5%, 240%.
+
+    if (type === "greater") {
+      const places = rnd(0, 1);
+
+      scale = Math.pow(10, places);
+
+      numerator = rnd(
+        101 * scale,
+        400 * scale
+      );
+    }
+
+    // VARIATION 4
+    // Percentages less than 1%.
+    // Examples: 0.5%, 0.25%, 0.075%.
+
+    if (type === "small") {
+      const places = rnd(1, 3);
+
+      scale = Math.pow(10, places);
+
+      numerator = rnd(1, scale - 1);
+    }
+
+    return {
+      type: type,
+      numerator: numerator,
+      scale: scale,
+      percent: numerator / scale,
+      decimal: numerator / (scale * 100)
+    };
+  }
+
+  /* ---------------------------------
+     STRUCTURED QUESTION BANK
+  --------------------------------- */
+
+  let bank = [];
+  let index = 0;
+  let problem = null;
+
+  function buildBank() {
+    bank = [];
+
+    const used = new Set();
+
+    // 10 groups × 4 variations = 40 questions.
+    // Every group contains one of each type.
+
+    for (let round = 0; round < 10; round++) {
+      const group = [];
+
+      for (const type of variations) {
+        let candidate;
+        let key;
+        let attempts = 0;
+
+        do {
+          candidate = createProblem(type);
+
+          key = formatNumber(
+            candidate.percent
+          );
+
+          attempts++;
+        } while (
+          used.has(key) && attempts < 500
+        );
+
+        used.add(key);
+        group.push(candidate);
+      }
+
+      shuffle(group);
+      bank.push(...group);
+    }
+
+    index = 0;
+  }
+
+  /* ---------------------------------
+     DISPLAY QUESTION
+  --------------------------------- */
+
+  function render() {
+    problem = bank[index];
+
+    $(".expression").textContent =
+      formatNumber(problem.percent) + "%";
+
+    const input = $("#pd-answer");
+
+    input.value = "";
+    input.classList.remove(
+      "correct",
+      "incorrect"
+    );
+
+    $(".feedback").textContent = "";
+
+    $(".solution").hidden = true;
+    $(".solution").innerHTML = "";
+  }
+
+  /* ---------------------------------
+     CHECK STUDENT ANSWER
+  --------------------------------- */
+
+  function checkAnswer() {
+    const input = $("#pd-answer");
+    const raw = input.value.trim();
+
+    const valid =
+      /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw);
+
+    const correct =
+      valid &&
+      Math.abs(
+        Number(raw) - problem.decimal
+      ) < 1e-10;
+
+    input.classList.toggle(
+      "correct",
+      correct
+    );
+
+    input.classList.toggle(
+      "incorrect",
+      !correct
+    );
+
+    $(".feedback").textContent = correct
+      ? "Correct!"
+      : "Incorrect. Divide the percentage " +
+        "by 100 and try again.";
+  }
+
+  /* ---------------------------------
+     SHOW WORKED SOLUTION
+  --------------------------------- */
+
+  function showSolution() {
+    const box = $(".solution");
+    const p = problem;
+
+    box.innerHTML =
+      "<h3>Worked Solution</h3>";
+
+    const step1 = document.createElement("div");
+    step1.className = "step";
+
+    step1.textContent =
+      "Step 1: Divide the percentage by 100.";
+
+    const step2 = document.createElement("div");
+    step2.className = "step";
+
+    step2.textContent =
+      formatNumber(p.percent) +
+      " ÷ 100 = " +
+      formatNumber(p.decimal);
+
+    const step3 = document.createElement("div");
+    step3.className = "step";
+
+    step3.textContent =
+      "Step 2: Write the result without " +
+      "the percent symbol.";
+
+    const step4 = document.createElement("div");
+    step4.className = "step";
+
+    step4.innerHTML =
+      "<strong>Final Answer:</strong> " +
+      formatNumber(p.decimal);
+
+    box.append(
+      step1,
+      step2,
+      step3,
+      step4
+    );
+
+    box.hidden = false;
+  }
+
+  /* ---------------------------------
+     BUTTON EVENTS
+  --------------------------------- */
+
+  $(".check").addEventListener(
+    "click",
+    checkAnswer
+  );
+
+  $(".next").addEventListener("click", () => {
+    index++;
+
+    if (index >= bank.length) {
+      buildBank();
+    }
+
+    render();
+  });
+
+  $(".show").addEventListener(
+    "click",
+    showSolution
+  );
+
+  $("#pd-answer").addEventListener(
+    "input",
+    () => {
+      const input = $("#pd-answer");
+
+      input.classList.remove(
+        "correct",
+        "incorrect"
+      );
+
+      $(".feedback").textContent = "";
+    }
+  );
+
+  $("#pd-answer").addEventListener(
+    "keydown",
+    event => {
+      if (event.key === "Enter") {
+        checkAnswer();
+      }
+    }
+  );
+
+  buildBank();
+  render();
+
+})();
+</script>
+
+</body>
+</html>
